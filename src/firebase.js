@@ -1,20 +1,15 @@
-// Firebase-initialisering (modular SDK v9+, npm-pakken "firebase").
-//
-// Opret et EGET Firebase-projekt (gratis, Spark-planen) på https://console.firebase.google.com
-//  1) Slå Authentication til → Sign-in method → Email/Password = Enabled
-//  2) Opret Firestore Database (production mode) og indsæt reglerne fra ../firestore.rules
-//  3) Projektindstillinger → Dine apps → Web → kopiér config herunder.
+// Firebase-initialisering for PadelLiga (Timmliga)
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "REPLACE_WITH_YOUR_OWN_FIREBASE_API_KEY",
-  authDomain: "REPLACE_WITH_YOUR_OWN_PROJECT.firebaseapp.com",
-  projectId: "REPLACE_WITH_YOUR_OWN_PROJECT_ID",
-  storageBucket: "REPLACE_WITH_YOUR_OWN_PROJECT.firebasestorage.app",
-  messagingSenderId: "REPLACE_WITH_YOUR_OWN_SENDER_ID",
-  appId: "REPLACE_WITH_YOUR_OWN_APP_ID",
+  apiKey: "AIzaSyC3WCjjRsw33Owg7x0JkXnUNf1_7enD4KQ",
+  authDomain: "timmliga-284af.firebaseapp.com",
+  projectId: "timmliga-284af",
+  storageBucket: "timmliga-284af.firebasestorage.app",
+  messagingSenderId: "652887255031",
+  appId: "1:652887255031:web:a5d53b99ef763b82c5f0f2",
 };
 
 export const app = initializeApp(firebaseConfig);

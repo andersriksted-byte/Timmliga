@@ -1039,16 +1039,16 @@ function Pill({ children, tone = "slate" }) {
 function Section({ title, icon: Icon, children, right, onTitleClick }) {
   return (
     <div className="bg-slate-100 rounded-2xl border border-slate-200 shadow-sm">
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-slate-100">
         {onTitleClick ? (
-          <button onClick={onTitleClick} className="flex items-center gap-2 text-slate-800 text-left hover:text-indigo-800">
-            {Icon && <Icon size={18} className="text-indigo-700" />}
-            <h2 className="font-semibold">{title}</h2>
+          <button onClick={onTitleClick} className="flex items-center gap-2 text-slate-800 text-left hover:text-indigo-800 min-w-0">
+            {Icon && <Icon size={18} className="text-indigo-700 shrink-0" />}
+            <h2 className="font-semibold truncate">{title}</h2>
           </button>
         ) : (
-          <div className="flex items-center gap-2 text-slate-800">
-            {Icon && <Icon size={18} className="text-indigo-700" />}
-            <h2 className="font-semibold">{title}</h2>
+          <div className="flex items-center gap-2 text-slate-800 min-w-0">
+            {Icon && <Icon size={18} className="text-indigo-700 shrink-0" />}
+            <h2 className="font-semibold truncate">{title}</h2>
           </div>
         )}
         {right}
@@ -3786,7 +3786,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
   };
 
   return (
-    <div className={`min-h-screen bg-slate-200 text-slate-800 ${theme === "dark" ? "pj-dark" : ""}`}>
+    <div className={`min-h-screen bg-slate-200 text-slate-800 overflow-x-hidden ${theme === "dark" ? "pj-dark" : ""}`}>
       <style>{DARK_CSS}</style>
       {/* Topbjælke */}
       <header className="text-white relative z-50" style={{ background: THEME.heroGrad }}>
@@ -3795,7 +3795,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
           {!isGuest ? (
             <div className="flex items-center gap-2">
               <span className="w-8 h-8 grid place-items-center rounded-xl shrink-0" style={{ background: THEME.goldGrad, color: THEME.goldText }}><Trophy size={18} /></span>
-              <span className="font-black text-xl leading-none tracking-tight">Padel<span style={{ color: THEME.gold }}>Liga</span></span>
+              <span className="font-black text-xl leading-none tracking-tight">Timm<span style={{ color: THEME.gold }}>Liga</span></span>
             </div>
           ) : <div />}
           <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -6032,8 +6032,8 @@ function Landing({ container, onLogin, signupProps, authEmail = null }) {
   return (
     <div className="max-w-md mx-auto">
       <div className="text-center mb-6">
-        <div className="w-14 h-14 rounded-2xl bg-lime-400 text-indigo-950 grid place-items-center font-black text-2xl shadow mx-auto mb-3">P</div>
-        <h1 className="text-2xl font-bold text-indigo-900">Velkommen til Padelliga</h1>
+        <div className="w-14 h-14 rounded-2xl bg-lime-400 text-indigo-950 grid place-items-center font-black text-2xl shadow mx-auto mb-3">T</div>
+        <h1 className="text-2xl font-bold text-indigo-900">Velkommen til TimmLiga</h1>
         <p className="text-sm text-slate-500 mt-1">Log ind på din spillerprofil, eller tilmeld dig for at komme i gang.</p>
       </div>
 
@@ -7070,7 +7070,7 @@ function TeamCard({ m, container, myPersonId, onBack, onMutate, updatePerson, on
     const existing = Object.values(personMap).find((pp) => (pp.email || "").toLowerCase() === em);
     onInvite(m.id, existing?.name || "", raw);
     setAddEmail("");
-    if (existing) setAddMsg(`Invitationen er sendt til ${existing.name} i PadelLiga. Spilleren skal acceptere, før vedkommende er medlem.`);
+    if (existing) setAddMsg(`Invitationen er sendt til ${existing.name} i TimmLiga. Spilleren skal acceptere, før vedkommende er medlem.`);
     else setAddMsg(`Der er sendt en email-invitation til ${raw}. Spilleren opretter sig først og accepterer derefter invitationen.`);
   };
   const upcomingMatches = teamMatches.filter((mt) => mt.upcoming && mt.date);

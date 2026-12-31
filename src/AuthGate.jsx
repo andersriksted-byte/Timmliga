@@ -23,7 +23,7 @@ export default function AuthGate({ children }) {
   if (!ready) {
     return (
       <div className="min-h-screen grid place-items-center" style={{ background: "#06080f", color: "#C6F24E" }}>
-        <div className="animate-pulse font-black tracking-widest">PADELLIGA…</div>
+        <div className="animate-pulse font-black tracking-widest">TIMMLIGA…</div>
       </div>
     );
   }
@@ -84,7 +84,7 @@ function LoginScreen() {
       style={{ background: "radial-gradient(120% 80% at 50% -10%, #13261a 0%, #0b140e 38%, #070a08 70%, #050605 100%)", color: "#EAF2EA" }}>
       <div className="flex items-center gap-2 mb-6">
         <span className="w-10 h-10 grid place-items-center rounded-xl" style={{ background: goldGrad, color: "#0a1200" }}>🏆</span>
-        <span className="font-black text-2xl tracking-tight">Padel<span style={{ color: gold }}>Liga</span></span>
+        <span className="font-black text-2xl tracking-tight">Timm<span style={{ color: gold }}>Liga</span></span>
       </div>
       <form onSubmit={submit} className="w-full max-w-sm rounded-2xl p-6" style={{ background: "#10140f", border: "1px solid rgba(198,242,78,0.16)", boxShadow: "0 20px 48px -22px rgba(0,0,0,.85)" }}>
         <h1 className="text-xl font-black mb-1">{mode === "signup" ? "Opret login" : "Log ind"}</h1>

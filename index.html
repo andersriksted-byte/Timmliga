@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#06080f" />
+    <style>
+      /* Hold indhold fri af telefonens statuslinje/notch (safe-area) */
+      .app-safe-top { padding-top: env(safe-area-inset-top, 0px); }
+    </style>
 
     <title>Timmliga</title>
 
@@ -14,7 +18,7 @@
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="Timmliga" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
 
     <!-- Tailwind (Play CDN). Nok til at komme i luften; kan skiftes til en Tailwind-build senere. -->
     <script src="https://cdn.tailwindcss.com"></script>

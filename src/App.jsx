@@ -3789,7 +3789,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
     <div className={`min-h-screen bg-slate-200 text-slate-800 overflow-x-hidden ${theme === "dark" ? "pj-dark" : ""}`}>
       <style>{DARK_CSS}</style>
       {/* Topbjælke */}
-      <header className="text-white relative z-50" style={{ background: THEME.heroGrad }}>
+      <header className="app-safe-top text-white relative z-50" style={{ background: THEME.heroGrad }}>
         <div className="absolute inset-0 overflow-hidden pointer-events-none"><div className="absolute -right-10 -top-16 w-64 h-64 rounded-full" style={{ background: THEME.heroGlow }} /></div>
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           {!isGuest ? (

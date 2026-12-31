@@ -11,6 +11,6 @@ import react from "@vitejs/plugin-react";
 // >>> RET "REPLACE_WITH_REPO_NAME" til dit faktiske repo-navn. <<<
 export default defineConfig({
   plugins: [react()],
-  base: "/REPLACE_WITH_REPO_NAME/",
+  base: "/Timmliga/",
   build: { outDir: "dist" },
 });

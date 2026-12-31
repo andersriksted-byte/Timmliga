@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#132418"/>
+      <stop offset="0.45" stop-color="#0b140e"/>
+      <stop offset="1" stop-color="#060807"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.12" r="0.7">
+      <stop offset="0" stop-color="#C6F24E" stop-opacity="0.38"/>
+      <stop offset="0.7" stop-color="#C6F24E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bat" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#e4ff8f"/>
+      <stop offset="0.5" stop-color="#C6F24E"/>
+      <stop offset="1" stop-color="#84cc16"/>
+    </linearGradient>
+    <linearGradient id="ball" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d7e8c0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+
+  <!-- Padelbat -->
+  <g transform="translate(236,228) rotate(-22)">
+    <!-- håndtag -->
+    <rect x="-17" y="60" width="34" height="132" rx="17" fill="#3f6212"/>
+    <rect x="-17" y="150" width="34" height="42" rx="16" fill="#2b440b"/>
+    <rect x="-13" y="120" width="26" height="6" rx="3" fill="#C6F24E" opacity="0.5"/>
+    <rect x="-13" y="134" width="26" height="6" rx="3" fill="#C6F24E" opacity="0.5"/>
+    <!-- hoved -->
+    <ellipse cx="0" cy="-42" rx="92" ry="112" fill="url(#bat)" stroke="#4d7c0f" stroke-width="6"/>
+    <!-- perforeringer -->
+    <g fill="#0b130d">
+      <circle cx="0" cy="-118" r="10"/>
+      <circle cx="-38" cy="-92" r="10"/><circle cx="38" cy="-92" r="10"/>
+      <circle cx="0" cy="-66" r="10"/><circle cx="-62" cy="-58" r="10"/><circle cx="62" cy="-58" r="10"/>
+      <circle cx="-34" cy="-34" r="10"/><circle cx="34" cy="-34" r="10"/>
+      <circle cx="0" cy="-10" r="10"/><circle cx="-54" cy="-6" r="10"/><circle cx="54" cy="-6" r="10"/>
+      <circle cx="-26" cy="20" r="10"/><circle cx="26" cy="20" r="10"/>
+      <circle cx="0" cy="44" r="10"/>
+    </g>
+  </g>
+
+  <!-- Padelbold -->
+  <g transform="translate(360,150)">
+    <circle cx="0" cy="0" r="44" fill="url(#ball)" stroke="#9fb28a" stroke-width="3"/>
+    <path d="M -30 -26 Q 0 0 -30 26" fill="none" stroke="#9fb28a" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M 30 -26 Q 0 0 30 26" fill="none" stroke="#9fb28a" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="256" y="470" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="62" letter-spacing="1" fill="#C6F24E">TIMMLIGA</text>
+</svg>

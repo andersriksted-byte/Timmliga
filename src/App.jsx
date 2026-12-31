@@ -128,6 +128,9 @@ const cardTier = (r) => {
 };
 const fmtRange = (l) => `${l.min.toFixed(1).replace(".", ",")}–${l.max.toFixed(1).replace(".", ",")}`;
 
+// Super-administratorer, identificeret på login-email (små bogstaver). Tilføj flere her.
+const SUPER_ADMIN_EMAILS = ["andersriksted@me.com"];
+
 // ── Stadion-tema: sort + elektrisk lime (energisk, sportsligt) ─────────────
 const THEME = {
   heroGrad: "linear-gradient(160deg,#0f1a10 0%,#0a110c 45%,#060807 100%)", // near-black, svag grøn
@@ -3636,7 +3639,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
   const meName = meRecord?.name || "";
   const firstName = meName.trim().split(" ")[0];
   // Liga administrator (tildeles af super-administrator). Additiv til spiller/kaptajn.
-  const isSuperAdmin = !!meName && meName.trim().toLowerCase() === "anders riksted";
+  const isSuperAdmin = (!!meName && meName.trim().toLowerCase() === "anders riksted") || (!!authEmail && SUPER_ADMIN_EMAILS.includes(authEmail.trim().toLowerCase()));
   const amLeagueAdmin = isSuperAdmin || ((isPlayer || isCaptain) && !!myPersonId && (container.leagueAdmins || []).includes(myPersonId));
   const myOwnedLeagues = isSuperAdmin ? container.leagues : (amLeagueAdmin ? container.leagues.filter((l) => l.ownerId === myPersonId) : []);
   const myTeamNames = [];
@@ -3786,8 +3789,8 @@ export default function App({ authEmail = null, onSignOut = null }) {
     <div className={`min-h-screen bg-slate-200 text-slate-800 ${theme === "dark" ? "pj-dark" : ""}`}>
       <style>{DARK_CSS}</style>
       {/* Topbjælke */}
-      <header className="text-white relative overflow-hidden" style={{ background: THEME.heroGrad }}>
-        <div className="absolute -right-10 -top-16 w-64 h-64 rounded-full pointer-events-none" style={{ background: THEME.heroGlow }} />
+      <header className="text-white relative z-50" style={{ background: THEME.heroGrad }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none"><div className="absolute -right-10 -top-16 w-64 h-64 rounded-full" style={{ background: THEME.heroGlow }} /></div>
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           {!isGuest ? (
             <div className="flex items-center gap-2">
@@ -3885,8 +3888,8 @@ export default function App({ authEmail = null, onSignOut = null }) {
         {quickCreate && quickCreate.mode !== "ligakamp" && quickCreate.mode !== "ligaplan" && <CreateModal mode={quickCreate.mode} initialKind={quickCreate.kind} teams={myCreateTeams} allClubs={container.clubs || []} myPersonId={myPersonId} onClose={() => setQuickCreate(null)} onCreatePost={createQuickPost} onCreateMatch={createQuickMatch} onCreateVenue={addClubVenue} />}
         {teamModal && <CreateTeamModal onClose={() => setTeamModal(false)} onCreateTeam={createTeamAsPlayer} onJoinByCode={joinTeamByCodeOnly} />}
         {tab === "signup" && me.role === "guest" && (
-          <Landing container={container} onLogin={loginWithCredentials}
-            signupProps={{ container, onSignupPlayer: signupAsPlayer, onCreateTeam: signupCreateTeam, onJoinTeam: signupJoinTeam, onRegister: registerClubInLeague, onFinishCaptain: loginAsCaptain }} />
+          <Landing container={container} onLogin={loginWithCredentials} authEmail={authEmail}
+            signupProps={{ container, authEmail, onSignupPlayer: signupAsPlayer, onCreateTeam: signupCreateTeam, onJoinTeam: signupJoinTeam, onRegister: registerClubInLeague, onFinishCaptain: loginAsCaptain }} />
         )}
         {tab === "friendlies" && me.clubId && <FriendlyPlanner container={container} friendlyState={friendlyState} friendlyUpdate={friendlyUpdate} onCreate={createFriendly} onDelete={deleteFriendly} myClubId={me.clubId} />}
         {tab === "profile" && (isPlayer || isCaptain) && <PlayerHome container={container} myPersonId={myPersonId} myName={meName} myInvites={myInvites} incomingRequests={incomingJoinRequests} onApproveRequest={acceptJoinRequest} onDeclineRequest={declineJoinRequest} captainOffers={(container.captainOffers || []).filter((o) => o.toPersonId === myPersonId)} onAcceptCaptain={acceptCaptainOffer} onDeclineCaptain={declineCaptainOffer} onRespond={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myself"); }} onAcceptInvite={acceptInvitation} onDeclineInvite={declineInvitation} onGoUpcoming={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myteams"); }} onPlanMatch={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); }} onMatchAccept={acceptMatchInvite} onMatchReject={rejectMatchInvite} onMatchToPlayers={sendInviteToPlayers} onRespondCall={respondToCall} onReportResult={reportMatchResult} onProposeMatch={proposeMatchTime} onSendAway={sendAwayInvitation} onAwayAccept={awayAcceptMatch} onAwayDecline={awayDeclineMatch} onAwayGather={awayGatherAcceptance} onCancelLeagueCall={cancelLeagueCall} onSetCallResponse={setCallResponse} onRemoveCallPlayer={removeCallPlayer} onAddMatchComment={addMatchComment} onDeleteMatchComment={deleteMatchComment} onReactMatchComment={toggleMatchCommentReaction} onAddCallPlayers={addCallPlayers} onPlanLeagueMatch={(lid, mid) => setQuickCreate({ mode: "ligaplan", leagueId: lid, matchId: mid })} onReportEventResult={reportEventResult} onEventRespond={respondEvent} onEventCancel={cancelEvent} onEventReactivate={reactivateEvent} onEventDelete={deleteEvent} onEventUpdate={updateEvent} openEventTarget={openEventTarget} onClearEventTarget={() => setOpenEventTarget(null)} openMatchTarget={openMatchTarget} onClearMatchTarget={() => setOpenMatchTarget(null)} onGoToLeagueMatch={(lid, mid) => { setOpenMatchTarget(null); setOpenLeagueId(lid); setLeagueMatchTarget({ matchId: mid }); setTab("ligaer"); }} onGoJoin={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("tilmelding"); }} />}
@@ -4988,8 +4991,8 @@ function NotificationBell({ items, onGo, onApprove, onDecline, readIds = [], onR
       </button>
       {open && (
         <>
-          <div className="fixed inset-0 z-20" onClick={() => setOpen(false)} />
-          <div className="fixed z-30 bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden"
+          <div className="fixed inset-0 z-[55]" onClick={() => setOpen(false)} />
+          <div className="fixed z-[60] bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden"
             style={{ top: 68, left: "50%", transform: "translateX(-50%)", width: "min(340px, calc(100vw - 24px))" }}>
             <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-800">Notifikationer</span>
@@ -5978,14 +5981,15 @@ function Venues({ state }) {
 
 let autoLoginDone = false; // sikrer at auto-login kun forsøges én gang pr. indlæsning
 
-function Landing({ container, onLogin, signupProps }) {
-  const [mode, setMode] = useState("login"); // "login" | "signup"
+function Landing({ container, onLogin, signupProps, authEmail = null }) {
+  const [mode, setMode] = useState(authEmail ? "signup" : "login"); // "login" | "signup"
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [err, setErr] = useState("");
   const [remember, setRemember] = useState(false);
 
   useEffect(() => {
+    if (authEmail) return; // Firebase står for login — spring appens eget auto-login over
     (async () => {
       try {
         if (typeof window !== "undefined" && window.storage) {
@@ -5999,6 +6003,11 @@ function Landing({ container, onLogin, signupProps }) {
       } catch (e) { /* ingen gemte login-oplysninger */ }
     })();
   }, []);
+
+  // Logget ind via Firebase, men endnu ingen spillerprofil → gå direkte til profil-oprettelse.
+  if (authEmail) {
+    return <Signup {...signupProps} authEmail={authEmail} />;
+  }
 
   if (mode === "signup") {
     return (
@@ -6066,11 +6075,11 @@ function Landing({ container, onLogin, signupProps }) {
   );
 }
 
-function Signup({ container, onSignupPlayer, onCreateTeam, onJoinTeam, onRegister, onFinishCaptain }) {
+function Signup({ container, onSignupPlayer, onCreateTeam, onJoinTeam, onRegister, onFinishCaptain, authEmail = null }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const name = `${firstName.trim()} ${lastName.trim()}`.trim();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(authEmail || "");
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [pwErr, setPwErr] = useState("");
@@ -6100,8 +6109,8 @@ function Signup({ container, onSignupPlayer, onCreateTeam, onJoinTeam, onRegiste
   // Trin 1: opret dig som spiller
   if (!identityDone) {
     return (
-      <Section title="Tilmelding – opret dig som spiller" icon={LogIn}>
-        <p className="text-sm text-slate-500 mb-4">Opret dig som spiller med navn, email og en adgangskode. Bagefter kommer du ind på din spillerside, hvor du kan udfylde din profil og tilmelde dig et hold.</p>
+      <Section title="Opret din profil" icon={LogIn}>
+        <p className="text-sm text-slate-500 mb-4">{authEmail ? "Du er logget ind — udfyld dit navn, så er du klar. Bagefter kommer du ind på din spillerside, hvor du kan udfylde resten og tilmelde dig et hold." : "Opret dig som spiller med navn, email og en adgangskode. Bagefter kommer du ind på din spillerside, hvor du kan udfylde din profil og tilmelde dig et hold."}</p>
         <div className="grid sm:grid-cols-2 gap-3 max-w-xl">
           <div>
             <label className="text-xs text-slate-500 block mb-1">Fornavn <span className="text-rose-500">*</span></label>
@@ -6113,33 +6122,41 @@ function Signup({ container, onSignupPlayer, onCreateTeam, onJoinTeam, onRegiste
             <input value={lastName} onChange={(e) => { setLastName(e.target.value); setPwErr(""); }} placeholder="fx Sørensen"
               className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
           </div>
-          <div>
+          <div className={authEmail ? "sm:col-span-2" : ""}>
             <label className="text-xs text-slate-500 block mb-1">Din email <span className="text-rose-500">*</span></label>
-            <input value={email} onChange={(e) => { setEmail(e.target.value); setPwErr(""); }} placeholder="dig@email.dk"
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+            <input value={email} readOnly={!!authEmail} onChange={(e) => { if (!authEmail) { setEmail(e.target.value); setPwErr(""); } }} placeholder="dig@email.dk"
+              className={`border border-slate-300 rounded-lg px-3 py-2 text-sm w-full ${authEmail ? "opacity-70 cursor-not-allowed" : ""}`} />
+            {authEmail && <p className="text-xs text-slate-400 mt-1">Din login-email (kan ikke ændres her).</p>}
           </div>
-          <div>
-            <label className="text-xs text-slate-500 block mb-1">Adgangskode <span className="text-rose-500">*</span></label>
-            <input type="password" value={pw} onChange={(e) => { setPw(e.target.value); setPwErr(""); }} placeholder="Vælg en adgangskode"
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
-          </div>
-          <div>
-            <label className="text-xs text-slate-500 block mb-1">Gentag adgangskode <span className="text-rose-500">*</span></label>
-            <input type="password" value={pw2} onChange={(e) => { setPw2(e.target.value); setPwErr(""); }} placeholder="Gentag adgangskoden"
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
-          </div>
+          {!authEmail && (
+            <div>
+              <label className="text-xs text-slate-500 block mb-1">Adgangskode <span className="text-rose-500">*</span></label>
+              <input type="password" value={pw} onChange={(e) => { setPw(e.target.value); setPwErr(""); }} placeholder="Vælg en adgangskode"
+                className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+            </div>
+          )}
+          {!authEmail && (
+            <div>
+              <label className="text-xs text-slate-500 block mb-1">Gentag adgangskode <span className="text-rose-500">*</span></label>
+              <input type="password" value={pw2} onChange={(e) => { setPw2(e.target.value); setPwErr(""); }} placeholder="Gentag adgangskoden"
+                className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+            </div>
+          )}
         </div>
         {pwErr && <p className="text-sm text-rose-600 mt-2">{pwErr}</p>}
         <button onClick={() => {
             if (!firstName.trim()) { setPwErr("Indtast dit fornavn."); return; }
             if (!lastName.trim()) { setPwErr("Indtast dit efternavn."); return; }
-            if (!email.trim()) { setPwErr("Indtast din email."); return; }
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setPwErr("Indtast en gyldig email."); return; }
-            if (!pw) { setPwErr("Vælg en adgangskode."); return; }
-            if (pw !== pw2) { setPwErr("Adgangskoderne er ikke ens – prøv igen."); return; }
-            setPwErr(""); onSignupPlayer(name, email.trim(), pw);
-          }} disabled={!firstName.trim() || !lastName.trim() || !email.trim() || !pw || !pw2}
-          className="mt-4 bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold px-5 py-2 rounded-lg hover:bg-indigo-800">Opret spiller</button>
+            const em = (authEmail || email).trim();
+            if (!em) { setPwErr("Indtast din email."); return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { setPwErr("Indtast en gyldig email."); return; }
+            if (!authEmail) {
+              if (!pw) { setPwErr("Vælg en adgangskode."); return; }
+              if (pw !== pw2) { setPwErr("Adgangskoderne er ikke ens – prøv igen."); return; }
+            }
+            setPwErr(""); onSignupPlayer(name, em, authEmail ? "firebase-auth" : pw);
+          }} disabled={!firstName.trim() || !lastName.trim() || (!authEmail && (!pw || !pw2))}
+          className="mt-4 bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold px-5 py-2 rounded-lg hover:bg-indigo-800">{authEmail ? "Opret profil" : "Opret spiller"}</button>
       </Section>
     );
   }

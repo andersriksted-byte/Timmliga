@@ -1,0 +1,39 @@
+rules_version = '2';
+// ETAPE 2 (mellem) — database-væg om PRIVAT holdinfo (kontaktoplysninger).
+//
+// Offentligt (alle indloggede): hele den delte liga-tilstand i appState — ligaer, hold,
+//   kampe, stillinger, præstationer. Her ligger IKKE kontaktoplysninger længere.
+// Privat pr. hold: teamPrivate/{teamId} — holdets medlemmers kontaktinfo. Kun holdets
+//   medlemmer (matchet på email) + administratorer kan læse/skrive.
+//
+// Medlemskab afgøres på email fra login-tokenet (request.auth.token.email), så der kræves
+// ingen uid-kobling. Captain/admin vedligeholder listen memberEmails (appen gør det automatisk).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function myEmail() { return request.auth.token.email; }
+
+    // Offentlig, delt app-tilstand (uden kontaktoplysninger).
+    match /appState/{key} {
+      allow read, write: if signedIn();
+    }
+
+    // Privat holdinfo — "skodden".
+    match /teamPrivate/{teamId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource != null && myEmail() in resource.data.memberEmails);
+      allow write: if isAdmin()
+        || (signedIn() && resource != null && myEmail() in resource.data.memberEmails)
+        || (signedIn() && request.resource != null && myEmail() in request.resource.data.memberEmails);
+    }
+
+    // Administratorer (brugt af reglerne). Seed din(e) admin-uid(er) her.
+    match /admins/{uid} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

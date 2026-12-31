@@ -1,0 +1,73 @@
+rules_version = '2';
+// ETAPE 2 — database-håndhævede skodder mellem hold.
+// Offentligt for alle indloggede: ligaer, hold (offentlige felter), kampe, stillinger.
+// Privat pr. hold: kontaktinfo, interne noter, kladder, spillersvar.
+//
+// Forudsætter den partitionerede datamodel (se stage2-walls-og-sikkerhed.md):
+//  leagues/{leagueId}
+//  leagues/{leagueId}/teams/{teamId}         (felt: captainUid, memberUids[])
+//  leagues/{leagueId}/matches/{matchId}      (felt: homeTeamId, awayTeamId)
+//  teamPrivate/{teamId}                       (felt: memberUids[])
+//  users/{uid}
+//  admins/{uid}
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin()  { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function teamData(leagueId, teamId) {
+      return get(/databases/$(database)/documents/leagues/$(leagueId)/teams/$(teamId)).data;
+    }
+    function isTeamMember(leagueId, teamId) {
+      return signedIn() && request.auth.uid in teamData(leagueId, teamId).memberUids;
+    }
+    function isTeamCaptain(leagueId, teamId) {
+      return signedIn() && teamData(leagueId, teamId).captainUid == request.auth.uid;
+    }
+
+    // --- Ligaer: offentlige at læse, kun admin skriver ---
+    match /leagues/{leagueId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+
+      // --- Hold: offentlige at læse; kaptajn eller admin skriver ---
+      match /teams/{teamId} {
+        allow read: if signedIn();
+        allow create, delete: if isAdmin() || isTeamCaptain(leagueId, teamId);
+        allow update: if isAdmin() || isTeamCaptain(leagueId, teamId);
+      }
+
+      // --- Kampe: offentlige at læse; kaptajn for et deltagende hold eller admin skriver ---
+      match /matches/{matchId} {
+        allow read: if signedIn();
+        allow write: if isAdmin()
+          || isTeamCaptain(leagueId, resource.data.homeTeamId)
+          || isTeamCaptain(leagueId, resource.data.awayTeamId)
+          || isTeamCaptain(leagueId, request.resource.data.homeTeamId)
+          || isTeamCaptain(leagueId, request.resource.data.awayTeamId);
+      }
+    }
+
+    // --- Privat holdinfo: KUN holdets medlemmer + admin (dette er "skodden") ---
+    match /teamPrivate/{teamId} {
+      allow read, write: if isAdmin()
+        || (signedIn() && request.auth.uid in resource.data.memberUids)
+        || (signedIn() && request.auth.uid in request.resource.data.memberUids);
+    }
+
+    // --- Identitets-kobling: ejeren ser/retter sit eget; admin alt ---
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // --- Admin-liste: alle indloggede må læse (reglerne bruger den); kun admin skriver ---
+    match /admins/{uid} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Alt andet lukket.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

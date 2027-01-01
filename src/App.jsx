@@ -8,6 +8,8 @@ import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, LineChart, Line, Legend
 } from "recharts";
 import buildVersion from "./buildVersion.json";
+import AmericanoTool from "./Americano.jsx";
+import { Zap } from "lucide-react";
 
 /* ============================================================
    Grunddata & konstanter
@@ -2776,6 +2778,10 @@ export default function App({ authEmail = null, onSignOut = null }) {
     if (reqs.some((r) => r.personId === myPersonId && r.requestedRole === role && r.status === "pending")) return prev;
     return { ...prev, roleRequests: [...reqs, { id: `rr-${Date.now()}`, personId: myPersonId, name: meName, email: (meRecord && meRecord.email) || "", requestedRole: role, status: "pending", createdAt: new Date().toISOString() }] };
   });
+  const saveAmericano = (t) => updateContainer((prev) => ({ ...prev, americano: [...(prev.americano || []), t] }));
+  const updateAmericano = (id, mut) => updateContainer((prev) => ({ ...prev, americano: (prev.americano || []).map((t) => t.id === id ? mut(t) : t) }));
+  const deleteAmericano = (id) => updateContainer((prev) => ({ ...prev, americano: (prev.americano || []).filter((t) => t.id !== id) }));
+
   const resolveRoleRequest = (id, approve) => updateContainer((prev) => {
     const reqs = prev.roleRequests || [];
     const r = reqs.find((x) => x.id === id); if (!r) return prev;
@@ -3951,6 +3957,9 @@ export default function App({ authEmail = null, onSignOut = null }) {
                     <Trophy size={16} /> Liga
                   </button>
                 )}
+                <button onClick={() => setTab("americano")} title="Americano" className={`flex items-center gap-1.5 px-3 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${tab === "americano" ? "border-indigo-700 text-indigo-800" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
+                  <Zap size={16} /> Americano
+                </button>
               </>
             )}
             {tabs.map((t) => (
@@ -4049,6 +4058,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
           const sp = (container.players || []).find((x) => x.id === pid); if (sp) { setMe({ role: "player", playerId: pid, teamId: null }); setTab("profile"); }
         }} />}
         {tab === "opslagstavle" && (isPlayer || isCaptain) && <OpslagstavleView container={container} myPersonId={myPersonId} meName={meName} onEditPost={editPost} onDeletePost={deletePost} onAddComment={addPostComment} onDeleteComment={deletePostComment} onReact={togglePostReaction} onReactComment={toggleCommentReaction} />}
+        {tab === "americano" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} />}
         {tab === "ligaer" && (isPlayer || isCaptain) && (() => {
           const openLg = openLeagueId ? (container.leagues || []).find((l) => l.id === openLeagueId) : null;
           return openLg

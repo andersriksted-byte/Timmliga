@@ -4114,7 +4114,6 @@ export default function App({ authEmail = null, onSignOut = null }) {
                 <button onClick={() => { setBottomCreateOpen(false); setTab("americano"); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Zap size={17} className="text-lime-600" /> Americano / Mexicano</button>
                 <button onClick={() => { setBottomCreateOpen(false); setTeamModal(true); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Shirt size={17} className="text-indigo-700" /> Opret / tilmeld hold</button>
                 {amLeagueAdmin && <button onClick={() => { setBottomCreateOpen(false); setTab("ligaadmin"); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Trophy size={17} className="text-indigo-700" /> Opret liga</button>}
-                <button onClick={() => { setBottomCreateOpen(false); setInviteModal(true); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><UserPlus size={17} className="text-indigo-700" /> Invitér bruger</button>
               </div>
             </div>
           )}

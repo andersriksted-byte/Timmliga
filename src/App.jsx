@@ -62,6 +62,39 @@ const STICKER_CSS = `
 .skin input,.skin select,.skin textarea{border:2.5px solid #101010 !important;border-radius:10px !important;background:#fff !important;}
 .skin .pill-sticker{border:2px solid #101010 !important;box-shadow:2px 2px 0 #101010 !important;}
 `;
+
+// Riso Poster-skin
+const RISO_CSS = `
+.skin-riso{font-family:'Archivo',-apple-system,sans-serif;}
+.skin-riso, .skin-riso .bg-slate-200{background-color:#f2e7d0 !important;}
+.skin-riso{background-image:radial-gradient(rgba(31,42,116,.12) 1.3px,transparent 1.4px) !important;background-size:9px 9px !important;background-attachment:fixed !important;}
+.skin-riso h1,.skin-riso h2,.skin-riso h3,.skin-riso .font-black{font-family:'Anton',sans-serif !important;font-weight:400 !important;letter-spacing:.3px;}
+.skin-riso .bg-white{background:#f7efda !important;border:2.5px solid #1a1530 !important;box-shadow:5px 5px 0 #1f2a74 !important;border-radius:4px !important;}
+.skin-riso .bg-slate-50{background:#efe4c8 !important;}
+.skin-riso .bg-slate-100{background:#f7efda !important;border:2px solid #1a1530 !important;}
+.skin-riso .shadow-sm,.skin-riso .shadow,.skin-riso .shadow-lg,.skin-riso .shadow-xl{box-shadow:5px 5px 0 #1f2a74 !important;}
+.skin-riso .bg-indigo-600,.skin-riso .bg-indigo-700,.skin-riso .bg-indigo-800,.skin-riso .bg-indigo-900{background:#1f2a74 !important;color:#f2e7d0 !important;border:2px solid #1a1530 !important;box-shadow:3px 3px 0 #ff5a3c !important;}
+.skin-riso .bg-indigo-600 *,.skin-riso .bg-indigo-700 *{color:#f2e7d0 !important;}
+.skin-riso .bg-lime-500,.skin-riso .bg-lime-600,.skin-riso .bg-lime-700{background:#ff5a3c !important;color:#3a0f07 !important;border:2px solid #1a1530 !important;box-shadow:3px 3px 0 #1f2a74 !important;}
+.skin-riso .bg-lime-50,.skin-riso .bg-lime-100{background:#ffe3d7 !important;border:2px solid #1a1530 !important;}
+.skin-riso .text-indigo-600,.skin-riso .text-indigo-700,.skin-riso .text-indigo-800,.skin-riso .text-indigo-900{color:#c2381c !important;}
+.skin-riso .border-slate-100,.skin-riso .border-slate-200,.skin-riso .border-slate-300{border-color:#1a1530 !important;}
+.skin-riso input,.skin-riso select,.skin-riso textarea{border:2.5px solid #1a1530 !important;border-radius:4px !important;background:#fff !important;}
+`;
+
+// Padel Court-skin
+const PADEL_CSS = `
+.skin-padel{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+.skin-padel, .skin-padel .bg-slate-200{background-color:#e9f0f9 !important;}
+.skin-padel{background-image:radial-gradient(rgba(13,78,166,.07) 1.4px,transparent 1.5px) !important;background-size:16px 16px !important;background-attachment:fixed !important;}
+.skin-padel .bg-white{background:#ffffff !important;border:1px solid #d7e0ee !important;box-shadow:0 12px 26px -16px rgba(10,60,128,.45) !important;border-radius:18px !important;}
+.skin-padel .bg-slate-50{background:#f2f6fc !important;}
+.skin-padel .bg-indigo-600,.skin-padel .bg-indigo-700,.skin-padel .bg-indigo-800,.skin-padel .bg-indigo-900{background:#0d4ea6 !important;color:#fff !important;}
+.skin-padel .bg-indigo-600 *,.skin-padel .bg-indigo-700 *{color:#fff !important;}
+.skin-padel .bg-lime-500,.skin-padel .bg-lime-600,.skin-padel .bg-lime-700{background:#d9f94f !important;color:#1c2a00 !important;}
+.skin-padel .bg-lime-50,.skin-padel .bg-lime-100{background:#eefbc3 !important;}
+.skin-padel .text-indigo-600,.skin-padel .text-indigo-700,.skin-padel .text-indigo-800,.skin-padel .text-indigo-900{color:#0d4ea6 !important;}
+`;
 const JS_DAY_TO_KEY = ["Søn", "Man", "Tir", "Ons", "Tor", "Fre", "Lør"]; // getDay() -> nøgle
 const BLOCKS = [
   "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00",
@@ -2735,15 +2768,18 @@ export default function App({ authEmail = null, onSignOut = null }) {
   const [tab, setTab] = useState("signup");
   const [welcome, setWelcome] = useState(null); // lille velkomst til netop indloggede inviterede
   const [openLeagueId, setOpenLeagueId] = useState(null);
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState("light");
   const [readNotifsMap, setReadNotifsMap] = useState({});
   const [openEventTarget, setOpenEventTarget] = useState(null);
   const [openMatchTarget, setOpenMatchTarget] = useState(null);
   const [leagueMatchTarget, setLeagueMatchTarget] = useState(null);
   useEffect(() => { (async () => { try { const r = await window.storage.get("padel_read_notifs", true); if (r && r.value) { const parsed = JSON.parse(r.value); setReadNotifsMap(parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {}); } } catch (e) {} })(); }, []);
   const markNotifRead = (id) => setReadNotifsMap((prev) => { if (!id || !myPersonId) return prev; const cur = prev[myPersonId] || []; if (cur.includes(id)) return prev; const next = { ...prev, [myPersonId]: [...cur, id] }; try { window.storage.set("padel_read_notifs", JSON.stringify(next), true); } catch (e) {} return next; });
-  useEffect(() => { (async () => { try { const r = await window.storage.get("padel_theme_v2", true); if (r && r.value) setTheme(r.value); } catch (e) {} })(); }, []);
-  const toggleTheme = () => setTheme((t) => { const n = t === "dark" ? "light" : "dark"; try { window.storage.set("padel_theme_v2", n, true); } catch (e) {} return n; });
+  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+  const [skin, setSkin] = useState("sticker"); // sticker | riso | padel
+  useEffect(() => { (async () => { try { const r = await window.storage.get("padel_skin_v1", true); if (r && r.value) setSkin(r.value); } catch (e) {} })(); }, []);
+  const chooseSkin = (s) => { setSkin(s); try { window.storage.set("padel_skin_v1", s, true); } catch (e) {} };
+  const skinClass = skin === "riso" ? "skin-riso" : skin === "padel" ? "skin-padel" : "skin";
 
   useEffect(() => {
     (async () => {
@@ -3983,9 +4019,11 @@ export default function App({ authEmail = null, onSignOut = null }) {
   };
 
   return (
-    <div className={`h-screen flex flex-col overflow-hidden bg-slate-200 text-slate-800 ${theme === "dark" ? "pj-dark" : "skin"}`} style={{ height: "100dvh" }}>
+    <div className={`h-screen flex flex-col overflow-hidden bg-slate-200 text-slate-800 ${theme === "dark" ? "pj-dark" : skinClass}`} style={{ height: "100dvh" }}>
       <style>{DARK_CSS}</style>
       <style>{STICKER_CSS}</style>
+      <style>{RISO_CSS}</style>
+      <style>{PADEL_CSS}</style>
       <UpdateBanner />
       {authEmail && me.role !== "guest" && <AddToHomeHint />}
       {/* Topbjælke */}
@@ -4002,7 +4040,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
             {(isCaptain || isPlayer) && <NotificationBell variant="bottom" open={notifOpen} onOpenChange={setNotifOpen} items={notifItems} onApprove={acceptJoinRequest} onDecline={declineJoinRequest} readIds={myReadNotifs} onRead={markNotifRead} onGo={notifGo} />}
             {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} role={roleLabel} theme={theme}
               onApplyCaptain={canApplyCaptain ? () => requestRole("captain") : null} onApplyAdmin={canApplyAdmin ? () => requestRole("admin") : null}
-              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onTeams={myPersonId ? () => setTab("myteams") : null} onOpslag={() => setTab("opslagstavle")} onLeagues={(myCurrentLeagues.length > 0 || myPastLeagues.length > 0) ? () => setTab("ligaer") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onInvite={() => setInviteModal(true)} onLogout={logout} />}
+              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} skin={skin} onSetSkin={chooseSkin} onProfile={() => setTab("myself")} onTeams={myPersonId ? () => setTab("myteams") : null} onOpslag={() => setTab("opslagstavle")} onLeagues={(myCurrentLeagues.length > 0 || myPastLeagues.length > 0) ? () => setTab("ligaer") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onInvite={() => setInviteModal(true)} onLogout={logout} />}
           </div>
         </div>
         {!authEmail && (
@@ -5224,7 +5262,7 @@ function RoleBadge({ role, className = "" }) {
   return <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${className}`} style={m.style}><Icon size={10} /> {role}</span>;
 }
 
-function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onOpslag, onLeagues, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onOngoing, onInvite, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
+function ProfileMenu({ avatar, name, role, theme, onToggleTheme, skin, onSetSkin, onProfile, onAvailability, onTeams, onOpslag, onLeagues, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onOngoing, onInvite, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
   const [open, setOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   return (
@@ -5271,14 +5309,15 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAv
                 )}
               </div>
             )}
-            {onToggleTheme && (
-              <button onClick={onToggleTheme} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center justify-between gap-2 border-t border-slate-100">
-                <span className="flex items-center gap-2">{theme === "dark" ? <Sun size={15} className="text-amber-500" /> : <Moon size={15} className="text-indigo-700" />} {theme === "dark" ? "Lyst tema" : "Mørkt tema"}</span>
-                <span className="relative inline-flex items-center" style={{ width: 34, height: 18 }}>
-                  <span className="absolute inset-0 rounded-full" style={{ background: theme === "dark" ? "#4C8DFF" : "#CBD5E1" }} />
-                  <span className="absolute rounded-full bg-white" style={{ width: 14, height: 14, top: 2, left: theme === "dark" ? 18 : 2, transition: "left .15s" }} />
-                </span>
-              </button>
+            {onSetSkin && (
+              <div className="px-3 py-2.5 border-t border-slate-100">
+                <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-2"><Sparkles size={14} className="text-indigo-700" /> Design</div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[["sticker", "Sticker"], ["riso", "Riso"], ["padel", "Padel"]].map(([val, lbl]) => (
+                    <button key={val} onClick={() => onSetSkin(val)} className={`text-xs font-bold py-2 rounded-lg border ${skin === val ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`}>{lbl}</button>
+                  ))}
+                </div>
+              </div>
             )}
             <button onClick={() => { if (typeof window !== "undefined" && !window.confirm("Vil du logge ud?")) return; setOpen(false); onLogout && onLogout(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-rose-50 text-rose-700 flex items-center gap-2 border-t border-slate-100"><LogIn size={15} className="rotate-180" /> Log ud</button>
           </div>

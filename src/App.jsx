@@ -47,26 +47,29 @@ const STICKER_CSS = `
 .skin, .skin .bg-slate-200{background-color:#ffdf3d !important;}
 .skin{background-image:radial-gradient(rgba(0,0,0,.06) 1.5px,transparent 1.6px) !important;background-size:15px 15px !important;background-attachment:fixed !important;}
 .skin h1,.skin h2,.skin h3,.skin h4,.skin .font-black,.skin .font-bold{font-family:'Archivo Black',sans-serif !important;letter-spacing:-.3px;}
-.skin .bg-white{background:#ffffff !important;border:3px solid #101010 !important;box-shadow:4px 4px 0 #101010 !important;border-radius:8px !important;}
-.skin .rounded-2xl,.skin .rounded-xl,.skin .rounded-3xl{border-radius:8px !important;}
+.skin .bg-white{background:#ffffff !important;border:3px solid #101010 !important;box-shadow:7px 7px 0 #101010 !important;border-radius:2px !important;}
+.skin .rounded-2xl,.skin .rounded-xl,.skin .rounded-3xl,.skin .rounded-lg,.skin .rounded-md{border-radius:2px !important;}
 .skin .bg-slate-50{background:#fff7d6 !important;}
 .skin .bg-slate-100{background:#fff !important;border:2px solid #101010 !important;}
 .skin .rounded-full{border-radius:999px !important;}
 .skin .shadow-sm,.skin .shadow,.skin .shadow-lg,.skin .shadow-xl{box-shadow:4px 4px 0 #101010 !important;}
-.skin .bg-indigo-600,.skin .bg-indigo-700,.skin .bg-indigo-800,.skin .bg-indigo-900{background:#2f6bff !important;color:#fff !important;border:2px solid #101010 !important;box-shadow:3px 3px 0 #101010 !important;}
+.skin .bg-indigo-600,.skin .bg-indigo-700,.skin .bg-indigo-800,.skin .bg-indigo-900{background:#2f6bff !important;color:#fff !important;border:2.5px solid #101010 !important;box-shadow:5px 5px 0 #101010 !important;border-radius:2px !important;}
 .skin .bg-indigo-600 *,.skin .bg-indigo-700 *{color:#fff !important;}
-.skin .bg-lime-500,.skin .bg-lime-600,.skin .bg-lime-700{background:#7bf03a !important;color:#101010 !important;border:2px solid #101010 !important;box-shadow:3px 3px 0 #101010 !important;}
+.skin .bg-lime-500,.skin .bg-lime-600,.skin .bg-lime-700{background:#7bf03a !important;color:#101010 !important;border:2.5px solid #101010 !important;box-shadow:5px 5px 0 #101010 !important;border-radius:2px !important;}
 .skin .bg-lime-50,.skin .bg-lime-100{background:#eaf7c4 !important;border:2px solid #101010 !important;}
 .skin .bg-amber-50,.skin .bg-rose-50,.skin .bg-indigo-50{background:#fff !important;}
 .skin .text-indigo-600,.skin .text-indigo-700,.skin .text-indigo-800,.skin .text-indigo-900{color:#2f6bff !important;}
 .skin .border-slate-100,.skin .border-slate-200,.skin .border-slate-300{border-color:#101010 !important;}
-.skin input,.skin select,.skin textarea{border:2.5px solid #101010 !important;border-radius:6px !important;background:#fff !important;}
+.skin input,.skin select,.skin textarea{border:2.5px solid #101010 !important;border-radius:2px !important;background:#fff !important;}
 .skin .pill-sticker{border:2px solid #101010 !important;box-shadow:2px 2px 0 #101010 !important;}
+.skin main .bg-white:nth-of-type(odd){transform:rotate(-0.8deg);}
+.skin main .bg-white:nth-of-type(even){transform:rotate(0.9deg);}
+.skin main .bg-white .bg-white{transform:none !important;}
 .skin header{background:#ffdf3d !important;color:#101010 !important;border-bottom:3px solid #101010 !important;background-image:radial-gradient(rgba(0,0,0,.06) 1.5px,transparent 1.6px) !important;background-size:15px 15px !important;}
 .skin header .pointer-events-none{display:none !important;}
 .skin header .brand-logo{display:none !important;}
 .skin .hero-title{text-transform:uppercase !important;color:#101010 !important;text-shadow:3px 3px 0 #7bf03a, 6px 6px 0 #2f6bff;letter-spacing:-1.5px !important;font-size:50px !important;line-height:.86 !important;}
-.skin .nextmatch-card{background:#2f6bff !important;border:3px solid #101010 !important;box-shadow:6px 6px 0 #101010 !important;border-radius:8px !important;color:#fff !important;}
+.skin .nextmatch-card{background:#2f6bff !important;border:3px solid #101010 !important;box-shadow:9px 9px 0 #101010 !important;border-radius:2px !important;color:#fff !important;transform:rotate(-1.2deg);}
 .skin .nextmatch-card > .absolute{display:none !important;}
 .skin .nm-title{text-transform:uppercase !important;}
 .skin .sticker-modal .uppercase{font-family:'Archivo Black',sans-serif !important;color:#101010 !important;letter-spacing:.2px !important;}

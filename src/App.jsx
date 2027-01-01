@@ -2683,6 +2683,12 @@ export default function App({ authEmail = null, onSignOut = null }) {
     (async () => {
       let c = await loadState();
       if (!c) { c = ensureAllClubs(seedContainer()); await saveState(c); }
+      else if (!Array.isArray(c.leagues) || c.leagues.length === 0) {
+        // Self-heal: appen kræver mindst én liga for ikke at crashe. Opret en tom start-liga.
+        const lg = createLeague("Min liga", false);
+        c = { ...c, leagues: [lg], activeLeagueId: lg.id };
+        await saveState(c);
+      }
       setContainer(c); setLoading(false);
     })();
   }, []);
@@ -2730,7 +2736,8 @@ export default function App({ authEmail = null, onSignOut = null }) {
   // så du bliver logget ind. Kan kun kaldes af super-admin (knappen vises kun der).
   const cleanStart = async () => {
     const keep = meRecord ? [{ ...meRecord, teamId: null }] : [];
-    const c = { leagues: [], clubs: [], players: keep, friendlies: [], joinRequests: [], leagueAdmins: [], captainOffers: [], invitations: [], venues: [], activeLeagueId: null };
+    const lg = { ...createLeague("Min liga", false), ownerId: meRecord ? meRecord.personId : null, description: "" };
+    const c = { leagues: [lg], clubs: [], players: keep, friendlies: [], joinRequests: [], leagueAdmins: [], captainOffers: [], invitations: [], venues: [], activeLeagueId: lg.id };
     setContainer(c); await saveState(c);
     if (keep[0]) setMe({ role: "player", playerId: keep[0].id, teamId: null });
     setTab("ligaadmin");

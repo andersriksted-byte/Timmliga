@@ -9,7 +9,7 @@ import {
 } from "recharts";
 import buildVersion from "./buildVersion.json";
 import AmericanoTool from "./Americano.jsx";
-import { Zap } from "lucide-react";
+import { Zap, UserPlus, Share2, Copy } from "lucide-react";
 
 /* ============================================================
    Grunddata & konstanter
@@ -1845,6 +1845,53 @@ function MatchDetailModal({ container, leagueId, matchId, myPersonId, onRespondC
   );
 }
 
+function InviteModal({ onClose, inviterName }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [shared, setShared] = useState(false);
+  const appUrl = typeof window !== "undefined" ? (window.location.origin + window.location.pathname) : "";
+  const greet = name.trim() ? `Hej ${name.trim()}` : "Hej";
+  const subject = "Du er inviteret til TimmLiga 🎾";
+  const body = `${greet}!\n\n${inviterName ? inviterName + " inviterer dig" : "Du er inviteret"} til TimmLiga — vores app til padelligaer, hold og americano-turneringer.\n\nÅbn dette link for at komme i gang:\n${appUrl}\n\nOpret en profil med din e-mail, så er du med. Vi ses på banen! 🎾`;
+  const canSend = /\S+@\S+\.\S+/.test(email.trim());
+  const sendMail = () => {
+    const u = `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (typeof window !== "undefined") window.location.href = u;
+  };
+  const share = async () => {
+    try { if (typeof navigator !== "undefined" && navigator.share) { await navigator.share({ title: subject, text: body }); setShared(true); setTimeout(() => setShared(false), 2000); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(body); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (e) {}
+  };
+  const copyLink = async () => { try { await navigator.clipboard.writeText(appUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (e) {} };
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-start sm:items-center justify-center p-3 overflow-auto" onClick={onClose}>
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md my-6" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+          <h2 className="font-semibold text-indigo-900 flex items-center gap-2"><UserPlus size={17} /> Invitér en ny bruger</h2>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><X size={18} /></button>
+        </div>
+        <div className="p-5 space-y-4">
+          <p className="text-xs text-slate-500">Send en invitation med et link til appen. Den nye bruger åbner linket og opretter sin egen profil med sin e-mail.</p>
+          <div>
+            <label className="text-xs text-slate-500 block mb-1">Navn <span className="text-slate-400">(valgfrit)</span></label>
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="fx Mette" className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+          </div>
+          <div>
+            <label className="text-xs text-slate-500 block mb-1">E-mail</label>
+            <input value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" placeholder="navn@eksempel.dk" className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+          </div>
+          <button onClick={sendMail} disabled={!canSend} className="w-full py-2.5 rounded-xl font-bold text-sm text-white bg-indigo-700 hover:bg-indigo-800 disabled:opacity-40 flex items-center justify-center gap-2"><Mail size={16} /> Send invitation via e-mail</button>
+          <div className="flex gap-2">
+            <button onClick={share} className="flex-1 py-2.5 rounded-xl font-semibold text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5"><Share2 size={15} /> {shared ? "Delt!" : "Del invitation"}</button>
+            <button onClick={copyLink} className="flex-1 py-2.5 rounded-xl font-semibold text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5"><Copy size={15} /> {copied ? "Kopieret!" : "Kopiér link"}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CreateTeamModal({ onClose, onCreateTeam, onJoinByCode }) {
   const [name, setName] = useState("");
   const [createErr, setCreateErr] = useState("");
@@ -3297,6 +3344,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
   const [quickCreate, setQuickCreate] = useState(null); // { mode: "kamp"|"indlaeg", kind? } | null
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const [teamModal, setTeamModal] = useState(false);
+  const [inviteModal, setInviteModal] = useState(false);
 
   if (loading || !container) {
     return (
@@ -3918,7 +3966,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
       {/* Topbjælke */}
       <header className="app-safe-top text-white relative z-50" style={{ background: THEME.heroGrad }}>
         <div className="absolute inset-0 overflow-hidden pointer-events-none"><div className="absolute -right-10 -top-16 w-64 h-64 rounded-full" style={{ background: THEME.heroGlow }} /></div>
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-2">
+        <div className="relative max-w-md mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-2">
           {!isGuest ? (
             <div className="flex items-center gap-2 shrink-0">
               <span className="w-8 h-8 grid place-items-center rounded-xl shrink-0" style={{ background: THEME.goldGrad, color: THEME.goldText }}><Trophy size={18} /></span>
@@ -3931,11 +3979,11 @@ export default function App({ authEmail = null, onSignOut = null }) {
                 if (it && (it.type === "callprogress" || it.type === "callready" || it.type === "respond")) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) { setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); } return; } if (isPlayer) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myself"); return; } if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); }} />}
             {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} role={roleLabel} theme={theme}
               onApplyCaptain={canApplyCaptain ? () => requestRole("captain") : null} onApplyAdmin={canApplyAdmin ? () => requestRole("admin") : null}
-              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onLogout={logout} />}
+              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onInvite={() => setInviteModal(true)} onLogout={logout} />}
           </div>
         </div>
         {!authEmail && (
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex items-center justify-end gap-2">
+          <div className="max-w-md mx-auto px-4 sm:px-6 pb-3 flex items-center justify-end gap-2">
             <span className="text-xs uppercase tracking-wide text-indigo-300">Udviklingsværktøj · skift rolle</span>
             <IdentitySwitcher state={state} container={container} me={me} setMe={(m) => { setMe(m); setTab(m.role === "player" ? "profile" : m.role === "captain" ? "profile" : m.role === "admin" ? "overview" : "signup"); }} />
           </div>
@@ -3944,7 +3992,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
 
       {/* Navigation */}
       <nav className="bg-white border-b border-slate-200 sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-2 sm:px-6 flex items-center gap-2">
+        <div className="max-w-md mx-auto px-2 sm:px-6 flex items-center gap-2">
           <div className="flex gap-1 overflow-x-auto flex-1">
             {(isPlayer || isCaptain) && (
               <>
@@ -4000,7 +4048,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
         </div>
       </nav>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="max-w-md mx-auto px-4 sm:px-6 py-6 space-y-6">
         {quickCreate && quickCreate.mode === "ligaplan" && (() => {
           const lg = (container.leagues || []).find((l) => l.id === quickCreate.leagueId);
           const m = lg && lg.matches.find((x) => x.id === quickCreate.matchId);
@@ -4017,6 +4065,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
         {quickCreate && quickCreate.mode === "ligakamp" && <LigakampPickerModal container={container} myPersonId={myPersonId} onOpenMatch={(lid, mid) => setQuickCreate({ mode: "ligaplan", leagueId: lid, matchId: mid })} onClose={() => setQuickCreate(null)} />}
         {quickCreate && quickCreate.mode !== "ligakamp" && quickCreate.mode !== "ligaplan" && <CreateModal mode={quickCreate.mode} initialKind={quickCreate.kind} teams={myCreateTeams} allClubs={container.clubs || []} myPersonId={myPersonId} onClose={() => setQuickCreate(null)} onCreatePost={createQuickPost} onCreateMatch={createQuickMatch} onCreateVenue={addClubVenue} />}
         {teamModal && <CreateTeamModal onClose={() => setTeamModal(false)} onCreateTeam={createTeamAsPlayer} onJoinByCode={joinTeamByCodeOnly} />}
+        {inviteModal && <InviteModal onClose={() => setInviteModal(false)} inviterName={meName} />}
         {tab === "signup" && me.role === "guest" && (
           <Landing container={container} onLogin={loginWithCredentials} authEmail={authEmail}
             signupProps={{ container, authEmail, onSignupPlayer: signupAsPlayer, onCreateTeam: signupCreateTeam, onJoinTeam: signupJoinTeam, onRegister: registerClubInLeague, onFinishCaptain: loginAsCaptain }} />
@@ -5064,7 +5113,7 @@ function RoleBadge({ role, className = "" }) {
   return <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${className}`} style={m.style}><Icon size={10} /> {role}</span>;
 }
 
-function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onOngoing, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
+function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onOngoing, onInvite, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
   const [open, setOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   return (
@@ -5088,6 +5137,7 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAv
             {onTeams && <button onClick={() => { setOpen(false); onTeams(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Shirt size={15} className="text-indigo-700" /> Hold</button>}
             {onRegister && <button onClick={() => { setOpen(false); onRegister(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Trophy size={15} className="text-indigo-700" /> Liga</button>}
             {onOngoing && <button onClick={() => { setOpen(false); onOngoing(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Zap size={15} className="text-lime-600" /> Igangværende</button>}
+            {onInvite && <button onClick={() => { setOpen(false); onInvite(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><UserPlus size={15} className="text-indigo-700" /> Invitér bruger</button>}
             {onLeagueAdmin && <button onClick={() => { setOpen(false); onLeagueAdmin(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Shield size={15} className="text-indigo-700" /> Liga administrator</button>}
             {onApplyCaptain && <button onClick={() => { setOpen(false); onApplyCaptain(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Crown size={15} className="text-amber-500" /> Søg kaptajn-rollen</button>}
             {pendingCaptain && <div className="px-3 py-2.5 text-xs text-slate-400 flex items-center gap-2 border-t border-slate-100"><Crown size={14} /> Kaptajn-ansøgning sendt</div>}

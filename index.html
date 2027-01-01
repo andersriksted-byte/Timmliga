@@ -24,13 +24,14 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
       html, body, #root { height: 100%; }
-      html, body { overflow-x: hidden; max-width: 100%; }
-      body { margin: 0; background: #06080f; }
+      html, body { overflow: hidden; max-width: 100%; position: fixed; inset: 0; width: 100%; }
+      body { margin: 0; background: #ffffff; }
+      #root { height: 100%; }
       * { min-width: 0; }
       /* Forhindr iOS i at zoome ind ved fokus på inputfelter (kræver >= 16px) */
       input, select, textarea { font-size: 16px; }
-      /* Ingen vandret scroll / gummibånd sidevejs */
-      html, body { overscroll-behavior-x: none; touch-action: pan-y; }
+      /* Ingen vandret/lodret gummibånd på siden — kun indholdsområdet scroller */
+      html, body { overscroll-behavior: none; }
     </style>
   </head>
   <body>

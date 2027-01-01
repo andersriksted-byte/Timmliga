@@ -38,7 +38,7 @@ const DARK_CSS = `
 `;
 const JS_DAY_TO_KEY = ["Søn", "Man", "Tir", "Ons", "Tor", "Fre", "Lør"]; // getDay() -> nøgle
 const BLOCKS = [
-  "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00",
+  "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00",
 ];
 // 2-timers vinduer; en kamp starter ved bloktidspunktet. blockLabel viser intervallet, fx "08–10".
 const blockLabel = (block) => {
@@ -46,10 +46,10 @@ const blockLabel = (block) => {
   const pad = (n) => String(n).padStart(2, "0");
   return `${pad(h)}–${pad(h + 2)}`;
 };
-// Halvtimes-tidspunkter til manuel tidsvalg (08:00 … 23:30)
+// Halvtimes-tidspunkter til manuel tidsvalg (06:00 … 23:30)
 const HALF_HOUR_TIMES = (() => {
   const out = []; const pad = (n) => String(n).padStart(2, "0");
-  for (let h = 8; h <= 23; h++) { out.push(`${pad(h)}:00`, `${pad(h)}:30`); }
+  for (let h = 6; h <= 23; h++) { out.push(`${pad(h)}:00`, `${pad(h)}:30`); }
   return out;
 })();
 // Find det 2-timers heatmap-vindue, som et vilkårligt tidspunkt "HH:MM" falder i (til tilgængeligheds-opslag)

@@ -343,7 +343,12 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
   const [tab, setTab] = useState("spil");
   const [stView, setStView] = useState("sum"); // sum | detail
   const [openRounds, setOpenRounds] = useState({}); // ri -> true/false override; ellers er kun seneste runde åben
-  const isRoundOpen = (ri) => (openRounds[ri] != null ? openRounds[ri] : ri === t.rounds.length - 1);
+  const currentRoundIdx = (() => {
+    const rs = t.rounds || [];
+    for (let i = 0; i < rs.length; i++) { const all = (rs[i].matches || []).every((m) => m.sa != null && m.sb != null); if (!all) return i; }
+    return rs.length - 1;
+  })();
+  const isRoundOpen = (ri) => (openRounds[ri] != null ? openRounds[ri] : ri === currentRoundIdx);
   const toggleRound = (ri) => setOpenRounds((p) => ({ ...p, [ri]: !isRoundOpen(ri) }));
   const nameOf = (id) => shortName((t.players.find((p) => p.id === id) || {}).name) || "?";
   const standings = computeStandings(t);
@@ -387,9 +392,9 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
     <div className="space-y-4">
       <button onClick={onBack} className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ChevronLeft size={16} /> Alle turneringer</button>
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="px-4 py-3" style={{ background: "linear-gradient(160deg,#0f1a10,#060807)", color: "#fff" }}>
-          <div className="font-black text-lg leading-none">{t.name}</div>
-          <div className="text-xs mt-1" style={{ color: "#C6F24E" }}>{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {t.points} point · {t.courts} {t.courts === 1 ? "bane" : "baner"}</div>
+        <div className="px-4 py-3 bg-indigo-700 text-white">
+          <div className="font-black text-lg leading-none uppercase tracking-tight">{t.name}</div>
+          <div className="text-xs mt-1 text-white/80">{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {t.points} point · {t.courts} {t.courts === 1 ? "bane" : "baner"}</div>
         </div>
         <div className="flex border-b border-slate-100">
           <button onClick={() => setTab("spil")} className={`flex-1 py-2.5 text-sm font-bold ${tab === "spil" ? "text-lime-700 border-b-2 border-lime-500" : "text-slate-400"}`}>Kampe</button>
@@ -415,7 +420,7 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
                     const aWin = done && Number(m.sa) > Number(m.sb);
                     const bWin = done && Number(m.sb) > Number(m.sa);
                     return (
-                      <div key={mi} className="rounded-2xl p-3.5 border border-slate-200/70" style={{ background: "linear-gradient(180deg,#ffffff,#f6faf0)", boxShadow: "0 6px 18px -12px rgba(16,40,8,.35)" }}>
+                      <div key={mi} className="bg-white rounded-2xl p-3.5">
                         <div className="flex items-center justify-between mb-3">
                           <span className="inline-flex items-center gap-1 text-[11px] font-bold rounded-full px-2 py-0.5 bg-lime-100 text-lime-700">🎾 Bane {m.court + 1}</span>
                           <span className="text-[11px] font-semibold text-slate-400">Til {t.points}</span>
@@ -444,9 +449,9 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
               </div>
             ))}
             {finished ? (
-              <div className="rounded-xl p-4 text-center" style={{ background: "linear-gradient(135deg,#0f1a10,#060807)", color: "#fff" }}>
-                <div className="font-black text-base" style={{ color: "#C6F24E" }}>🏆 Turnering afsluttet</div>
-                <div className="text-xs mt-1 text-white/70">Vinder: {standings[0] ? standings[0].name : "—"}</div>
+              <div className="bg-lime-300 rounded-2xl p-4 text-center">
+                <div className="font-black text-base uppercase tracking-tight text-slate-900">🏆 Turnering afsluttet</div>
+                <div className="text-xs mt-1 font-semibold text-slate-700">Vinder: {standings[0] ? standings[0].name : "—"}</div>
               </div>
             ) : !canEdit ? (
               <p className="text-xs text-slate-400 text-center">Du følger denne turnering — kun visning.</p>

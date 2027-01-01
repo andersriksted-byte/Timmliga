@@ -65,6 +65,7 @@ const STICKER_CSS = `
 .skin header{background:#ffdf3d !important;color:#101010 !important;border-bottom:3px solid #101010 !important;background-image:radial-gradient(rgba(0,0,0,.06) 1.5px,transparent 1.6px) !important;background-size:15px 15px !important;}
 .skin header .pointer-events-none{display:none !important;}
 .skin header .brand-logo{display:none !important;}
+.skin .hero-title{text-transform:uppercase !important;color:#101010 !important;text-shadow:3px 3px 0 #7bf03a, 6px 6px 0 #2f6bff;letter-spacing:-1.5px !important;font-size:50px !important;line-height:.86 !important;}
 .skin header .text-white{color:#101010 !important;}
 .skin header .font-black{background:#fff;border:3px solid #101010;box-shadow:4px 4px 0 #101010;border-radius:4px;padding:3px 12px;color:#101010 !important;transform:rotate(-2deg);display:inline-block;}
 .skin header .font-black span{color:#2f6bff !important;}
@@ -8121,7 +8122,7 @@ function PlayerHome({ container, myPersonId, myName, myInvites, incomingRequests
       {detailMatch && <MatchDetailModal container={container} leagueId={detailMatch.leagueId} matchId={detailMatch.matchId} myPersonId={myPersonId} onRespondCall={onRespondCall} onReportResult={onReportResult} onPropose={onProposeMatch} onSendAway={onSendAway} onAwayAccept={onAwayAccept} onAwayDecline={onAwayDecline} onAwayGather={onAwayGather} onReplan={(lid, mid) => { setDetailMatch(null); onPlanLeagueMatch && onPlanLeagueMatch(lid, mid); }} onCancelCall={onCancelLeagueCall} onSetCallResponse={onSetCallResponse} onRemoveCallPlayer={onRemoveCallPlayer} onAddComment={onAddMatchComment} onDeleteComment={onDeleteMatchComment} onReactComment={onReactMatchComment} onAddCallPlayers={onAddCallPlayers} onGoToLeagueMatch={(lid, mid) => { setDetailMatch(null); onGoToLeagueMatch && onGoToLeagueMatch(lid, mid); }} onClose={() => setDetailMatch(null)} />}
       <div>
         <div className="flex items-center gap-2"><span className="h-1.5 w-9 rounded-full" style={{ background: THEME.goldGrad }} /><span className="hero-accent text-[11px] font-black uppercase tracking-[0.22em] capitalize">{heroDate}</span></div>
-        <h1 className="text-[36px] font-black tracking-tight leading-[0.95] mt-1.5">Hej {first} <span className="inline-block">👋</span></h1>
+        <h1 className="hero-title text-[36px] font-black tracking-tight leading-[0.95] mt-1.5">Hej {first} <span className="inline-block">👋</span></h1>
         <p className="hero-accent text-sm font-bold uppercase tracking-wide mt-1">Der er altid en kamp.</p>
         {nextMatch ? (() => {
           const cs = nextMatch.callStats || { yes: 0, no: 0, pend: 0 };

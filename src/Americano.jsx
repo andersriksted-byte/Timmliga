@@ -72,6 +72,22 @@ function computeStandings(t) {
   return arr;
 }
 
+// Løbende (akkumulerede) point pr. spiller efter hver runde
+function runningPoints(t) {
+  const cum = {}; (t.players || []).forEach((p) => { cum[p.id] = 0; });
+  const perRound = [];
+  (t.rounds || []).forEach((rnd, ri) => {
+    (rnd.matches || []).forEach((m) => {
+      if (m.sa == null || m.sb == null) return;
+      const sa = Number(m.sa), sb = Number(m.sb);
+      m.a.forEach((pid) => { if (cum[pid] != null) cum[pid] += sa; });
+      m.b.forEach((pid) => { if (cum[pid] != null) cum[pid] += sb; });
+    });
+    perRound.push({ label: rnd.isFinal ? "Slut" : `R${ri + 1}`, map: { ...cum } });
+  });
+  return perRound;
+}
+
 const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 const shortName = (full) => {
   const s = String(full || "").trim();
@@ -325,6 +341,7 @@ function Initials({ name }) {
 
 function Play({ t, onBack, onUpdate, canEdit = true }) {
   const [tab, setTab] = useState("spil");
+  const [stView, setStView] = useState("sum"); // sum | detail
   const [openRounds, setOpenRounds] = useState({}); // ri -> true/false override; ellers er kun seneste runde åben
   const isRoundOpen = (ri) => (openRounds[ri] != null ? openRounds[ri] : ri === t.rounds.length - 1);
   const toggleRound = (ri) => setOpenRounds((p) => ({ ...p, [ri]: !isRoundOpen(ri) }));
@@ -459,19 +476,55 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
 
         {tab === "stilling" && (
           <div className="p-4">
-            <ul className="space-y-1.5">
-              {standings.map((s, i) => {
-                const medal = i === 0 ? "#f5c542" : i === 1 ? "#c2cad6" : i === 2 ? "#cd8a54" : null;
-                return (
-                  <li key={s.id} className={`flex items-center gap-3 rounded-xl px-2.5 py-2 ${i < 3 ? "" : ""}`} style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.10),transparent)" } : {}}>
-                    <span className="w-7 h-7 grid place-items-center rounded-full font-black text-sm shrink-0" style={medal ? { background: medal, color: "#1b1300" } : { background: "#eef2f7", color: "#64748b", fontSize: 13 }}>{i + 1}</span>
-                    <span className="flex-1 min-w-0 font-bold text-slate-800 truncate">{s.name}</span>
-                    <span className="text-[11px] text-slate-400 shrink-0 text-right leading-tight">{s.wins} sejre<br />{s.diff > 0 ? "+" : ""}{s.diff} diff</span>
-                    <span className="shrink-0 w-14 text-right"><b className="text-xl font-black" style={{ color: "#65a30d" }}>{s.pts}</b><span className="block text-[9px] font-semibold text-slate-400 -mt-1">POINT</span></span>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="flex gap-1 mb-3 bg-slate-100 rounded-xl p-1">
+              <button onClick={() => setStView("sum")} className={`flex-1 py-1.5 text-xs font-bold rounded-lg ${stView === "sum" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}>Sammenfatning</button>
+              <button onClick={() => setStView("detail")} className={`flex-1 py-1.5 text-xs font-bold rounded-lg ${stView === "detail" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}>Detaljeret</button>
+            </div>
+
+            {stView === "sum" && (
+              <ul className="space-y-1.5">
+                {standings.map((s, i) => {
+                  const medal = i === 0 ? "#f5c542" : i === 1 ? "#c2cad6" : i === 2 ? "#cd8a54" : null;
+                  const gap = standings[0] ? standings[0].pts - s.pts : 0;
+                  return (
+                    <li key={s.id} className="flex items-center gap-3 rounded-xl px-2.5 py-2" style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.10),transparent)" } : {}}>
+                      <span className="w-7 h-7 grid place-items-center rounded-full font-black text-sm shrink-0" style={medal ? { background: medal, color: "#1b1300" } : { background: "#eef2f7", color: "#64748b", fontSize: 13 }}>{i + 1}</span>
+                      <span className="flex-1 min-w-0 font-bold text-slate-800 truncate">{s.name}</span>
+                      <span className="text-[11px] text-slate-400 shrink-0 text-right leading-tight">{s.wins} {s.wins === 1 ? "sejr" : "sejre"}<br />{i === 0 ? <span className="text-amber-500 font-semibold">fører</span> : `-${gap} op til nr. 1`}</span>
+                      <span className="shrink-0 w-14 text-right"><b className="text-xl font-black" style={{ color: "#65a30d" }}>{s.pts}</b><span className="block text-[9px] font-semibold text-slate-400 -mt-1">POINT</span></span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {stView === "detail" && (() => {
+              const running = runningPoints(t);
+              if (!running.length) return <p className="text-xs text-slate-400 text-center py-4">Ingen runder spillet endnu.</p>;
+              return (
+                <div className="overflow-x-auto -mx-1">
+                  <table className="w-full border-collapse text-sm">
+                    <thead>
+                      <tr>
+                        <th className="text-left font-bold text-slate-500 text-xs px-2 py-1.5 sticky left-0 bg-white z-10">Spiller</th>
+                        {running.map((r, ri) => <th key={ri} className="text-center font-bold text-slate-400 text-[11px] px-2 py-1.5 whitespace-nowrap">{r.label}</th>)}
+                        <th className="text-center font-black text-slate-700 text-[11px] px-2 py-1.5">I alt</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {standings.map((s, i) => (
+                        <tr key={s.id} className={i % 2 ? "bg-slate-50/60" : ""}>
+                          <td className="font-semibold text-slate-800 px-2 py-1.5 whitespace-nowrap sticky left-0 z-10" style={{ background: i % 2 ? "#f8fafc" : "#fff" }}>{i + 1}. {s.name}</td>
+                          {running.map((r, ri) => <td key={ri} className="text-center text-slate-500 tabular-nums px-2 py-1.5">{r.map[s.id] != null ? r.map[s.id] : "–"}</td>)}
+                          <td className="text-center font-black tabular-nums px-2 py-1.5" style={{ color: "#65a30d" }}>{s.pts}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="text-[11px] text-slate-400 mt-2 px-1">Tallene viser spillerens samlede point efter hver runde.</p>
+                </div>
+              );
+            })()}
           </div>
         )}
       </div>

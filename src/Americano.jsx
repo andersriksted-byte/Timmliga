@@ -141,30 +141,43 @@ export default function AmericanoTool({ container, onSave, onUpdate, onDelete, c
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-4">
-        <h3 className="font-bold text-slate-800 mb-2">Igangværende turneringer</h3>
-        {tournaments.length === 0 ? (
-          <p className="text-sm text-slate-400">{allowCreate ? "Ingen turneringer endnu. Tryk “Ny turnering” for at sætte en op." : "Ingen turneringer endnu. Opret en via “Opret → Americano / Mexicano”."}</p>
-        ) : (
-          <ul className="space-y-2">
-            {tournaments.map((t) => {
-              const fin = t.status === "finished";
-              return (
-                <li key={t.id} className="flex items-center gap-3 border border-slate-100 rounded-xl p-3">
-                  <span className={`w-8 h-8 grid place-items-center rounded-lg shrink-0 ${fin ? "bg-slate-100 text-slate-400" : "bg-lime-100 text-lime-700"}`}><Trophy size={16} /></span>
-                  <button onClick={() => { setOpenId(t.id); setView("play"); }} className="flex-1 min-w-0 text-left">
-                    <div className="font-semibold text-slate-800 truncate flex items-center gap-2">{t.name || "Turnering"}
-                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${fin ? "bg-slate-100 text-slate-500" : "bg-lime-100 text-lime-700"}`}>{fin ? "Afsluttet" : "Igangværende"}</span>
-                    </div>
-                    <div className="text-xs text-slate-500">{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {(t.rounds || []).length} {(t.rounds || []).length === 1 ? "runde" : "runder"} · {t.points} point</div>
-                  </button>
-                  {(!t.createdByPersonId || t.createdByPersonId === myPersonId) && <button onClick={() => { if (typeof window !== "undefined" && window.confirm("Slet denne turnering?")) onDelete(t.id); }} className="shrink-0 text-slate-300 hover:text-rose-500 p-1"><Trash2 size={16} /></button>}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+      {(() => {
+        const active = tournaments.filter((t) => t.status !== "finished");
+        const finishedList = tournaments.filter((t) => t.status === "finished");
+        const row = (t) => {
+          const fin = t.status === "finished";
+          return (
+            <li key={t.id} className="flex items-center gap-3 border border-slate-100 rounded-xl p-3">
+              <span className={`w-8 h-8 grid place-items-center rounded-lg shrink-0 ${fin ? "bg-slate-100 text-slate-400" : "bg-lime-100 text-lime-700"}`}><Trophy size={16} /></span>
+              <button onClick={() => { setOpenId(t.id); setView("play"); }} className="flex-1 min-w-0 text-left">
+                <div className="font-semibold text-slate-800 truncate flex items-center gap-2">{t.name || "Turnering"}
+                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${fin ? "bg-slate-100 text-slate-500" : "bg-lime-100 text-lime-700"}`}>{fin ? "Afsluttet" : "Igangværende"}</span>
+                </div>
+                <div className="text-xs text-slate-500">{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {(t.rounds || []).length} {(t.rounds || []).length === 1 ? "runde" : "runder"} · {t.points} point</div>
+              </button>
+              {(!t.createdByPersonId || t.createdByPersonId === myPersonId) && <button onClick={() => { if (typeof window !== "undefined" && window.confirm("Slet denne turnering?")) onDelete(t.id); }} className="shrink-0 text-slate-300 hover:text-rose-500 p-1"><Trash2 size={16} /></button>}
+            </li>
+          );
+        };
+        return (
+          <>
+            <div className="bg-white rounded-2xl border border-slate-200 p-4">
+              <h3 className="font-bold text-slate-800 mb-2">Igangværende turneringer</h3>
+              {active.length === 0 ? (
+                <p className="text-sm text-slate-400">{allowCreate ? "Ingen igangværende turneringer. Tryk “Ny turnering” for at sætte en op." : "Ingen igangværende turneringer. Opret en via “Opret → Americano / Mexicano”."}</p>
+              ) : (
+                <ul className="space-y-2">{active.map(row)}</ul>
+              )}
+            </div>
+            {finishedList.length > 0 && (
+              <div className="bg-white rounded-2xl border border-slate-200 p-4">
+                <h3 className="font-bold text-slate-800 mb-2">Afsluttede turneringer</h3>
+                <ul className="space-y-2">{finishedList.map(row)}</ul>
+              </div>
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 }
@@ -376,13 +389,23 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
     onUpdate(t.id, (prev) => {
       const ranked = computeStandings(prev).map((s) => s.id);
       const nr = genFinalRound(ranked, prev.courts, prev.finalPairing || "1-2");
-      return { ...prev, rounds: [...prev.rounds, nr], status: "finished" };
+      return { ...prev, rounds: [...prev.rounds, nr] };
     });
   };
   const finish = () => onUpdate(t.id, (prev) => ({ ...prev, status: "finished" }));
   const lastRound = t.rounds[t.rounds.length - 1];
   const hasFinal = !!(lastRound && lastRound.isFinal);
   const lastDone = lastRound && roundDone(lastRound);
+  // Har alle spillet med alle? (alle makker-par har været på hold sammen)
+  const fullRotation = (() => {
+    const set = new Set();
+    (t.rounds || []).forEach((r) => (r.matches || []).forEach((m) => {
+      [[m.a && m.a[0], m.a && m.a[1]], [m.b && m.b[0], m.b && m.b[1]]].forEach(([x, y]) => { if (x != null && y != null) set.add([x, y].sort().join("|")); });
+    }));
+    const n = t.players.length;
+    const target = (n * (n - 1)) / 2;
+    return !hasFinal && target > 0 && set.size >= target;
+  })();
   const roundsMode = t.endMode === "rounds";
   const planned = t.roundsPlanned || 0;
   const roundsReached = roundsMode && planned > 0 && t.rounds.length >= planned;
@@ -467,9 +490,15 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
                     : <button onClick={nextRound} disabled={!lastDone} className="w-full py-2.5 rounded-xl font-bold text-sm disabled:opacity-40 flex items-center justify-center gap-1.5" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Shuffle size={15} /> Næste runde</button>
                 ) : (
                   <>
+                    {fullRotation && lastDone && (
+                      <div className="bg-indigo-700 text-white rounded-2xl p-3 text-center mb-1">
+                        <div className="font-black text-sm uppercase tracking-tight">🎉 Alle har spillet med alle!</div>
+                        <div className="text-xs mt-0.5 text-white/80">Afslut turneringen, spil en runde mere, eller tag en finale (krydset efter den indstillede slutrunde).</div>
+                      </div>
+                    )}
                     <div className="flex gap-2">
-                      <button onClick={nextRound} disabled={!lastDone} className="flex-1 py-2.5 rounded-xl font-bold text-sm disabled:opacity-40 flex items-center justify-center gap-1.5" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Shuffle size={15} /> Ny runde</button>
-                      <button onClick={finalRound} disabled={!lastDone} className="flex-1 py-2.5 rounded-xl font-bold text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 flex items-center justify-center gap-1.5"><Trophy size={15} /> Sidste runde</button>
+                      <button onClick={nextRound} disabled={!lastDone} className="flex-1 bg-lime-400 text-slate-900 py-2.5 rounded-xl font-black text-sm disabled:opacity-40 flex items-center justify-center gap-1.5"><Shuffle size={15} /> En runde mere</button>
+                      <button onClick={finalRound} disabled={!lastDone} className="flex-1 bg-indigo-700 text-white py-2.5 rounded-xl font-black text-sm disabled:opacity-40 flex items-center justify-center gap-1.5"><Trophy size={15} /> Spil finale</button>
                     </div>
                     <button onClick={() => { if (typeof window === "undefined" || window.confirm("Afslut turneringen nu?")) finish(); }} disabled={!lastDone} className="w-full py-2 text-sm font-semibold text-rose-600 disabled:opacity-40">Afslut turnering</button>
                   </>

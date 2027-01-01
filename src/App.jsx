@@ -8454,15 +8454,12 @@ function PlayerPage({ state, container, update, updatePerson, playerId, onRespon
   const lName = nameParts.slice(1).join(" ");
   const setName = (first, last) => setField({ name: `${(first || "").trim()} ${(last || "").trim()}`.replace(/\s+/g, " ").trim() });
   const toggleSlot = (slotKey) => {
+    // Simpelt: kan spille / ikke angivet. Rydder gamle niveauer (meget/rød) for slotten.
     const av = p.availability || [], st = p.availabilityStrong || [], no = p.availabilityNo || [];
-    const state = st.includes(slotKey) ? "meget" : av.includes(slotKey) ? "semi" : no.includes(slotKey) ? "red" : "grey";
-    const nextState = state === "grey" ? "semi" : state === "semi" ? "meget" : state === "meget" ? "red" : "grey";
+    const isOn = av.includes(slotKey) || st.includes(slotKey);
     const rmAv = av.filter((k) => k !== slotKey), rmSt = st.filter((k) => k !== slotKey), rmNo = no.filter((k) => k !== slotKey);
-    let nextAv = rmAv, nextSt = rmSt, nextNo = rmNo;
-    if (nextState === "semi") { nextAv = [...rmAv, slotKey]; }
-    else if (nextState === "meget") { nextAv = [...rmAv, slotKey]; nextSt = [...rmSt, slotKey]; }
-    else if (nextState === "red") { nextNo = [...rmNo, slotKey]; }
-    setField({ availability: nextAv, availabilityStrong: nextSt, availabilityNo: nextNo });
+    const nextAv = isOn ? rmAv : [...rmAv, slotKey];
+    setField({ availability: nextAv, availabilityStrong: rmSt, availabilityNo: rmNo });
   };
   const AVATARS = ["🎾", "🏆", "🔥", "⭐", "🦊", "🐼", "🚀", "🎯", "🦁", "🐧"];
   const onAvatarFile = (e) => {
@@ -8661,12 +8658,10 @@ function PlayerPage({ state, container, update, updatePerson, playerId, onRespon
         right={<button onClick={() => setAvailOpen((o) => !o)} className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800"><span>{availOpen ? "Skjul" : "Vis"}</span><ChevronRight size={16} className={`transition-transform ${availOpen ? "rotate-90" : ""}`} /></button>}>
         {availOpen && (
           <>
-            <p className="text-sm text-slate-500 mb-2">Marker de faste ugentlige tidspunkter i 2-timers vinduer, hvor du typisk kan spille. <b>Tryk igen</b> for at skifte niveau.</p>
+            <p className="text-sm text-slate-500 mb-2">Marker de faste ugentlige tidspunkter i 2-timers vinduer, hvor du typisk kan spille. <b>Tryk</b> for at slå til eller fra.</p>
             <div className="flex flex-wrap items-center gap-3 mb-3 text-xs text-slate-500">
               <span className="flex items-center gap-1"><span className="w-4 h-4 rounded bg-slate-100 inline-block" /> Ikke angivet</span>
-              <span className="flex items-center gap-1"><span className="w-4 h-4 rounded bg-lime-300 inline-block" /> Semi</span>
-              <span className="flex items-center gap-1"><span className="w-4 h-4 rounded bg-lime-600 inline-block" /> Meget</span>
-              <span className="flex items-center gap-1"><span className="w-4 h-4 rounded bg-rose-500 inline-block" /> Ikke tilgængelig</span>
+              <span className="flex items-center gap-1"><span className="w-4 h-4 rounded bg-lime-500 inline-block" /> Kan spille</span>
             </div>
             <AvailabilityGrid availability={p.availability} availabilityStrong={p.availabilityStrong} availabilityNo={p.availabilityNo} onToggle={toggleSlot} />
             <div className="mt-6 border-t border-slate-100 pt-4">
@@ -8788,17 +8783,15 @@ function AvailabilityGrid({ availability, availabilityStrong = [], availabilityN
                       : "bg-lime-500 text-white");
                   return <td key={key} className={`h-7 rounded text-center align-middle font-semibold ${bg}`}>{hideNumbers ? "" : (n || "")}</td>;
                 }
-                const strong = (availabilityStrong || []).includes(key);
-                const on = availability.includes(key);
-                const no = (availabilityNo || []).includes(key);
-                const cls = strong ? "bg-lime-600 hover:bg-lime-700" : on ? "bg-lime-300 hover:bg-lime-400" : no ? "bg-rose-500 hover:bg-rose-600" : "bg-slate-100 hover:bg-slate-200";
+                const on = availability.includes(key) || (availabilityStrong || []).includes(key);
+                const cls = on ? "bg-lime-500 hover:bg-lime-600" : "bg-slate-100 hover:bg-slate-200";
                 return (
                   <td key={key}>
                     <button
                       disabled={readOnly}
                       onClick={() => onToggle && onToggle(key)}
                       className={`w-full h-7 rounded transition-colors ${cls}`}
-                      aria-label={key} title={strong ? "Meget tilgængelig" : on ? "Semi tilgængelig" : no ? "Ikke tilgængelig" : "Ikke angivet"}
+                      aria-label={key} title={on ? "Kan spille" : "Ikke angivet"}
                     />
                   </td>
                 );

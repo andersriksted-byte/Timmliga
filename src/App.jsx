@@ -37,6 +37,8 @@ const DARK_CSS = `
 .pj-dark input,.pj-dark select,.pj-dark textarea{background:rgba(0,0,0,0.35) !important;color:#F2F7F0 !important;border-color:rgba(255,255,255,0.12) !important;}
 .pj-dark input::placeholder,.pj-dark textarea::placeholder{color:#6E8069 !important;}
 .pj-dark .shadow-sm,.pj-dark .shadow,.pj-dark .shadow-lg,.pj-dark .shadow-xl{box-shadow:0 20px 48px -22px rgba(0,0,0,.85) !important;}
+.hero-accent{color:#4d7c0f;}
+.pj-dark .hero-accent{color:#C6F24E !important;}
 `;
 const JS_DAY_TO_KEY = ["Søn", "Man", "Tir", "Ons", "Tor", "Fre", "Lør"]; // getDay() -> nøgle
 const BLOCKS = [
@@ -7890,9 +7892,9 @@ function PlayerHome({ container, myPersonId, myName, myInvites, incomingRequests
     <div className="space-y-6">
       {detailMatch && <MatchDetailModal container={container} leagueId={detailMatch.leagueId} matchId={detailMatch.matchId} myPersonId={myPersonId} onRespondCall={onRespondCall} onReportResult={onReportResult} onPropose={onProposeMatch} onSendAway={onSendAway} onAwayAccept={onAwayAccept} onAwayDecline={onAwayDecline} onAwayGather={onAwayGather} onReplan={(lid, mid) => { setDetailMatch(null); onPlanLeagueMatch && onPlanLeagueMatch(lid, mid); }} onCancelCall={onCancelLeagueCall} onSetCallResponse={onSetCallResponse} onRemoveCallPlayer={onRemoveCallPlayer} onAddComment={onAddMatchComment} onDeleteComment={onDeleteMatchComment} onReactComment={onReactMatchComment} onAddCallPlayers={onAddCallPlayers} onGoToLeagueMatch={(lid, mid) => { setDetailMatch(null); onGoToLeagueMatch && onGoToLeagueMatch(lid, mid); }} onClose={() => setDetailMatch(null)} />}
       <div>
-        <div className="flex items-center gap-2"><span className="h-1.5 w-9 rounded-full" style={{ background: THEME.goldGrad }} /><span className="text-[11px] font-black uppercase tracking-[0.22em] capitalize" style={{ color: THEME.gold }}>{heroDate}</span></div>
+        <div className="flex items-center gap-2"><span className="h-1.5 w-9 rounded-full" style={{ background: THEME.goldGrad }} /><span className="hero-accent text-[11px] font-black uppercase tracking-[0.22em] capitalize">{heroDate}</span></div>
         <h1 className="text-[36px] font-black tracking-tight leading-[0.95] mt-1.5">Hej {first} <span className="inline-block">👋</span></h1>
-        <p className="text-sm font-bold uppercase tracking-wide mt-1" style={{ color: THEME.gold }}>Der er altid en kamp.</p>
+        <p className="hero-accent text-sm font-bold uppercase tracking-wide mt-1">Der er altid en kamp.</p>
         {nextMatch ? (() => {
           const cs = nextMatch.callStats || { yes: 0, no: 0, pend: 0 };
           const tot = (cs.yes || 0) + (cs.no || 0) + (cs.pend || 0);

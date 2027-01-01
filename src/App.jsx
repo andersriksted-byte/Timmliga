@@ -7,6 +7,7 @@ import {
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, LineChart, Line, Legend
 } from "recharts";
+import buildVersion from "./buildVersion.json";
 
 /* ============================================================
    Grunddata & konstanter
@@ -2587,6 +2588,80 @@ function LigakampPickerModal({ container, myPersonId, onOpenMatch, onClose }) {
   );
 }
 
+// Viser et banner, når der er udgivet en nyere version end den, der kører nu.
+function UpdateBanner() {
+  const [stale, setStale] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    const current = (buildVersion && buildVersion.v) || "";
+    const check = async () => {
+      try {
+        const base = (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) || "/";
+        const r = await fetch(`${base}version.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (mounted && d && d.v && current && current !== "initial" && d.v !== current) setStale(true);
+      } catch (e) { /* offline e.l. — ignorér */ }
+    };
+    check();
+    const id = setInterval(check, 60000);
+    const onFocus = () => check();
+    window.addEventListener("focus", onFocus);
+    return () => { mounted = false; clearInterval(id); window.removeEventListener("focus", onFocus); };
+  }, []);
+  if (!stale) return null;
+  return (
+    <div className="fixed left-0 right-0 z-[80] px-3" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}>
+      <div className="mx-auto max-w-md rounded-xl px-4 py-3 flex items-center gap-3 shadow-2xl" style={{ background: THEME.goldGrad, color: THEME.goldText }}>
+        <RefreshCw size={18} className="shrink-0" />
+        <span className="font-bold text-sm flex-1 leading-tight">Ny version af TimmLiga er klar.</span>
+        <button onClick={() => { try { location.reload(); } catch (e) {} }} className="shrink-0 bg-black/85 text-white text-sm font-bold px-3 py-1.5 rounded-lg">Opdater</button>
+      </div>
+    </div>
+  );
+}
+
+// Hint til nye brugere om at gemme web-appen på hjemmeskærmen.
+function AddToHomeHint() {
+  const [show, setShow] = useState(false);
+  const [ios, setIos] = useState(false);
+  useEffect(() => {
+    try {
+      const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+      const dismissed = localStorage.getItem("timmliga-a2hs-dismissed") === "1";
+      if (standalone || dismissed) return;
+      const ua = (navigator.userAgent || "").toLowerCase();
+      setIos(/iphone|ipad|ipod/.test(ua) || (/macintosh/.test(ua) && "ontouchend" in document));
+      const t = setTimeout(() => setShow(true), 1500); // lille forsinkelse, så den ikke blokerer med det samme
+      return () => clearTimeout(t);
+    } catch (e) { /* ignorér */ }
+  }, []);
+  const dismiss = () => { try { localStorage.setItem("timmliga-a2hs-dismissed", "1"); } catch (e) {} setShow(false); };
+  if (!show) return null;
+  return (
+    <div className="fixed inset-0 z-[85] bg-black/40 flex items-end sm:items-center justify-center sm:p-4" onClick={dismiss}>
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl w-full sm:max-w-sm p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-2 mb-2">
+          <span className="w-9 h-9 grid place-items-center rounded-xl shrink-0" style={{ background: THEME.goldGrad, color: THEME.goldText }}><Home size={18} /></span>
+          <h3 className="font-black text-slate-900 text-lg">Gem TimmLiga som app</h3>
+        </div>
+        <p className="text-sm text-slate-600 leading-snug">Læg TimmLiga på din hjemmeskærm, så åbner den som en rigtig app — i fuld skærm og med ét tryk.</p>
+        <div className="mt-3 rounded-xl bg-slate-50 border border-slate-100 p-3 text-sm text-slate-700 leading-snug">
+          {ios ? (
+            <>Tryk på <b>Del</b>-knappen <span className="inline-block">􀈂</span> nederst i Safari → vælg <b>“Føj til hjemmeskærm”</b>.</>
+          ) : (
+            <>Åbn browserens menu (⋮) → vælg <b>“Installer app”</b> eller <b>“Føj til hjemmeskærm”</b>.</>
+          )}
+        </div>
+        <div className="mt-4 flex gap-2">
+          <button onClick={dismiss} className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">Ikke nu</button>
+          <button onClick={dismiss} className="flex-1 py-2.5 rounded-xl text-sm font-bold" style={{ background: THEME.goldGrad, color: THEME.goldText }}>Forstået</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App({ authEmail = null, onSignOut = null }) {
   const [container, setContainer] = useState(null); // { leagues, activeLeagueId }
   const [loading, setLoading] = useState(true);
@@ -3799,6 +3874,8 @@ export default function App({ authEmail = null, onSignOut = null }) {
   return (
     <div className={`min-h-screen bg-slate-200 text-slate-800 overflow-x-hidden ${theme === "dark" ? "pj-dark" : ""}`}>
       <style>{DARK_CSS}</style>
+      <UpdateBanner />
+      {authEmail && me.role !== "guest" && <AddToHomeHint />}
       {/* Topbjælke */}
       <header className="app-safe-top text-white relative z-50" style={{ background: THEME.heroGrad }}>
         <div className="absolute inset-0 overflow-hidden pointer-events-none"><div className="absolute -right-10 -top-16 w-64 h-64 rounded-full" style={{ background: THEME.heroGlow }} /></div>

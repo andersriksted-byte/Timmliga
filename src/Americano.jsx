@@ -74,10 +74,13 @@ function computeStandings(t) {
 
 const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
-export default function AmericanoTool({ container, onSave, onUpdate, onDelete, currentUserName }) {
-  const [view, setView] = useState("list");
+export default function AmericanoTool({ container, onSave, onUpdate, onDelete, currentUserName, initialView = "list" }) {
+  const [view, setView] = useState(initialView);
   const [openId, setOpenId] = useState(null);
-  const tournaments = (container.americano || []).slice().sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  const tournaments = (container.americano || []).slice().sort((a, b) => {
+    const af = a.status === "finished" ? 1 : 0, bf = b.status === "finished" ? 1 : 0;
+    return af - bf || (b.createdAt || "").localeCompare(a.createdAt || "");
+  });
   const open = tournaments.find((t) => t.id === openId) || null;
 
   if (view === "setup") return <Setup container={container} currentUserName={currentUserName} onCancel={() => setView("list")} onCreate={(t) => { onSave(t); setOpenId(t.id); setView("play"); }} />;
@@ -98,23 +101,30 @@ export default function AmericanoTool({ container, onSave, onUpdate, onDelete, c
         </div>
       </div>
 
-      {tournaments.length > 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <h3 className="font-bold text-slate-800 mb-2">Dine turneringer</h3>
+      <div className="bg-white rounded-2xl border border-slate-200 p-4">
+        <h3 className="font-bold text-slate-800 mb-2">Igangværende turneringer</h3>
+        {tournaments.length === 0 ? (
+          <p className="text-sm text-slate-400">Ingen turneringer endnu. Tryk “Ny turnering” for at sætte en op.</p>
+        ) : (
           <ul className="space-y-2">
-            {tournaments.map((t) => (
-              <li key={t.id} className="flex items-center gap-3 border border-slate-100 rounded-xl p-3">
-                <span className="w-8 h-8 grid place-items-center rounded-lg bg-lime-100 text-lime-700 shrink-0"><Trophy size={16} /></span>
-                <button onClick={() => { setOpenId(t.id); setView("play"); }} className="flex-1 min-w-0 text-left">
-                  <div className="font-semibold text-slate-800 truncate">{t.name || "Turnering"}</div>
-                  <div className="text-xs text-slate-500">{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {t.points} point</div>
-                </button>
-                <button onClick={() => { if (typeof window !== "undefined" && window.confirm("Slet denne turnering?")) onDelete(t.id); }} className="shrink-0 text-slate-300 hover:text-rose-500 p-1"><Trash2 size={16} /></button>
-              </li>
-            ))}
+            {tournaments.map((t) => {
+              const fin = t.status === "finished";
+              return (
+                <li key={t.id} className="flex items-center gap-3 border border-slate-100 rounded-xl p-3">
+                  <span className={`w-8 h-8 grid place-items-center rounded-lg shrink-0 ${fin ? "bg-slate-100 text-slate-400" : "bg-lime-100 text-lime-700"}`}><Trophy size={16} /></span>
+                  <button onClick={() => { setOpenId(t.id); setView("play"); }} className="flex-1 min-w-0 text-left">
+                    <div className="font-semibold text-slate-800 truncate flex items-center gap-2">{t.name || "Turnering"}
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${fin ? "bg-slate-100 text-slate-500" : "bg-lime-100 text-lime-700"}`}>{fin ? "Afsluttet" : "Igangværende"}</span>
+                    </div>
+                    <div className="text-xs text-slate-500">{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {(t.rounds || []).length} {(t.rounds || []).length === 1 ? "runde" : "runder"} · {t.points} point</div>
+                  </button>
+                  <button onClick={() => { if (typeof window !== "undefined" && window.confirm("Slet denne turnering?")) onDelete(t.id); }} className="shrink-0 text-slate-300 hover:text-rose-500 p-1"><Trash2 size={16} /></button>
+                </li>
+              );
+            })}
           </ul>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

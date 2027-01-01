@@ -3929,7 +3929,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
                 if (it && (it.type === "callprogress" || it.type === "callready" || it.type === "respond")) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) { setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); } return; } if (isPlayer) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myself"); return; } if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); }} />}
             {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} role={roleLabel} theme={theme}
               onApplyCaptain={canApplyCaptain ? () => requestRole("captain") : null} onApplyAdmin={canApplyAdmin ? () => requestRole("admin") : null}
-              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onLogout={logout} />}
+              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onLogout={logout} />}
           </div>
         </div>
         {!authEmail && (
@@ -4056,7 +4056,8 @@ export default function App({ authEmail = null, onSignOut = null }) {
           const sp = (container.players || []).find((x) => x.id === pid); if (sp) { setMe({ role: "player", playerId: pid, teamId: null }); setTab("profile"); }
         }} />}
         {tab === "opslagstavle" && (isPlayer || isCaptain) && <OpslagstavleView container={container} myPersonId={myPersonId} meName={meName} onEditPost={editPost} onDeletePost={deletePost} onAddComment={addPostComment} onDeleteComment={deletePostComment} onReact={togglePostReaction} onReactComment={toggleCommentReaction} />}
-        {tab === "americano" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} />}
+        {tab === "americano" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} initialView="setup" />}
+        {tab === "igangvaerende" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} initialView="list" />}
         {tab === "ligaer" && (isPlayer || isCaptain) && (() => {
           const openLg = openLeagueId ? (container.leagues || []).find((l) => l.id === openLeagueId) : null;
           return openLg
@@ -5073,7 +5074,7 @@ function RoleBadge({ role, className = "" }) {
   return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black uppercase tracking-wide ${className}`} style={m.style}><Icon size={11} /> {role}</span>;
 }
 
-function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
+function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onOngoing, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
   const [open, setOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   return (
@@ -5096,6 +5097,7 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAv
             {onAvailability && <button onClick={() => { setOpen(false); onAvailability(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><CalendarClock size={15} className="text-indigo-700" /> Min tilgængelighed</button>}
             {onTeams && <button onClick={() => { setOpen(false); onTeams(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Shirt size={15} className="text-indigo-700" /> Hold</button>}
             {onRegister && <button onClick={() => { setOpen(false); onRegister(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Trophy size={15} className="text-indigo-700" /> Liga</button>}
+            {onOngoing && <button onClick={() => { setOpen(false); onOngoing(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Zap size={15} className="text-lime-600" /> Igangværende</button>}
             {onLeagueAdmin && <button onClick={() => { setOpen(false); onLeagueAdmin(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Shield size={15} className="text-indigo-700" /> Liga administrator</button>}
             {onApplyCaptain && <button onClick={() => { setOpen(false); onApplyCaptain(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Crown size={15} className="text-amber-500" /> Søg kaptajn-rollen</button>}
             {pendingCaptain && <div className="px-3 py-2.5 text-xs text-slate-400 flex items-center gap-2 border-t border-slate-100"><Crown size={14} /> Kaptajn-ansøgning sendt</div>}

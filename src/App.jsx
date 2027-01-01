@@ -10276,6 +10276,86 @@ function LeagueMenu({ league, isActive, canDelete, canRunAnother, onEdit, onCopy
   );
 }
 
+// Holdvælger til "udbyd liga til udvalgte": filtrér på område (geografi), køn og niveau.
+function InviteClubsPicker({ container, state, update, onUpdateClub }) {
+  const [region, setRegion] = useState("");
+  const [gender, setGender] = useState("");
+  const [minL, setMinL] = useState("");
+  const [maxL, setMaxL] = useState("");
+  const clubs = container.clubs || [];
+  const levelOf = (c) => { const rs = (c.players || []).map((p) => p.rating).filter((x) => typeof x === "number"); return rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null; };
+  const regions = Array.from(new Set(clubs.map((c) => c.region).filter(Boolean))).sort();
+  const genderLabel = (g) => g === "herre" ? "Herrer" : g === "dame" ? "Damer" : g === "mix" ? "Mix" : "—";
+  const min = parseFloat(minL), max = parseFloat(maxL);
+  const shown = clubs.filter((c) => {
+    if (region && (c.region || "") !== region) return false;
+    if (gender && (c.gender || "") !== gender) return false;
+    const lv = levelOf(c);
+    if (!isNaN(min) && (lv == null || lv < min)) return false;
+    if (!isNaN(max) && (lv == null || lv > max)) return false;
+    return true;
+  });
+  const selected = state.invitedClubs || [];
+  const toggle = (id) => update((lg) => { const cur = lg.invitedClubs || []; return { ...lg, invitedClubs: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] }; });
+  const selectAllShown = () => update((lg) => { const cur = new Set(lg.invitedClubs || []); shown.forEach((c) => cur.add(c.id)); return { ...lg, invitedClubs: [...cur] }; });
+  const clearShown = () => update((lg) => { const ids = new Set(shown.map((c) => c.id)); return { ...lg, invitedClubs: (lg.invitedClubs || []).filter((x) => !ids.has(x)) }; });
+  const inp = "border border-slate-300 rounded-lg px-2 py-1.5 text-sm";
+  return (
+    <div className="border border-slate-200 rounded-xl p-3 space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <select value={region} onChange={(e) => setRegion(e.target.value)} className={inp}>
+          <option value="">Alle områder</option>
+          {regions.map((r) => <option key={r} value={r}>{r}</option>)}
+        </select>
+        <select value={gender} onChange={(e) => setGender(e.target.value)} className={inp}>
+          <option value="">Alle køn</option>
+          <option value="herre">Herrer</option>
+          <option value="dame">Damer</option>
+          <option value="mix">Mix</option>
+        </select>
+        <input value={minL} onChange={(e) => setMinL(e.target.value)} inputMode="decimal" placeholder="Niveau min" className={`${inp} w-24`} />
+        <input value={maxL} onChange={(e) => setMaxL(e.target.value)} inputMode="decimal" placeholder="Niveau maks" className={`${inp} w-24`} />
+      </div>
+      <div className="flex items-center gap-3 text-xs flex-wrap">
+        <button onClick={selectAllShown} className="text-indigo-700 font-semibold hover:underline">Vælg alle viste</button>
+        <button onClick={clearShown} className="text-slate-500 hover:underline">Fravælg viste</button>
+        <span className="text-slate-400 ml-auto">{shown.length} vist · {selected.length} valgt</span>
+      </div>
+      {clubs.length === 0 ? <p className="text-sm text-slate-400 px-1">Der er ingen hold i systemet endnu.</p>
+        : shown.length === 0 ? <p className="text-sm text-slate-400 px-1">Ingen hold matcher filtrene.</p> : (
+          <div className="max-h-72 overflow-y-auto space-y-1">
+            {shown.map((c) => {
+              const checked = selected.includes(c.id);
+              const lv = levelOf(c);
+              return (
+                <div key={c.id} className={`px-2 py-2 rounded-lg ${checked ? "bg-lime-50" : "hover:bg-slate-50"}`}>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" checked={checked} onChange={() => toggle(c.id)} />
+                    <span className="text-sm font-medium text-slate-800 flex-1 min-w-0 truncate">{c.name}</span>
+                    <span className="text-[11px] text-slate-400 shrink-0">{c.region || "—"} · {genderLabel(c.gender)} · {lv != null ? `niv ${lv.toFixed(1).replace(".", ",")}` : "niv —"}</span>
+                    {checked && <CheckCircle2 size={14} className="text-lime-600 shrink-0" />}
+                  </label>
+                  {onUpdateClub && (
+                    <div className="flex flex-wrap gap-2 mt-1.5 pl-6">
+                      <input defaultValue={c.region || ""} onBlur={(e) => { const v = e.target.value.trim(); if (v !== (c.region || "")) onUpdateClub(c.id, () => ({ region: v })); }} placeholder="Område" className="border border-slate-200 rounded px-2 py-1 text-xs w-32" />
+                      <select value={c.gender || ""} onChange={(e) => onUpdateClub(c.id, () => ({ gender: e.target.value || null }))} className="border border-slate-200 rounded px-2 py-1 text-xs">
+                        <option value="">Køn —</option>
+                        <option value="herre">Herrer</option>
+                        <option value="dame">Damer</option>
+                        <option value="mix">Mix</option>
+                      </select>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      <p className="text-xs text-slate-400 px-1">Niveau er holdets gennemsnit. Kun valgte hold kan se og tilmelde sig ligaen. Område/køn kan sættes på hvert hold her.</p>
+    </div>
+  );
+}
+
 function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, onStartLeague, onDeleteLeague, onReuseTeam, onOpenForRegistration, onSetRegistrationDeadline, onArchiveLeague, onCopyLeague, onRunAnotherRound, onFinishLeague, onCreateClub, onDeleteClub, onUpdateClub, hideDemo }) {
   const noLeague = !state;
   state = state || { id: "__new__", name: "Ny liga", status: "draft", config: { ...DEFAULT_CONFIG }, teams: [], players: [], matches: [], roundDeadlines: {}, currentRound: 1, minTeams: null, maxTeams: null, registrationDeadline: null, proposalDeadline: null, responseDeadline: null };
@@ -10522,23 +10602,7 @@ function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, o
           <button onClick={() => update((lg) => ({ ...lg, audience: "selected", invitedClubs: lg.invitedClubs || [] }))} className={`px-3 py-1.5 text-sm font-medium ${state.audience === "selected" ? "bg-indigo-700 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Kun udvalgte hold</button>
         </div>
         {state.audience === "selected" && (
-          <div className="border border-slate-200 rounded-xl p-2">
-            {(container?.clubs || []).length === 0 ? <p className="text-sm text-slate-400 px-1 py-1">Der er ingen hold i systemet endnu.</p> : (
-              <div className="max-h-64 overflow-y-auto space-y-0.5">
-                {(container.clubs || []).map((c) => {
-                  const checked = (state.invitedClubs || []).includes(c.id);
-                  return (
-                    <label key={c.id} className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer">
-                      <input type="checkbox" checked={checked} onChange={() => update((lg) => { const cur = lg.invitedClubs || []; return { ...lg, invitedClubs: cur.includes(c.id) ? cur.filter((x) => x !== c.id) : [...cur, c.id] }; })} />
-                      <span className="text-sm text-slate-700 flex-1">{c.name}</span>
-                      {checked && <CheckCircle2 size={14} className="text-lime-600" />}
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-            <p className="text-xs text-slate-400 mt-1 px-1">{(state.invitedClubs || []).length} hold valgt · kun disse kan se og tilmelde sig ligaen.</p>
-          </div>
+          <InviteClubsPicker container={container} state={state} update={update} onUpdateClub={onUpdateClub} />
         )}
       </Section>
 

@@ -154,10 +154,10 @@ const inviteLink = (kind, token) => `https://padelliga.app/${kind}/${token || ""
 const DEFAULT_CONFIG = {
   playersPerTeam: 2,       // padel = par (2 spillere på banen pr. enkeltkamp)
   doubleRound: false,      // enkelt round-robin
-  pointsWin: 3,
-  pointsLossDeciding: 1,   // trøstpoint for tabt kamp i 3 sæt
+  pointsWin: 1,
+  pointsLossDeciding: 0,   // intet trøstpoint
   pointsLoss: 0,
-  useDecidingBonus: true,
+  useDecidingBonus: false,
   // Kampafvikling af en holdkamp:
   teamSize: 4,                    // antal spillere pr. holdkamp (ikke holdets størrelse)
   matchesPerTie: 2,               // antal enkeltkampe pr. holdkamp (opsættes uafhængigt)
@@ -2890,8 +2890,21 @@ export default function App({ authEmail = null, onSignOut = null }) {
   };
 
   const switchLeagueQuiet = (id) => updateContainer((prev) => ({ ...prev, activeLeagueId: id }));
-  const addLeague = (name, doubleRound, ownerId = null, description = "") => {
-    const lg = { ...createLeague(name, doubleRound), ownerId: ownerId || null, description: (description || "").trim() };
+  const addLeague = (name, doubleRound, ownerId = null, description = "", opts = {}) => {
+    const base = createLeague(name, doubleRound);
+    const lg = {
+      ...base,
+      ownerId: ownerId || null,
+      description: (description || "").trim(),
+      config: { ...base.config, ...(opts.config || {}) },
+      registrationDeadline: opts.registrationDeadline || null,
+      minTeams: opts.minTeams != null ? opts.minTeams : null,
+      maxTeams: opts.maxTeams != null ? opts.maxTeams : null,
+      audience: opts.audience || "all",
+      invitedClubs: opts.audience === "selected" ? [] : (base.invitedClubs || []),
+      periodStart: opts.periodStart || null,
+      periodEnd: opts.periodEnd || null,
+    };
     updateContainer((prev) => ({ ...prev, leagues: [...prev.leagues, lg], activeLeagueId: lg.id }));
     if (ownerId) { setTab("ligaadmin"); }
     else { setMe((m) => (m.role === "admin" ? m : { role: "guest" })); setTab("admin"); }
@@ -4235,7 +4248,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
             tabs={[
               { id: "opsatning", label: "Opsætning", render: () => (
                 <Admin state={myOwnedLeagues.find((l) => l.id === container.activeLeagueId) || myOwnedLeagues[0]} update={update} reset={reset}
-                  container={{ ...container, leagues: myOwnedLeagues }} onAddLeague={(n, d, desc) => addLeague(n, d, myPersonId, desc)} onSwitchLeague={switchLeagueQuiet}
+                  container={{ ...container, leagues: myOwnedLeagues }} onAddLeague={(n, d, desc, opts) => addLeague(n, d, myPersonId, desc, opts)} onSwitchLeague={switchLeagueQuiet}
                   onStartLeague={startLeague} onDeleteLeague={deleteLeague} onReuseTeam={reuseTeamIntoActive}
                   onOpenForRegistration={openForRegistration} onSetRegistrationDeadline={setRegistrationDeadline}
                   onArchiveLeague={archiveLeague} onCopyLeague={copyLeague} onRunAnotherRound={runAnotherRound} onFinishLeague={finishLeague}
@@ -4250,7 +4263,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
         )}
         {tab === "admin" && isAdmin && (
           <Admin state={state} update={update} reset={reset}
-            container={container} onAddLeague={(n, d, desc) => addLeague(n, d, null, desc)} onSwitchLeague={(id) => switchLeague(id, "admin")}
+            container={container} onAddLeague={(n, d, desc, opts) => addLeague(n, d, null, desc, opts)} onSwitchLeague={(id) => switchLeague(id, "admin")}
             onStartLeague={startLeague} onDeleteLeague={deleteLeague} onReuseTeam={reuseTeamIntoActive}
             onOpenForRegistration={openForRegistration} onSetRegistrationDeadline={setRegistrationDeadline}
             onArchiveLeague={archiveLeague} onCopyLeague={copyLeague} onRunAnotherRound={runAnotherRound} onFinishLeague={finishLeague}
@@ -10737,6 +10750,18 @@ function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, o
   const [newLeagueName, setNewLeagueName] = useState("");
   const [newLeagueDesc, setNewLeagueDesc] = useState("");
   const [newLeagueDouble, setNewLeagueDouble] = useState(false);
+  const [newPeriodStart, setNewPeriodStart] = useState("");
+  const [newPeriodEnd, setNewPeriodEnd] = useState("");
+  const [newRegDeadline, setNewRegDeadline] = useState("");
+  const [newMin, setNewMin] = useState("");
+  const [newMax, setNewMax] = useState("");
+  const [newAudience, setNewAudience] = useState("all"); // all | selected
+  const [newFormat, setNewFormat] = useState("double"); // double (2v2) | single (1v1)
+  const [newMatches, setNewMatches] = useState(2);
+  const [newSets, setNewSets] = useState("bo3"); // bo3 | one
+  const [newSuperTB, setNewSuperTB] = useState(true);
+  const [newDecider, setNewDecider] = useState("superTiebreak");
+  const [createErr, setCreateErr] = useState("");
   const [showCreate, setShowCreate] = useState(noLeague);
   const [statusFilter, setStatusFilter] = useState("all");
   const [editing, setEditing] = useState(false);
@@ -10760,10 +10785,32 @@ function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, o
   };
   const submitLeague = () => {
     const nm = newLeagueName.trim();
-    if (!nm) { alert("Giv ligaen et navn."); return; }
-    onAddLeague(nm, newLeagueDouble, newLeagueDesc);
-    setNewLeagueName(""); setNewLeagueDesc(""); setNewLeagueDouble(false); setShowCreate(false);
-    setEditing(true); // gå direkte til den nye kladde
+    if (!nm) { setCreateErr("Giv ligaen et navn."); return; }
+    const minN = newMin.trim() ? parseInt(newMin, 10) : null;
+    const maxN = newMax.trim() ? parseInt(newMax, 10) : null;
+    if (minN != null && (isNaN(minN) || minN < 2)) { setCreateErr("Minimum antal hold skal være mindst 2."); return; }
+    if (maxN != null && (isNaN(maxN) || maxN < 2)) { setCreateErr("Maksimum antal hold skal være mindst 2."); return; }
+    if (minN != null && maxN != null && minN > maxN) { setCreateErr("Minimum kan ikke være større end maksimum."); return; }
+    if (newPeriodStart && newPeriodEnd && newPeriodEnd < newPeriodStart) { setCreateErr("Slutdato kan ikke være før startdato."); return; }
+    const opts = {
+      registrationDeadline: newRegDeadline || null,
+      minTeams: minN, maxTeams: maxN,
+      audience: newAudience,
+      periodStart: newPeriodStart || null,
+      periodEnd: newPeriodEnd || null,
+      config: {
+        playersPerTeam: newFormat === "single" ? 1 : 2,
+        matchesPerTie: Math.max(1, parseInt(newMatches, 10) || 2),
+        setsPerMatch: newSets === "bo3" ? 3 : 1,
+        thirdSetSuperTiebreak: newSets === "bo3" ? !!newSuperTB : false,
+        decider: newDecider,
+      },
+    };
+    onAddLeague(nm, newLeagueDouble, newLeagueDesc, opts);
+    setNewLeagueName(""); setNewLeagueDesc(""); setNewLeagueDouble(false); setShowCreate(false); setCreateErr("");
+    setNewPeriodStart(""); setNewPeriodEnd(""); setNewRegDeadline(""); setNewMin(""); setNewMax(""); setNewAudience("all");
+    setNewFormat("double"); setNewMatches(2); setNewSets("bo3"); setNewSuperTB(true); setNewDecider("superTiebreak");
+    setEditing(true); // gå direkte til den nye kladde (klar til at invitere hold)
   };
 
   // Åbn-for-tilmelding (kladde → åben) med frist
@@ -10852,30 +10899,110 @@ function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, o
         <p className="text-sm text-slate-500 mb-4">Oversigt over dine ligaer. Tryk på en liga for at se og redigere dens opsætning. Brug tre-prikker-menuen for at kopiere, arkivere eller slette.</p>
 
         {showCreate && (
-          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 mb-5">
-            <div className="text-sm font-medium text-indigo-900 mb-2">Opret ny liga (kladde)</div>
-            <div className="flex flex-wrap items-end gap-3">
+          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 mb-5 space-y-4">
+            <div className="text-sm font-medium text-indigo-900">Opret ny liga</div>
+
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Titel</label>
+              <input value={newLeagueName} onChange={(e) => setNewLeagueName(e.target.value)} autoFocus
+                placeholder="fx Dame 1. division" className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Beskrivelse <span className="text-slate-400 font-normal">(vises på tilmeldingssiden)</span></label>
+              <textarea value={newLeagueDesc} onChange={(e) => setNewLeagueDesc(e.target.value)} rows={3} placeholder="Fx: Danmarks hyggeligste 2. division – kampe hver uge, pokal til vinderen og fælles afslutningsfest." className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-slate-500 block mb-1">Liganavn</label>
-                <input value={newLeagueName} onChange={(e) => setNewLeagueName(e.target.value)} autoFocus
-                  placeholder="fx Dame 1. division" className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-64" />
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Turneringsperiode – start</label>
+                <input type="date" value={newPeriodStart} onChange={(e) => setNewPeriodStart(e.target.value)} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
               </div>
               <div>
-                <label className="text-xs text-slate-500 block mb-1">Kampafviklingsmetode</label>
-                <select value={newLeagueDouble ? "double" : "single"} onChange={(e) => setNewLeagueDouble(e.target.value === "double")}
-                  className="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Turneringsperiode – slut</label>
+                <input type="date" value={newPeriodEnd} onChange={(e) => setNewPeriodEnd(e.target.value)} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Turneringsform</label>
+                <select value={newLeagueDouble ? "double" : "single"} onChange={(e) => setNewLeagueDouble(e.target.value === "double")} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full">
                   <option value="single">Enkeltturnering (alle mod alle én gang)</option>
                   <option value="double">Dobbeltturnering (ude og hjemme)</option>
                 </select>
               </div>
-              <button onClick={submitLeague} className="bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-indigo-800">Opret kladde</button>
-              <button onClick={() => setShowCreate(false)} className="text-slate-500 text-sm px-3 py-2 rounded-lg hover:bg-slate-100">Annullér</button>
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Tilmeldingsfrist</label>
+                <input type="date" value={newRegDeadline} onChange={(e) => setNewRegDeadline(e.target.value)} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+              </div>
             </div>
-            <div className="mt-3">
-              <label className="text-xs text-slate-500 block mb-1">Beskrivelse (vises på tilmeldingssiden – sælg ligaen)</label>
-              <textarea value={newLeagueDesc} onChange={(e) => setNewLeagueDesc(e.target.value)} rows={3} placeholder="Fx: Danmarks hyggeligste 2. division – 8 hold, kampe hver uge, pokal til vinderen og fælles afslutningsfest." className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+
+            <div className="border-t border-indigo-200 pt-3">
+              <div className="text-xs font-semibold text-slate-600 mb-2">Kampafvikling</div>
+              <div className="grid sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="text-xs text-slate-500 block mb-1">Kampformat</label>
+                  <select value={newFormat} onChange={(e) => setNewFormat(e.target.value)} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full">
+                    <option value="double">Double (2 mod 2)</option>
+                    <option value="single">Single (1 mod 1)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs text-slate-500 block mb-1">Kampe pr. holdkamp</label>
+                  <select value={newMatches} onChange={(e) => setNewMatches(parseInt(e.target.value, 10))} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full">
+                    {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n} {n === 1 ? "kamp" : "kampe"}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs text-slate-500 block mb-1">Format pr. kamp</label>
+                  <select value={newSets} onChange={(e) => setNewSets(e.target.value)} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full">
+                    <option value="bo3">Bedst af 3 sæt</option>
+                    <option value="one">Ét sæt</option>
+                  </select>
+                </div>
+              </div>
+              {newSets === "bo3" && (
+                <label className="flex items-center gap-2 mt-2 text-sm text-slate-700">
+                  <input type="checkbox" checked={newSuperTB} onChange={(e) => setNewSuperTB(e.target.checked)} /> 3. sæt afgøres som super-tiebreak
+                </label>
+              )}
+              <div className="mt-3">
+                <label className="text-xs text-slate-500 block mb-1">Afgørende kamp ved uafgjort holdkamp</label>
+                <select value={newDecider} onChange={(e) => setNewDecider(e.target.value)} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full sm:w-80">
+                  <option value="superTiebreak">Ekstra kamp: super-tiebreak</option>
+                  <option value="oneSet">Ekstra kamp: ét sæt</option>
+                  <option value="bestOf3">Ekstra kamp: bedst af 3 sæt</option>
+                  <option value="none">Ingen – kan ende uafgjort</option>
+                </select>
+              </div>
             </div>
-            <p className="text-xs text-slate-400 mt-2">Ligaen oprettes som kladde uden hold. Du laver opsætning og åbner derefter for tilmelding.</p>
+
+            <div className="grid sm:grid-cols-2 gap-3 border-t border-indigo-200 pt-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Minimum antal hold</label>
+                <input type="number" min="2" value={newMin} onChange={(e) => setNewMin(e.target.value)} placeholder="fx 4" className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Maksimum antal hold</label>
+                <input type="number" min="2" value={newMax} onChange={(e) => setNewMax(e.target.value)} placeholder="fx 10" className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+              </div>
+            </div>
+
+            <div className="border-t border-indigo-200 pt-3">
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Synlighed</label>
+              <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden divide-x divide-slate-300 bg-white">
+                <button onClick={() => setNewAudience("all")} className={`px-3 py-1.5 text-sm font-medium ${newAudience === "all" ? "bg-indigo-700 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Synlig for alle hold</button>
+                <button onClick={() => setNewAudience("selected")} className={`px-3 py-1.5 text-sm font-medium ${newAudience === "selected" ? "bg-indigo-700 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Kun inviterede hold</button>
+              </div>
+            </div>
+
+            {createErr && <p className="text-xs text-rose-600 font-medium">{createErr}</p>}
+            <div className="flex flex-wrap gap-2 border-t border-indigo-200 pt-3">
+              <button onClick={submitLeague} className="bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-indigo-800">Opret liga</button>
+              <button onClick={() => { setShowCreate(false); setCreateErr(""); }} className="text-slate-500 text-sm px-3 py-2 rounded-lg hover:bg-slate-100">Annullér</button>
+            </div>
+            <p className="text-xs text-slate-400">Ligaen oprettes som kladde. Bagefter kan du publicere den og invitere hold – i appen og via tilmeldingslink.</p>
           </div>
         )}
 
@@ -10977,6 +11104,14 @@ function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, o
         {state.audience === "selected" && (
           <InviteClubsPicker container={container} state={state} update={update} onUpdateClub={onUpdateClub} />
         )}
+        <div className="mt-4 border-t border-slate-100 pt-3">
+          <div className="text-xs font-semibold text-slate-600 mb-1">Tilmeldingslink</div>
+          <p className="text-xs text-slate-500 mb-2">Del et link til tilmeldingssiden, så hold kan tilmelde sig direkte.</p>
+          <button onClick={async () => {
+            const link = (typeof window !== "undefined" ? window.location.origin + window.location.pathname : "") + "?tilmelding=" + state.id;
+            try { await navigator.clipboard.writeText(link); alert("Tilmeldingslink kopieret:\n" + link); } catch (e) { window.prompt("Kopiér tilmeldingslinket:", link); }
+          }} className="border border-slate-300 text-slate-700 text-sm font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-50 flex items-center gap-1.5"><Copy size={14} /> Kopiér tilmeldingslink</button>
+        </div>
       </Section>
 
       <Section title="Tilmelding" icon={CalendarClock}>
@@ -11096,12 +11231,8 @@ function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, o
       <Section title="Pointsystem" icon={Settings}>
         <div className="grid sm:grid-cols-2 gap-4">
           <NumField label="Point for sejr" value={cfg.pointsWin} onChange={(v) => setCfg({ pointsWin: v })} />
-          <NumField label="Point for tabt kamp i 3 sæt" value={cfg.pointsLossDeciding} onChange={(v) => setCfg({ pointsLossDeciding: v })} disabled={!cfg.useDecidingBonus} />
+          <NumField label="Point for tabt kamp" value={cfg.pointsLoss} onChange={(v) => setCfg({ pointsLoss: v })} />
         </div>
-        <label className="flex items-center gap-2 mt-4 text-sm">
-          <input type="checkbox" checked={cfg.useDecidingBonus} onChange={(e) => setCfg({ useDecidingBonus: e.target.checked })} />
-          Giv trøstpoint for kampe der tabes i 3 sæt
-        </label>
       </Section>
 
       <Section title="Kampprogram" icon={ClipboardList}>

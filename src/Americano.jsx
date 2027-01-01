@@ -397,8 +397,8 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
                         </div>
                         <div className="flex items-center gap-1.5">
                           <div className={`flex-1 min-w-0 flex flex-col items-end justify-center gap-1.5 rounded-lg px-1.5 py-2 ${aWin ? "bg-lime-50" : ""}`}>
-                            <div className="flex items-center gap-1.5 justify-end w-full min-w-0"><span className={`text-[13px] truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[0])}</span><Initials name={nameOf(m.a[0])} /></div>
-                            <div className="flex items-center gap-1.5 justify-end w-full min-w-0"><span className={`text-[13px] truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[1])}</span><Initials name={nameOf(m.a[1])} /></div>
+                            <div className="flex items-center gap-1.5 justify-end w-full min-w-0"><span className={`text-[13px] truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[0])}</span></div>
+                            <div className="flex items-center gap-1.5 justify-end w-full min-w-0"><span className={`text-[13px] truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[1])}</span></div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0 self-center">
                             <input inputMode="numeric" readOnly={!canEdit} value={m.sa == null ? "" : m.sa} onChange={(e) => setScore(ri, mi, "sa", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: aWin ? "#3f6212" : "#101010" }} />
@@ -406,8 +406,8 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
                             <input inputMode="numeric" readOnly={!canEdit} value={m.sb == null ? "" : m.sb} onChange={(e) => setScore(ri, mi, "sb", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: bWin ? "#3f6212" : "#101010" }} />
                           </div>
                           <div className={`flex-1 min-w-0 flex flex-col items-start justify-center gap-1.5 rounded-lg px-1.5 py-2 ${bWin ? "bg-lime-50" : ""}`}>
-                            <div className="flex items-center gap-1.5 w-full min-w-0"><Initials name={nameOf(m.b[0])} /><span className={`text-[13px] truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[0])}</span></div>
-                            <div className="flex items-center gap-1.5 w-full min-w-0"><Initials name={nameOf(m.b[1])} /><span className={`text-[13px] truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[1])}</span></div>
+                            <div className="flex items-center gap-1.5 w-full min-w-0"><span className={`text-[13px] truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[0])}</span></div>
+                            <div className="flex items-center gap-1.5 w-full min-w-0"><span className={`text-[13px] truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[1])}</span></div>
                           </div>
                         </div>
                       </div>

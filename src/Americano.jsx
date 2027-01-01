@@ -521,7 +521,6 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                 return (
                   <div className="space-y-4">
                     <div className="bg-white rounded-2xl p-4">
-                      <div className="text-center font-black text-base uppercase tracking-tight text-slate-900 mb-3">🏆 Turnering afsluttet</div>
                       <div className="flex items-end justify-center gap-2">
                         {standings[1] && <Col s={standings[1]} place={2} />}
                         {standings[0] && <Col s={standings[0]} place={1} />}

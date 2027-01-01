@@ -247,6 +247,12 @@ function Setup({ container, currentUserName, onCancel, onCreate }) {
   );
 }
 
+function Initials({ name }) {
+  const parts = String(name || "?").trim().split(/\s+/);
+  const ini = (parts[0] || "?").slice(0, 1).toUpperCase() + (parts.length > 1 ? parts[parts.length - 1].slice(0, 1).toUpperCase() : "");
+  return <span className="w-7 h-7 rounded-full grid place-items-center text-[11px] font-black shrink-0" style={{ background: "linear-gradient(135deg,#e4ff8f,#84cc16)", color: "#14240a" }}>{ini}</span>;
+}
+
 function Play({ t, onBack, onUpdate }) {
   const [tab, setTab] = useState("spil");
   const nameOf = (id) => (t.players.find((p) => p.id === id) || {}).name || "?";
@@ -288,29 +294,48 @@ function Play({ t, onBack, onUpdate }) {
           <div className="text-xs mt-1" style={{ color: "#C6F24E" }}>{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {t.points} point · {t.courts} {t.courts === 1 ? "bane" : "baner"}</div>
         </div>
         <div className="flex border-b border-slate-100">
-          <button onClick={() => setTab("spil")} className={`flex-1 py-2.5 text-sm font-semibold ${tab === "spil" ? "text-indigo-700 border-b-2 border-indigo-700" : "text-slate-500"}`}>Kampe</button>
-          <button onClick={() => setTab("stilling")} className={`flex-1 py-2.5 text-sm font-semibold ${tab === "stilling" ? "text-indigo-700 border-b-2 border-indigo-700" : "text-slate-500"}`}>Stilling</button>
+          <button onClick={() => setTab("spil")} className={`flex-1 py-2.5 text-sm font-bold ${tab === "spil" ? "text-lime-700 border-b-2 border-lime-500" : "text-slate-400"}`}>Kampe</button>
+          <button onClick={() => setTab("stilling")} className={`flex-1 py-2.5 text-sm font-bold ${tab === "stilling" ? "text-lime-700 border-b-2 border-lime-500" : "text-slate-400"}`}>Stilling</button>
         </div>
 
         {tab === "spil" && (
           <div className="p-4 space-y-5">
             {t.rounds.map((r, ri) => (
               <div key={ri}>
-                <div className="text-xs font-bold uppercase tracking-wide mb-2" style={{ color: r.isFinal ? "#84cc16" : "#94a3b8" }}>{r.isFinal ? "Slutrunde" : `Runde ${ri + 1}`}</div>
-                <div className="space-y-2">
-                  {r.matches.map((m, mi) => (
-                    <div key={mi} className="border border-slate-100 rounded-xl p-3">
-                      <div className="text-[11px] text-slate-400 mb-1.5">Bane {m.court + 1}</div>
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 min-w-0 text-sm text-slate-700 text-right truncate">{nameOf(m.a[0])} & {nameOf(m.a[1])}</div>
-                        <input inputMode="numeric" value={m.sa == null ? "" : m.sa} onChange={(e) => setScore(ri, mi, "sa", e.target.value)} className="w-12 text-center border border-slate-300 rounded-lg px-1 py-1.5 text-sm font-bold" />
-                        <span className="text-slate-400 text-xs">–</span>
-                        <input inputMode="numeric" value={m.sb == null ? "" : m.sb} onChange={(e) => setScore(ri, mi, "sb", e.target.value)} className="w-12 text-center border border-slate-300 rounded-lg px-1 py-1.5 text-sm font-bold" />
-                        <div className="flex-1 min-w-0 text-sm text-slate-700 truncate">{nameOf(m.b[0])} & {nameOf(m.b[1])}</div>
+                <div className="flex items-center gap-2 mb-2.5">
+                  <span className="w-1.5 h-5 rounded-full" style={{ background: r.isFinal ? "linear-gradient(180deg,#fbbf24,#f59e0b)" : "linear-gradient(180deg,#C6F24E,#84cc16)" }} />
+                  <span className="text-sm font-black tracking-tight" style={{ color: r.isFinal ? "#b45309" : "#3f6212" }}>{r.isFinal ? "🏆 Slutrunde" : `Runde ${ri + 1}`}</span>
+                </div>
+                <div className="space-y-3">
+                  {r.matches.map((m, mi) => {
+                    const done = m.sa != null && m.sb != null;
+                    const aWin = done && Number(m.sa) > Number(m.sb);
+                    const bWin = done && Number(m.sb) > Number(m.sa);
+                    return (
+                      <div key={mi} className="rounded-2xl p-3.5 border border-slate-200/70" style={{ background: "linear-gradient(180deg,#ffffff,#f6faf0)", boxShadow: "0 6px 18px -12px rgba(16,40,8,.35)" }}>
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold rounded-full px-2 py-0.5 bg-lime-100 text-lime-700">🎾 Bane {m.court + 1}</span>
+                          <span className="text-[11px] font-semibold text-slate-400">Til {t.points}</span>
+                        </div>
+                        <div className="flex items-stretch gap-2">
+                          <div className={`flex-1 min-w-0 flex flex-col items-end justify-center gap-1 rounded-xl px-2 py-2 ${aWin ? "bg-lime-50" : ""}`}>
+                            <div className="flex items-center gap-1.5 justify-end"><span className={`text-sm truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[0])}</span><Initials name={nameOf(m.a[0])} /></div>
+                            <div className="flex items-center gap-1.5 justify-end"><span className={`text-sm truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[1])}</span><Initials name={nameOf(m.a[1])} /></div>
+                          </div>
+                          <div className="flex items-center gap-1.5 rounded-xl px-2 self-center" style={{ background: "linear-gradient(160deg,#0f1a10,#060807)" }}>
+                            <input inputMode="numeric" value={m.sa == null ? "" : m.sa} onChange={(e) => setScore(ri, mi, "sa", e.target.value)} className="w-11 h-12 text-center text-xl font-black rounded-lg my-1.5 border-0 outline-none" style={{ background: "rgba(255,255,255,0.10)", color: aWin ? "#C6F24E" : "#fff" }} />
+                            <span className="text-white/40 text-sm font-bold">:</span>
+                            <input inputMode="numeric" value={m.sb == null ? "" : m.sb} onChange={(e) => setScore(ri, mi, "sb", e.target.value)} className="w-11 h-12 text-center text-xl font-black rounded-lg my-1.5 border-0 outline-none" style={{ background: "rgba(255,255,255,0.10)", color: bWin ? "#C6F24E" : "#fff" }} />
+                          </div>
+                          <div className={`flex-1 min-w-0 flex flex-col items-start justify-center gap-1 rounded-xl px-2 py-2 ${bWin ? "bg-lime-50" : ""}`}>
+                            <div className="flex items-center gap-1.5"><Initials name={nameOf(m.b[0])} /><span className={`text-sm truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[0])}</span></div>
+                            <div className="flex items-center gap-1.5"><Initials name={nameOf(m.b[1])} /><span className={`text-sm truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[1])}</span></div>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                  {r.sitOut && r.sitOut.length > 0 && <div className="text-xs text-slate-400 mt-1">Sidder over: {r.sitOut.map(nameOf).join(", ")}</div>}
+                    );
+                  })}
+                  {r.sitOut && r.sitOut.length > 0 && <div className="text-xs text-slate-400 flex items-center gap-1.5 pl-1"><span className="w-1.5 h-1.5 rounded-full bg-slate-300" /> Sidder over: {r.sitOut.map(nameOf).join(", ")}</div>}
                 </div>
               </div>
             ))}
@@ -335,15 +360,18 @@ function Play({ t, onBack, onUpdate }) {
 
         {tab === "stilling" && (
           <div className="p-4">
-            <ul className="space-y-1">
-              {standings.map((s, i) => (
-                <li key={s.id} className="flex items-center gap-3 py-1.5">
-                  <span className="w-6 text-center font-black" style={{ color: i === 0 ? "#caa43a" : i === 1 ? "#9aa3b2" : i === 2 ? "#c08457" : "#94a3b8", fontSize: i < 3 ? 15 : 13 }}>{i + 1}</span>
-                  <span className="flex-1 min-w-0 font-semibold text-slate-800 truncate">{s.name}</span>
-                  <span className="text-xs text-slate-400 shrink-0">{s.wins} sejre · {s.diff > 0 ? "+" : ""}{s.diff}</span>
-                  <span className="shrink-0 w-12 text-right"><b className="text-lg font-black text-lime-600">{s.pts}</b></span>
-                </li>
-              ))}
+            <ul className="space-y-1.5">
+              {standings.map((s, i) => {
+                const medal = i === 0 ? "#f5c542" : i === 1 ? "#c2cad6" : i === 2 ? "#cd8a54" : null;
+                return (
+                  <li key={s.id} className={`flex items-center gap-3 rounded-xl px-2.5 py-2 ${i < 3 ? "" : ""}`} style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.10),transparent)" } : {}}>
+                    <span className="w-7 h-7 grid place-items-center rounded-full font-black text-sm shrink-0" style={medal ? { background: medal, color: "#1b1300" } : { background: "#eef2f7", color: "#64748b", fontSize: 13 }}>{i + 1}</span>
+                    <span className="flex-1 min-w-0 font-bold text-slate-800 truncate">{s.name}</span>
+                    <span className="text-[11px] text-slate-400 shrink-0 text-right leading-tight">{s.wins} sejre<br />{s.diff > 0 ? "+" : ""}{s.diff} diff</span>
+                    <span className="shrink-0 w-14 text-right"><b className="text-xl font-black" style={{ color: "#65a30d" }}>{s.pts}</b><span className="block text-[9px] font-semibold text-slate-400 -mt-1">POINT</span></span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

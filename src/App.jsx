@@ -8,7 +8,7 @@ import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, LineChart, Line, Legend
 } from "recharts";
 import buildVersion from "./buildVersion.json";
-import AmericanoTool, { canSeeAmericano } from "./Americano.jsx";
+import AmericanoTool, { canSeeAmericano, isAmericanoFinished } from "./Americano.jsx";
 import { Zap, UserPlus, Share2, Copy } from "lucide-react";
 
 /* ============================================================
@@ -4114,7 +4114,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
         {tab === "friendlies" && me.clubId && <FriendlyPlanner container={container} friendlyState={friendlyState} friendlyUpdate={friendlyUpdate} onCreate={createFriendly} onDelete={deleteFriendly} myClubId={me.clubId} />}
         {tab === "profile" && (isPlayer || isCaptain) && <PlayerHome container={container} myPersonId={myPersonId} myName={meName} myInvites={myInvites} incomingRequests={incomingJoinRequests} onApproveRequest={acceptJoinRequest} onDeclineRequest={declineJoinRequest} captainOffers={(container.captainOffers || []).filter((o) => o.toPersonId === myPersonId)} onAcceptCaptain={acceptCaptainOffer} onDeclineCaptain={declineCaptainOffer} onRespond={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myself"); }} onAcceptInvite={acceptInvitation} onDeclineInvite={declineInvitation} onGoUpcoming={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myteams"); }} onPlanMatch={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); }} onMatchAccept={acceptMatchInvite} onMatchReject={rejectMatchInvite} onMatchToPlayers={sendInviteToPlayers} onRespondCall={respondToCall} onReportResult={reportMatchResult} onProposeMatch={proposeMatchTime} onSendAway={sendAwayInvitation} onAwayAccept={awayAcceptMatch} onAwayDecline={awayDeclineMatch} onAwayGather={awayGatherAcceptance} onCancelLeagueCall={cancelLeagueCall} onSetCallResponse={setCallResponse} onRemoveCallPlayer={removeCallPlayer} onAddMatchComment={addMatchComment} onDeleteMatchComment={deleteMatchComment} onReactMatchComment={toggleMatchCommentReaction} onAddCallPlayers={addCallPlayers} onPlanLeagueMatch={(lid, mid) => setQuickCreate({ mode: "ligaplan", leagueId: lid, matchId: mid })} onReportEventResult={reportEventResult} onEventRespond={respondEvent} onEventCancel={cancelEvent} onEventReactivate={reactivateEvent} onEventDelete={deleteEvent} onEventUpdate={updateEvent} openEventTarget={openEventTarget} onClearEventTarget={() => setOpenEventTarget(null)} openMatchTarget={openMatchTarget} onClearMatchTarget={() => setOpenMatchTarget(null)} onGoToLeagueMatch={(lid, mid) => { setOpenMatchTarget(null); setOpenLeagueId(lid); setLeagueMatchTarget({ matchId: mid }); setTab("ligaer"); }} onGoJoin={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("tilmelding"); }} />}
         {tab === "profile" && (isPlayer || isCaptain) && (() => {
-          const act = (container.americano || []).filter((a) => a.status !== "finished" && canSeeAmericano(a, myPersonId));
+          const act = (container.americano || []).filter((a) => !isAmericanoFinished(a) && canSeeAmericano(a, myPersonId));
           if (!act.length) return null;
           return (
             <div className="bg-white rounded-2xl p-4">

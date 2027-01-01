@@ -97,6 +97,19 @@ const shortName = (full) => {
   return `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.`;
 };
 
+export function isAmericanoFinished(t) {
+  if (!t) return false;
+  if (t.status === "finished") return true;
+  const rounds = t.rounds || [];
+  const last = rounds[rounds.length - 1];
+  const lastDone = !!(last && (last.matches || []).every((m) => m.sa != null && m.sb != null));
+  const hasFinal = !!(last && last.isFinal);
+  const roundsMode = t.endMode === "rounds";
+  const planned = t.roundsPlanned || 0;
+  const roundsReached = roundsMode && planned > 0 && rounds.length >= planned;
+  return !!((hasFinal && lastDone) || (roundsReached && lastDone));
+}
+
 export function canSeeAmericano(t, pid) {
   if (!t) return false;
   if (t.createdByPersonId && t.createdByPersonId === pid) return true;
@@ -116,13 +129,21 @@ export default function AmericanoTool({ container, onSave, onUpdate, onDelete, c
   const [view, setView] = useState(initialView);
   const [openId, setOpenId] = useState(null);
   const tournaments = (container.americano || []).filter((t) => canSeeAmericano(t, myPersonId)).slice().sort((a, b) => {
-    const af = a.status === "finished" ? 1 : 0, bf = b.status === "finished" ? 1 : 0;
+    const af = isAmericanoFinished(a) ? 1 : 0, bf = isAmericanoFinished(b) ? 1 : 0;
     return af - bf || (b.createdAt || "").localeCompare(a.createdAt || "");
   });
   const open = tournaments.find((t) => t.id === openId) || null;
+  const avatarByPid = (pid) => {
+    const s = String(pid || "");
+    if (!s.startsWith("r-")) return null;
+    const personId = s.slice(2);
+    for (const c of (container.clubs || [])) { const f = (c.players || []).find((p) => p.personId === personId); if (f && f.avatar) return f.avatar; }
+    for (const lg of (container.leagues || [])) { const f = (lg.players || []).find((p) => p.personId === personId); if (f && f.avatar) return f.avatar; }
+    return null;
+  };
 
   if (view === "setup") return <Setup container={container} currentUserName={currentUserName} myPersonId={myPersonId} onCancel={() => setView("list")} onCreate={(t) => { onSave(t); setOpenId(t.id); setView("play"); }} />;
-  if (view === "play" && open) return <Play t={open} canEdit={canEditAmericano(open, myPersonId)} onBack={() => setView("list")} onUpdate={onUpdate} />;
+  if (view === "play" && open) return <Play t={open} canEdit={canEditAmericano(open, myPersonId)} photoOf={avatarByPid} onBack={() => setView("list")} onUpdate={onUpdate} />;
 
   return (
     <div className="space-y-4">
@@ -142,10 +163,10 @@ export default function AmericanoTool({ container, onSave, onUpdate, onDelete, c
       )}
 
       {(() => {
-        const active = tournaments.filter((t) => t.status !== "finished");
-        const finishedList = tournaments.filter((t) => t.status === "finished");
+        const active = tournaments.filter((t) => !isAmericanoFinished(t));
+        const finishedList = tournaments.filter((t) => isAmericanoFinished(t));
         const row = (t) => {
-          const fin = t.status === "finished";
+          const fin = isAmericanoFinished(t);
           return (
             <li key={t.id} className="flex items-center gap-3 border border-slate-100 rounded-xl p-3">
               <span className={`w-8 h-8 grid place-items-center rounded-lg shrink-0 ${fin ? "bg-slate-100 text-slate-400" : "bg-lime-100 text-lime-700"}`}><Trophy size={16} /></span>
@@ -352,7 +373,7 @@ function Initials({ name }) {
   return <span className="w-7 h-7 rounded-full grid place-items-center text-[11px] font-black shrink-0" style={{ background: "linear-gradient(135deg,#e4ff8f,#84cc16)", color: "#14240a" }}>{ini}</span>;
 }
 
-function Play({ t, onBack, onUpdate, canEdit = true }) {
+function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
   const [tab, setTab] = useState("spil");
   const [stView, setStView] = useState("sum"); // sum | detail
   const [openRounds, setOpenRounds] = useState({}); // ri -> true/false override; ellers er kun seneste runde åben
@@ -409,7 +430,7 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
   const roundsMode = t.endMode === "rounds";
   const planned = t.roundsPlanned || 0;
   const roundsReached = roundsMode && planned > 0 && t.rounds.length >= planned;
-  const finished = t.status === "finished" || (hasFinal && lastDone) || (roundsReached && lastDone);
+  const finished = isAmericanoFinished(t);
 
   return (
     <div className="space-y-4">
@@ -445,7 +466,7 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
                     return (
                       <div key={mi} className="bg-white rounded-2xl p-3.5">
                         <div className="flex items-center justify-between mb-3">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold rounded-full px-2 py-0.5 bg-lime-100 text-lime-700">🎾 Bane {m.court + 1}</span>
+                          <span className="inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-tight text-slate-800"><span className="w-2 h-2 rounded-full" style={{ background: "#7bf03a" }} /> Bane {m.court + 1}</span>
                           <span className="text-[11px] font-semibold text-slate-400">Til {t.points}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -472,10 +493,57 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
               </div>
             ))}
             {finished ? (
-              <div className="bg-lime-300 rounded-2xl p-4 text-center">
-                <div className="font-black text-base uppercase tracking-tight text-slate-900">🏆 Turnering afsluttet</div>
-                <div className="text-xs mt-1 font-semibold text-slate-700">Vinder: {standings[0] ? standings[0].name : "—"}</div>
-              </div>
+              (() => {
+                const medalCol = ["#f5c542", "#c2cad6", "#cd8a54"];
+                const Av = ({ s, size }) => {
+                  const a = photoOf ? photoOf(s.id) : null;
+                  const inits = String(s.name || "?").trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+                  if (a && String(a).startsWith("data:")) return <img src={a} alt="" className="rounded-full object-cover" style={{ width: size, height: size }} />;
+                  if (a) return <span className="rounded-full grid place-items-center bg-white" style={{ width: size, height: size, fontSize: size * 0.5 }}>{a}</span>;
+                  return <span className="rounded-full grid place-items-center font-black text-slate-700" style={{ width: size, height: size, background: "#e8efdc", fontSize: size * 0.34 }}>{inits}</span>;
+                };
+                const Col = ({ s, place }) => {
+                  const big = place === 1;
+                  const sz = big ? 60 : 48;
+                  const h = place === 1 ? 64 : place === 2 ? 48 : 36;
+                  return (
+                    <div className="flex flex-col items-center flex-1 min-w-0">
+                      <div className="relative">
+                        <span className="block rounded-full" style={{ padding: 3, background: medalCol[place - 1] }}><Av s={s} size={sz} /></span>
+                        <span className="absolute -bottom-1 -right-1 w-5 h-5 grid place-items-center rounded-full text-[11px] font-black border-2 border-white" style={{ background: medalCol[place - 1], color: "#1b1300" }}>{place}</span>
+                      </div>
+                      <div className="mt-1.5 text-[12px] font-bold text-slate-800 text-center truncate w-full px-0.5">{s.name}</div>
+                      <div className="text-[11px] font-black" style={{ color: "#65a30d" }}>{s.pts} point</div>
+                      <div className="w-full rounded-t-lg mt-1" style={{ height: h, background: "linear-gradient(180deg,#2f6bff,#244fce)" }} />
+                    </div>
+                  );
+                };
+                return (
+                  <div className="space-y-4">
+                    <div className="bg-white rounded-2xl p-4">
+                      <div className="text-center font-black text-base uppercase tracking-tight text-slate-900 mb-3">🏆 Turnering afsluttet</div>
+                      <div className="flex items-end justify-center gap-2">
+                        {standings[1] && <Col s={standings[1]} place={2} />}
+                        {standings[0] && <Col s={standings[0]} place={1} />}
+                        {standings[2] && <Col s={standings[2]} place={3} />}
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="font-black text-sm uppercase tracking-tight text-slate-700 mb-2">Slutstilling</h4>
+                      <ul className="space-y-0.5">
+                        {standings.map((s, i) => (
+                          <li key={s.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1" style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.10),transparent)" } : {}}>
+                            <span className="w-5 h-5 grid place-items-center rounded-full font-black text-[11px] shrink-0" style={i < 3 ? { background: medalCol[i], color: "#1b1300" } : { background: "#eef2f7", color: "#64748b" }}>{i + 1}</span>
+                            <span className="flex-1 min-w-0 font-semibold text-[13px] text-slate-800 truncate">{s.name}</span>
+                            <span className="text-[10px] text-slate-400 shrink-0">{s.wins} {s.wins === 1 ? "sejr" : "sejre"}</span>
+                            <span className="shrink-0 w-10 text-right"><b className="text-base font-black" style={{ color: "#65a30d" }}>{s.pts}</b></span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                );
+              })()
             ) : !canEdit ? (
               <p className="text-xs text-slate-400 text-center">Du følger denne turnering — kun visning.</p>
             ) : hasFinal ? (

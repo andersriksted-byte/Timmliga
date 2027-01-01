@@ -8,25 +8,24 @@ function pairOfGroup(g, pat) {
   if (pat % 3 === 1) return { a: [g[0], g[2]], b: [g[1], g[3]] };
   return { a: [g[0], g[3]], b: [g[1], g[2]] };
 }
-function genAmericanoRounds(ids, courts, rounds) {
-  const n = ids.length;
-  if (n < 4) return [];
+// Én americano-runde ud fra den faste spillerrækkefølge + rundens indeks.
+// Rotationen wrapper automatisk (% n), så når alle har spillet med alle
+// begynder den forfra af sig selv.
+function genAmericanoRound(order, courts, roundIndex) {
+  const n = order.length;
+  if (n < 4) return { matches: [], sitOut: order.slice() };
   const perRound = Math.min(courts, Math.floor(n / 4)) * 4;
-  const out = [];
-  for (let r = 0; r < rounds; r++) {
-    const off = (r * perRound) % n;
-    const rot = ids.slice(off).concat(ids.slice(0, off));
-    const playing = rot.slice(0, perRound);
-    const sitOut = rot.slice(perRound);
-    const matches = [];
-    for (let c = 0; c < playing.length / 4; c++) {
-      const g = playing.slice(c * 4, c * 4 + 4);
-      const { a, b } = pairOfGroup(g, r + c);
-      matches.push({ court: c, a, b, sa: null, sb: null });
-    }
-    out.push({ matches, sitOut });
+  const off = (roundIndex * perRound) % n;
+  const rot = order.slice(off).concat(order.slice(0, off));
+  const playing = rot.slice(0, perRound);
+  const sitOut = rot.slice(perRound);
+  const matches = [];
+  for (let c = 0; c < playing.length / 4; c++) {
+    const g = playing.slice(c * 4, c * 4 + 4);
+    const { a, b } = pairOfGroup(g, roundIndex + c);
+    matches.push({ court: c, a, b, sa: null, sb: null });
   }
-  return out;
+  return { matches, sitOut };
 }
 // Mexicano: par efter stilling (1&3 mod 2&4 i hver 4-mands gruppe)
 function genMexicanoRound(rankedIds, courts) {
@@ -39,6 +38,22 @@ function genMexicanoRound(rankedIds, courts) {
     matches.push({ court: c, a: [g[0], g[3]], b: [g[1], g[2]], sa: null, sb: null });
   }
   return { matches, sitOut };
+}
+// Slutrunde: par efter den aktuelle stilling + valgt parring fra opsætningen.
+function genFinalRound(rankedIds, courts, pairing) {
+  const perRound = Math.min(courts, Math.floor(rankedIds.length / 4)) * 4;
+  const playing = rankedIds.slice(0, perRound);
+  const sitOut = rankedIds.slice(perRound);
+  const matches = [];
+  for (let c = 0; c < playing.length / 4; c++) {
+    const g = playing.slice(c * 4, c * 4 + 4); // g sorteret efter rang
+    let a, b;
+    if (pairing === "1-3") { a = [g[0], g[2]]; b = [g[1], g[3]]; }
+    else if (pairing === "1-4") { a = [g[0], g[3]]; b = [g[1], g[2]]; }
+    else { a = [g[0], g[1]]; b = [g[2], g[3]]; } // "1-2": top mod bund
+    matches.push({ court: c, a, b, sa: null, sb: null });
+  }
+  return { matches, sitOut, isFinal: true };
 }
 
 function computeStandings(t) {
@@ -109,7 +124,7 @@ function Setup({ container, currentUserName, onCancel, onCreate }) {
   const [type, setType] = useState("americano");
   const [points, setPoints] = useState(24);
   const [courts, setCourts] = useState(1);
-  const [rounds, setRounds] = useState(5);
+  const [finalPairing, setFinalPairing] = useState("1-2");
   const [players, setPlayers] = useState([]); // {id, name}
   const [manual, setManual] = useState("");
 
@@ -130,11 +145,9 @@ function Setup({ container, currentUserName, onCancel, onCreate }) {
   const canStart = players.length >= 4;
   const start = () => {
     const ids = players.map((p) => p.id);
-    const shuffled = ids.slice().sort(() => Math.random() - 0.5);
-    let rnds = [];
-    if (type === "mexicano") rnds = [genMexicanoRound(shuffled, courts)];
-    else rnds = genAmericanoRounds(shuffled, courts, Math.max(1, rounds));
-    onCreate({ id: uid("t"), name: name.trim() || (type === "mexicano" ? "Mexicano" : "Americano"), type, points, courts, roundsPlanned: Math.max(1, rounds), sortBy: "points", players, rounds: rnds, createdAt: new Date().toISOString(), createdBy: currentUserName || "", status: "active" });
+    const order = ids.slice().sort(() => Math.random() - 0.5);
+    const first = type === "mexicano" ? genMexicanoRound(order, courts) : genAmericanoRound(order, courts, 0);
+    onCreate({ id: uid("t"), name: name.trim() || (type === "mexicano" ? "Mexicano" : "Americano"), type, points, courts, finalPairing, order, sortBy: "points", players, rounds: [first], createdAt: new Date().toISOString(), createdBy: currentUserName || "", status: "active" });
   };
 
   const Radio = ({ on }) => <span className={`w-4 h-4 rounded-full border-2 grid place-items-center shrink-0 ${on ? "border-indigo-600" : "border-slate-300"}`}>{on && <span className="w-2 h-2 rounded-full bg-indigo-600" />}</span>;
@@ -164,17 +177,19 @@ function Setup({ container, currentUserName, onCancel, onCreate }) {
           </div>
         </div>
 
-        <div className="flex gap-4">
-          <div>
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-1">Baner</span>
-            <input type="number" min="1" max="10" value={courts} onChange={(e) => setCourts(Math.max(1, parseInt(e.target.value) || 1))} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-20" />
+        <div>
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-1">Baner</span>
+          <input type="number" min="1" max="10" value={courts} onChange={(e) => setCourts(Math.max(1, parseInt(e.target.value) || 1))} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-20" />
+        </div>
+
+        <div>
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-1">Slutrunde (parring efter stilling)</span>
+          <div className="flex flex-wrap gap-2">
+            {[["1-2", "1 & 2 mod 3 & 4"], ["1-3", "1 & 3 mod 2 & 4"], ["1-4", "1 & 4 mod 2 & 3"]].map(([v, lbl]) => (
+              <button key={v} onClick={() => setFinalPairing(v)} className={`px-3 py-1.5 text-sm font-semibold rounded-lg border ${finalPairing === v ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-600 border-slate-200"}`}>{lbl}</button>
+            ))}
           </div>
-          {type === "americano" && (
-            <div>
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-1">Antal runder</span>
-              <input type="number" min="1" max="20" value={rounds} onChange={(e) => setRounds(Math.max(1, parseInt(e.target.value) || 1))} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-20" />
-            </div>
-          )}
+          <p className="text-xs text-slate-400 mt-1">Turneringen kører løbende — du trykker selv “Sidste runde”, når I vil afslutte.</p>
         </div>
       </div>
 
@@ -235,13 +250,24 @@ function Play({ t, onBack, onUpdate }) {
   const roundDone = (r) => (r.matches || []).every((m) => m.sa != null && m.sb != null);
   const nextRound = () => {
     onUpdate(t.id, (prev) => {
-      const ranked = computeStandings(prev).map((s) => s.id);
-      const nr = genMexicanoRound(ranked, prev.courts);
+      const order = prev.order && prev.order.length ? prev.order : prev.players.map((p) => p.id);
+      const nr = prev.type === "mexicano"
+        ? genMexicanoRound(computeStandings(prev).map((s) => s.id), prev.courts)
+        : genAmericanoRound(order, prev.courts, prev.rounds.length);
       return { ...prev, rounds: [...prev.rounds, nr] };
     });
   };
+  const finalRound = () => {
+    onUpdate(t.id, (prev) => {
+      const ranked = computeStandings(prev).map((s) => s.id);
+      const nr = genFinalRound(ranked, prev.courts, prev.finalPairing || "1-2");
+      return { ...prev, rounds: [...prev.rounds, nr], status: "finished" };
+    });
+  };
   const lastRound = t.rounds[t.rounds.length - 1];
-  const canAddMexicano = t.type === "mexicano" && lastRound && roundDone(lastRound);
+  const hasFinal = !!(lastRound && lastRound.isFinal);
+  const lastDone = lastRound && roundDone(lastRound);
+  const finished = hasFinal && lastDone;
 
   return (
     <div className="space-y-4">
@@ -260,7 +286,7 @@ function Play({ t, onBack, onUpdate }) {
           <div className="p-4 space-y-5">
             {t.rounds.map((r, ri) => (
               <div key={ri}>
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Runde {ri + 1}</div>
+                <div className="text-xs font-bold uppercase tracking-wide mb-2" style={{ color: r.isFinal ? "#84cc16" : "#94a3b8" }}>{r.isFinal ? "Slutrunde" : `Runde ${ri + 1}`}</div>
                 <div className="space-y-2">
                   {r.matches.map((m, mi) => (
                     <div key={mi} className="border border-slate-100 rounded-xl p-3">
@@ -278,10 +304,22 @@ function Play({ t, onBack, onUpdate }) {
                 </div>
               </div>
             ))}
-            {canAddMexicano && (
-              <button onClick={nextRound} className="w-full py-2.5 rounded-xl font-semibold text-sm border border-indigo-200 text-indigo-700 hover:bg-indigo-50 flex items-center justify-center gap-1.5"><Shuffle size={15} /> Generér næste runde (efter stilling)</button>
+            {finished ? (
+              <div className="rounded-xl p-4 text-center" style={{ background: "linear-gradient(135deg,#0f1a10,#060807)", color: "#fff" }}>
+                <div className="font-black text-base" style={{ color: "#C6F24E" }}>🏆 Turnering afsluttet</div>
+                <div className="text-xs mt-1 text-white/70">Vinder: {standings[0] ? standings[0].name : "—"}</div>
+              </div>
+            ) : hasFinal ? (
+              <p className="text-xs text-slate-400 text-center">Udfyld slutrundens resultater for at afslutte.</p>
+            ) : (
+              <div className="space-y-2">
+                {!lastDone && <p className="text-xs text-slate-400 text-center">Udfyld alle resultater i {t.rounds.length === 1 ? "runden" : "seneste runde"} for at fortsætte.</p>}
+                <div className="flex gap-2">
+                  <button onClick={nextRound} disabled={!lastDone} className="flex-1 py-2.5 rounded-xl font-bold text-sm disabled:opacity-40 flex items-center justify-center gap-1.5" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Shuffle size={15} /> Ny runde</button>
+                  <button onClick={finalRound} disabled={!lastDone} className="flex-1 py-2.5 rounded-xl font-bold text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 flex items-center justify-center gap-1.5"><Trophy size={15} /> Sidste runde</button>
+                </div>
+              </div>
             )}
-            {t.type === "mexicano" && lastRound && !roundDone(lastRound) && <p className="text-xs text-slate-400 text-center">Udfyld alle resultater for at generere næste runde.</p>}
           </div>
         )}
 

@@ -4106,14 +4106,9 @@ export default function App({ authEmail = null, onSignOut = null }) {
               <div className="bg-white w-full max-w-md rounded-t-2xl p-3 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
                 <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-3" />
                 <div className="text-xs font-semibold text-slate-400 uppercase tracking-wide px-2 mb-1">Opret</div>
-                {myCreateTeams.length > 0 && <>
-                  <button onClick={() => { setBottomCreateOpen(false); setQuickCreate({ mode: "kamp", kind: "training" }); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Shirt size={17} className="text-lime-600" /> Intern kamp</button>
-                  <button onClick={() => { setBottomCreateOpen(false); setQuickCreate({ mode: "kamp", kind: "friendly" }); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Users size={17} className="text-violet-600" /> Holdkamp</button>
-                  <button onClick={() => { setBottomCreateOpen(false); setQuickCreate({ mode: "indlaeg" }); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><ClipboardList size={17} className="text-indigo-600" /> Opslag</button>
-                </>}
-                <button onClick={() => { setBottomCreateOpen(false); setTab("americano"); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Zap size={17} className="text-lime-600" /> Americano / Mexicano</button>
-                <button onClick={() => { setBottomCreateOpen(false); setTeamModal(true); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Shirt size={17} className="text-indigo-700" /> Opret / tilmeld hold</button>
-                {amLeagueAdmin && <button onClick={() => { setBottomCreateOpen(false); setTab("ligaadmin"); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Trophy size={17} className="text-indigo-700" /> Opret liga</button>}
+                <button onClick={() => { setBottomCreateOpen(false); setQuickCreate({ mode: "kamp", kind: "training" }); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><CalendarClock size={17} className="text-lime-600" /> Individuel kamp</button>
+                <button onClick={() => { setBottomCreateOpen(false); setTab("americano"); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Zap size={17} className="text-lime-600" /> Americano / Mexicano-turnering</button>
+                {isCaptain && myCurrentLeagues.length > 0 && <button onClick={() => { setBottomCreateOpen(false); setQuickCreate({ mode: "ligakamp" }); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Trophy size={17} className="text-amber-500" /> Turneringskamp <span className="text-xs text-slate-400">· efter turneringens rammer</span></button>}
               </div>
             </div>
           )}

@@ -8709,18 +8709,19 @@ function BlockedDatesEditor({ blocked = [], onChange }) {
 
 function AvailabilityGrid({ availability, availabilityStrong = [], availabilityNo = [], onToggle, readOnly = false, heat = null, hideNumbers = false, warm = false }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="border-separate border-spacing-1 text-xs">
+    <div className="w-full">
+      <table className="w-full table-fixed border-separate border-spacing-1 text-xs">
+        <colgroup><col style={{ width: "2.6rem" }} />{DAY_KEYS.map((d) => <col key={d} />)}</colgroup>
         <thead>
           <tr>
             <th></th>
-            {DAY_KEYS.map((d) => <th key={d} className="text-slate-500 font-medium px-1 pb-1">{d}</th>)}
+            {DAY_KEYS.map((d) => <th key={d} className="text-slate-500 font-medium pb-1">{d}</th>)}
           </tr>
         </thead>
         <tbody>
           {BLOCKS.map((b) => (
             <tr key={b}>
-              <td className="text-slate-500 pr-2 text-right whitespace-nowrap">{blockLabel(b)}</td>
+              <td className="text-slate-500 pr-1 text-right whitespace-nowrap text-[10px]">{blockLabel(b)}</td>
               {DAY_KEYS.map((d) => {
                 const key = `${d}-${b}`;
                 if (heat) {
@@ -8735,7 +8736,7 @@ function AvailabilityGrid({ availability, availabilityStrong = [], availabilityN
                       : n <= 1 ? "bg-lime-100 text-lime-800"
                       : n <= 3 ? "bg-lime-300 text-lime-900"
                       : "bg-lime-500 text-white");
-                  return <td key={key} className={`w-9 h-7 rounded text-center align-middle font-semibold ${bg}`}>{hideNumbers ? "" : (n || "")}</td>;
+                  return <td key={key} className={`h-7 rounded text-center align-middle font-semibold ${bg}`}>{hideNumbers ? "" : (n || "")}</td>;
                 }
                 const strong = (availabilityStrong || []).includes(key);
                 const on = availability.includes(key);
@@ -8746,7 +8747,7 @@ function AvailabilityGrid({ availability, availabilityStrong = [], availabilityN
                     <button
                       disabled={readOnly}
                       onClick={() => onToggle && onToggle(key)}
-                      className={`w-9 h-7 rounded transition-colors ${cls}`}
+                      className={`w-full h-7 rounded transition-colors ${cls}`}
                       aria-label={key} title={strong ? "Meget tilgængelig" : on ? "Semi tilgængelig" : no ? "Ikke tilgængelig" : "Ikke angivet"}
                     />
                   </td>

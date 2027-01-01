@@ -3961,12 +3961,12 @@ export default function App({ authEmail = null, onSignOut = null }) {
   };
 
   return (
-    <div className={`min-h-screen bg-slate-200 text-slate-800 overflow-x-hidden ${theme === "dark" ? "pj-dark" : ""}`}>
+    <div className={`h-[100dvh] flex flex-col overflow-hidden bg-slate-200 text-slate-800 ${theme === "dark" ? "pj-dark" : ""}`}>
       <style>{DARK_CSS}</style>
       <UpdateBanner />
       {authEmail && me.role !== "guest" && <AddToHomeHint />}
       {/* Topbjælke */}
-      <header className="app-safe-top text-white relative z-50" style={{ background: THEME.heroGrad }}>
+      <header className="app-safe-top text-white relative z-50 shrink-0" style={{ background: THEME.heroGrad }}>
         <div className="absolute inset-0 overflow-hidden pointer-events-none"><div className="absolute -right-10 -top-16 w-64 h-64 rounded-full" style={{ background: THEME.heroGlow }} /></div>
         <div className="relative max-w-md mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-2">
           {!isGuest ? (
@@ -3979,7 +3979,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
             {(isCaptain || isPlayer) && <NotificationBell variant="bottom" open={notifOpen} onOpenChange={setNotifOpen} items={notifItems} onApprove={acceptJoinRequest} onDecline={declineJoinRequest} readIds={myReadNotifs} onRead={markNotifRead} onGo={notifGo} />}
             {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} role={roleLabel} theme={theme}
               onApplyCaptain={canApplyCaptain ? () => requestRole("captain") : null} onApplyAdmin={canApplyAdmin ? () => requestRole("admin") : null}
-              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onOpslag={() => setTab("opslagstavle")} onLeagues={(myCurrentLeagues.length > 0 || myPastLeagues.length > 0) ? () => setTab("ligaer") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onInvite={() => setInviteModal(true)} onLogout={logout} />}
+              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onTeams={myPersonId ? () => setTab("myteams") : null} onOpslag={() => setTab("opslagstavle")} onLeagues={(myCurrentLeagues.length > 0 || myPastLeagues.length > 0) ? () => setTab("ligaer") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onInvite={() => setInviteModal(true)} onLogout={logout} />}
           </div>
         </div>
         {!authEmail && (
@@ -3992,7 +3992,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
 
       {/* Navigation (kun for admin/gæst — spillere/kaptajner bruger bundmenuen) */}
       {tabs.length > 0 && (
-      <nav className="bg-white border-b border-slate-200 sticky top-0 z-40">
+      <nav className="bg-white border-b border-slate-200 shrink-0 z-40">
         <div className="max-w-md mx-auto px-2 sm:px-6 flex items-center gap-2">
           <div className="flex gap-1 overflow-x-auto flex-1">
             {tabs.map((t) => (
@@ -4015,7 +4015,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
       </nav>
       )}
 
-      <main className="max-w-md mx-auto px-4 sm:px-6 py-6 space-y-6 pb-28">
+      <main className="flex-1 min-h-0 overflow-y-auto w-full max-w-md mx-auto px-4 sm:px-6 py-6 space-y-6">
         {quickCreate && quickCreate.mode === "ligaplan" && (() => {
           const lg = (container.leagues || []).find((l) => l.id === quickCreate.leagueId);
           const m = lg && lg.matches.find((x) => x.id === quickCreate.matchId);
@@ -4039,7 +4039,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
         )}
         {tab === "friendlies" && me.clubId && <FriendlyPlanner container={container} friendlyState={friendlyState} friendlyUpdate={friendlyUpdate} onCreate={createFriendly} onDelete={deleteFriendly} myClubId={me.clubId} />}
         {tab === "profile" && (isPlayer || isCaptain) && <PlayerHome container={container} myPersonId={myPersonId} myName={meName} myInvites={myInvites} incomingRequests={incomingJoinRequests} onApproveRequest={acceptJoinRequest} onDeclineRequest={declineJoinRequest} captainOffers={(container.captainOffers || []).filter((o) => o.toPersonId === myPersonId)} onAcceptCaptain={acceptCaptainOffer} onDeclineCaptain={declineCaptainOffer} onRespond={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myself"); }} onAcceptInvite={acceptInvitation} onDeclineInvite={declineInvitation} onGoUpcoming={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myteams"); }} onPlanMatch={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); }} onMatchAccept={acceptMatchInvite} onMatchReject={rejectMatchInvite} onMatchToPlayers={sendInviteToPlayers} onRespondCall={respondToCall} onReportResult={reportMatchResult} onProposeMatch={proposeMatchTime} onSendAway={sendAwayInvitation} onAwayAccept={awayAcceptMatch} onAwayDecline={awayDeclineMatch} onAwayGather={awayGatherAcceptance} onCancelLeagueCall={cancelLeagueCall} onSetCallResponse={setCallResponse} onRemoveCallPlayer={removeCallPlayer} onAddMatchComment={addMatchComment} onDeleteMatchComment={deleteMatchComment} onReactMatchComment={toggleMatchCommentReaction} onAddCallPlayers={addCallPlayers} onPlanLeagueMatch={(lid, mid) => setQuickCreate({ mode: "ligaplan", leagueId: lid, matchId: mid })} onReportEventResult={reportEventResult} onEventRespond={respondEvent} onEventCancel={cancelEvent} onEventReactivate={reactivateEvent} onEventDelete={deleteEvent} onEventUpdate={updateEvent} openEventTarget={openEventTarget} onClearEventTarget={() => setOpenEventTarget(null)} openMatchTarget={openMatchTarget} onClearMatchTarget={() => setOpenMatchTarget(null)} onGoToLeagueMatch={(lid, mid) => { setOpenMatchTarget(null); setOpenLeagueId(lid); setLeagueMatchTarget({ matchId: mid }); setTab("ligaer"); }} onGoJoin={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("tilmelding"); }} />}
-        {tab === "myself" && (isPlayer || isCaptain) && me.playerId && <PlayerPage state={state} container={container} update={update} updatePerson={updatePerson} playerId={me.playerId} onRespondFriendly={respondFriendlyCall} show="info" />}
+        {tab === "myself" && (isPlayer || isCaptain) && me.playerId && <PlayerPage state={state} container={container} update={update} updatePerson={updatePerson} playerId={me.playerId} onRespondFriendly={respondFriendlyCall} show="all" />}
         {tab === "tilgaengelighed" && (isPlayer || isCaptain) && me.playerId && <PlayerPage state={state} container={container} update={update} updatePerson={updatePerson} playerId={me.playerId} onRespondFriendly={respondFriendlyCall} show="availability" />}
         {tab === "tilmelding" && (isPlayer || isCaptain) && (
           (isCaptain && (myClub || registeredHere))
@@ -4118,7 +4118,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
               </div>
             </div>
           )}
-          <nav className="fixed bottom-0 inset-x-0 z-[60] bg-white border-t border-slate-200" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+          <nav className="shrink-0 z-[60] bg-white border-t border-slate-200" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
             <div className="max-w-md mx-auto grid grid-cols-5 items-end">
               {[
                 { key: "profile", label: "Forside", Icon: Home, onClick: () => setTab("profile"), active: tab === "profile" },

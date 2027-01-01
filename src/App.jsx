@@ -3961,12 +3961,12 @@ export default function App({ authEmail = null, onSignOut = null }) {
   };
 
   return (
-    <div className={`fixed inset-0 flex flex-col overflow-hidden bg-slate-200 text-slate-800 ${theme === "dark" ? "pj-dark" : ""}`}>
+    <div className={`min-h-[100dvh] overflow-x-hidden bg-slate-200 text-slate-800 ${theme === "dark" ? "pj-dark" : ""}`}>
       <style>{DARK_CSS}</style>
       <UpdateBanner />
       {authEmail && me.role !== "guest" && <AddToHomeHint />}
       {/* Topbjælke */}
-      <header className="app-safe-top text-white relative z-50 shrink-0" style={{ background: THEME.heroGrad }}>
+      <header className="app-safe-top text-white sticky top-0 z-50" style={{ background: THEME.heroGrad }}>
         <div className="absolute inset-0 overflow-hidden pointer-events-none"><div className="absolute -right-10 -top-16 w-64 h-64 rounded-full" style={{ background: THEME.heroGlow }} /></div>
         <div className="relative max-w-md mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-2">
           {!isGuest ? (
@@ -4015,7 +4015,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
       </nav>
       )}
 
-      <main className="flex-1 min-h-0 overflow-y-auto w-full max-w-md mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="w-full max-w-md mx-auto px-4 sm:px-6 py-6 space-y-6" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 6rem)" }}>
         {quickCreate && quickCreate.mode === "ligaplan" && (() => {
           const lg = (container.leagues || []).find((l) => l.id === quickCreate.leagueId);
           const m = lg && lg.matches.find((x) => x.id === quickCreate.matchId);
@@ -4112,7 +4112,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
               </div>
             </div>
           )}
-          <nav className="shrink-0 z-[60] bg-white border-t border-slate-200" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+          <nav className="fixed bottom-0 inset-x-0 z-[60] bg-white border-t border-slate-200" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
             <div className="max-w-md mx-auto grid grid-cols-5 items-end">
               {[
                 { key: "profile", label: "Forside", Icon: Home, onClick: () => setTab("profile"), active: tab === "profile" },

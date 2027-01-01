@@ -3338,6 +3338,8 @@ export default function App({ authEmail = null, onSignOut = null }) {
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const [teamModal, setTeamModal] = useState(false);
   const [inviteModal, setInviteModal] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [bottomCreateOpen, setBottomCreateOpen] = useState(false);
 
   if (loading || !container) {
     return (
@@ -3814,6 +3816,13 @@ export default function App({ authEmail = null, onSignOut = null }) {
     (container.leagues || []).forEach((lg) => lg.teams.forEach((t) => { if (!t.clubId && lg.players.filter((p) => t.playerIds.includes(p.id)).some((p) => p.personId === myPersonId)) myTeamNames.push(t.name); }));
   }
   const myCreateTeams = (container.clubs || []).filter((c) => c.players.some((p) => p.personId === myPersonId)).map((c) => ({ id: c.id, name: c.name, players: c.players, venues: c.venues || [] }));
+  const myCaptainOffers = (container.captainOffers || []).filter((o) => o.toPersonId === myPersonId);
+  const notifItems = isCaptain
+    ? [...joinReqEvents, ...teamInviteEvents, ...joinResultEvents, ...deadlineWarnings, ...proposalResponseWarnings, ...playerPending, ...awayReadyEvents, ...eventInvites, ...teamFullEvents, ...eventActivity, ...pendingActions, ...callEvents]
+    : [...joinReqEvents, ...teamInviteEvents, ...joinResultEvents, ...deadlineWarnings, ...proposalResponseWarnings, ...playerPending, ...eventInvites, ...teamFullEvents, ...eventActivity];
+  const notifUnread = notifItems.filter((it) => !(myReadNotifs || []).includes(it.id)).length;
+  const inviteCount = (myInvites ? myInvites.length : 0) + myCaptainOffers.length + (eventInvites ? eventInvites.length : 0);
+  const notifGo = (lid, it) => { if (it && it.type === "joinresult") { if (it.resId) dismissJoinResult(it.resId); setTab("myteams"); return; } if (it && it.type === "teaminvite") { setTab("myteams"); return; } if (it && it.type === "awayready") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; } if (it && (it.type === "eventinvite" || it.type === "eventactivity" || it.type === "teamfull")) { if (it.clubId && it.eventId) setOpenEventTarget({ clubId: it.clubId, eventId: it.eventId }); setTab("profile"); return; } if (it && (it.type === "deadline" || it.type === "proposaldl" || it.type === "responsedl")) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId && it.home && it.unscheduled) { setQuickCreate({ mode: "ligaplan", leagueId: it.leagueId, matchId: it.matchId }); return; } if (it.matchId) { setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; } setTab("profile"); return; } if (it && it.type === "callrespond") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.leagueId && it.matchId) setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; } if (it && it.type === "plan") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) setQuickCreate({ mode: "ligaplan", leagueId: it.leagueId, matchId: it.matchId }); return; } if (it && (it.type === "callprogress" || it.type === "callready" || it.type === "respond")) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) { setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); } return; } if (isPlayer) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myself"); return; } if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); };
   const setCallResponse = (leagueId, matchId, playerId, answer) => updateContainer((prev) => ({ ...prev, leagues: prev.leagues.map((lg) => lg.id !== leagueId ? lg : ({ ...lg, matches: lg.matches.map((m) => {
     const key = (m.awayCall && (m.awayCall.invited || []).includes(playerId)) ? "awayCall" : "call";
     if (m.id !== matchId || !m[key]) return m;
@@ -3967,12 +3976,10 @@ export default function App({ authEmail = null, onSignOut = null }) {
             </div>
           ) : <div />}
           <div className="flex items-center gap-2 justify-end shrink min-w-0">
-            {(isCaptain || isPlayer) && <NotificationBell items={isCaptain ? [...joinReqEvents, ...teamInviteEvents, ...joinResultEvents, ...deadlineWarnings, ...proposalResponseWarnings, ...playerPending, ...awayReadyEvents, ...eventInvites, ...teamFullEvents, ...eventActivity, ...pendingActions, ...callEvents] : [...joinReqEvents, ...teamInviteEvents, ...joinResultEvents, ...deadlineWarnings, ...proposalResponseWarnings, ...playerPending, ...eventInvites, ...teamFullEvents, ...eventActivity]} onApprove={acceptJoinRequest} onDecline={declineJoinRequest} readIds={myReadNotifs} onRead={markNotifRead} onGo={(lid, it) => { if (it && it.type === "joinresult") { if (it.resId) dismissJoinResult(it.resId); setTab("myteams"); return; } if (it && it.type === "teaminvite") { setTab("myteams"); return; } if (it && it.type === "awayready") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; } if (it && (it.type === "eventinvite" || it.type === "eventactivity" || it.type === "teamfull")) { if (it.clubId && it.eventId) setOpenEventTarget({ clubId: it.clubId, eventId: it.eventId }); setTab("profile"); return; } if (it && (it.type === "deadline" || it.type === "proposaldl" || it.type === "responsedl")) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId && it.home && it.unscheduled) { setQuickCreate({ mode: "ligaplan", leagueId: it.leagueId, matchId: it.matchId }); return; } if (it.matchId) { setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; } setTab("profile"); return; } if (it && it.type === "callrespond") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.leagueId && it.matchId) setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; }
-                if (it && it.type === "plan") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) setQuickCreate({ mode: "ligaplan", leagueId: it.leagueId, matchId: it.matchId }); return; }
-                if (it && (it.type === "callprogress" || it.type === "callready" || it.type === "respond")) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) { setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); } return; } if (isPlayer) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myself"); return; } if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); }} />}
+            {(isCaptain || isPlayer) && <NotificationBell variant="bottom" open={notifOpen} onOpenChange={setNotifOpen} items={notifItems} onApprove={acceptJoinRequest} onDecline={declineJoinRequest} readIds={myReadNotifs} onRead={markNotifRead} onGo={notifGo} />}
             {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} role={roleLabel} theme={theme}
               onApplyCaptain={canApplyCaptain ? () => requestRole("captain") : null} onApplyAdmin={canApplyAdmin ? () => requestRole("admin") : null}
-              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onInvite={() => setInviteModal(true)} onLogout={logout} />}
+              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onOpslag={() => setTab("opslagstavle")} onLeagues={(myCurrentLeagues.length > 0 || myPastLeagues.length > 0) ? () => setTab("ligaer") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onInvite={() => setInviteModal(true)} onLogout={logout} />}
           </div>
         </div>
         {!authEmail && (
@@ -3983,25 +3990,11 @@ export default function App({ authEmail = null, onSignOut = null }) {
         )}
       </header>
 
-      {/* Navigation */}
+      {/* Navigation (kun for admin/gæst — spillere/kaptajner bruger bundmenuen) */}
+      {tabs.length > 0 && (
       <nav className="bg-white border-b border-slate-200 sticky top-0 z-40">
         <div className="max-w-md mx-auto px-2 sm:px-6 flex items-center gap-2">
           <div className="flex gap-1 overflow-x-auto flex-1">
-            {(isPlayer || isCaptain) && (
-              <>
-                <button onClick={() => setTab("profile")} title="Kalender" className={`flex items-center gap-1.5 px-3 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${tab === "profile" ? "border-indigo-700 text-indigo-800" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
-                  <CalendarClock size={16} /> Kalender
-                </button>
-                <button onClick={() => setTab("opslagstavle")} title="Opslagstavle" className={`flex items-center gap-1.5 px-3 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${tab === "opslagstavle" ? "border-indigo-700 text-indigo-800" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
-                  <ClipboardList size={16} /> Opslagstavle
-                </button>
-                {(myCurrentLeagues.length > 0 || myPastLeagues.length > 0) && (
-                  <button onClick={() => setTab("ligaer")} title="Liga" className={`flex items-center gap-1.5 px-3 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${tab === "ligaer" ? "border-indigo-700 text-indigo-800" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
-                    <Trophy size={16} /> Liga
-                  </button>
-                )}
-              </>
-            )}
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -4018,30 +4011,11 @@ export default function App({ authEmail = null, onSignOut = null }) {
               </button>
             ))}
           </div>
-          {(isPlayer || isCaptain) && myPersonId && myCreateTeams.length > 0 && (
-            <div className="flex items-center gap-1.5 shrink-0 py-1.5 relative">
-              <button onClick={() => setCreateMenuOpen((o) => !o)} title="Opret" className="bg-lime-600 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-lime-700 flex items-center gap-1"><Plus size={15} /><span>Opret</span><ChevronRight size={14} className="rotate-90" /></button>
-              {createMenuOpen && (
-                <>
-                  <div className="fixed inset-0 z-20" onClick={() => setCreateMenuOpen(false)} />
-                  <div className="absolute right-0 top-full mt-1 w-56 bg-white border border-slate-200 rounded-xl shadow-lg z-30 overflow-hidden py-1">
-                    <div className="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wide">Kamp</div>
-                    <button onClick={() => { setCreateMenuOpen(false); setQuickCreate({ mode: "kamp", kind: "training" }); }} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex items-center gap-2"><Shirt size={15} className="text-lime-600" /> Intern kamp</button>
-                    <button onClick={() => { setCreateMenuOpen(false); setQuickCreate({ mode: "kamp", kind: "friendly" }); }} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex items-center gap-2"><Users size={15} className="text-violet-600" /> Holdkamp</button>
-                    <button onClick={() => { setCreateMenuOpen(false); setQuickCreate({ mode: "ligakamp" }); }} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex items-center gap-2"><Trophy size={15} className="text-amber-500" /> Ligakamp</button>
-                    <div className="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wide border-t border-slate-100 mt-1">Andet</div>
-                    <button onClick={() => { setCreateMenuOpen(false); setQuickCreate({ mode: "indlaeg" }); }} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex items-center gap-2"><ClipboardList size={15} className="text-indigo-600" /> Opslag</button>
-                    <button onClick={() => { setCreateMenuOpen(false); setTab("americano"); }} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex items-center gap-2"><Zap size={15} className="text-lime-600" /> Americano / Mexicano</button>
-                    {amLeagueAdmin && <button onClick={() => { setCreateMenuOpen(false); setTab("ligaadmin"); }} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex items-center gap-2"><Trophy size={15} className="text-indigo-700" /> Opret liga</button>}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
         </div>
       </nav>
+      )}
 
-      <main className="max-w-md mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="max-w-md mx-auto px-4 sm:px-6 py-6 space-y-6 pb-28">
         {quickCreate && quickCreate.mode === "ligaplan" && (() => {
           const lg = (container.leagues || []).find((l) => l.id === quickCreate.leagueId);
           const m = lg && lg.matches.find((x) => x.id === quickCreate.matchId);
@@ -4088,6 +4062,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
           const sp = (container.players || []).find((x) => x.id === pid); if (sp) { setMe({ role: "player", playerId: pid, teamId: null }); setTab("profile"); }
         }} />}
         {tab === "opslagstavle" && (isPlayer || isCaptain) && <OpslagstavleView container={container} myPersonId={myPersonId} meName={meName} onEditPost={editPost} onDeletePost={deletePost} onAddComment={addPostComment} onDeleteComment={deletePostComment} onReact={togglePostReaction} onReactComment={toggleCommentReaction} />}
+        {tab === "invitationer" && (isPlayer || isCaptain) && <InvitationsView invites={myInvites} offers={myCaptainOffers} events={eventInvites} onAcceptInvite={acceptInvitation} onDeclineInvite={declineInvitation} onAcceptOffer={acceptCaptainOffer} onDeclineOffer={declineCaptainOffer} onOpenEvent={(clubId, eventId) => { setOpenEventTarget({ clubId, eventId }); setTab("profile"); }} />}
         {tab === "americano" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} initialView="setup" />}
         {tab === "igangvaerende" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} initialView="list" allowCreate={false} />}
         {tab === "ligaer" && (isPlayer || isCaptain) && (() => {
@@ -4124,7 +4099,128 @@ export default function App({ authEmail = null, onSignOut = null }) {
             onCreateClub={createClub} onDeleteClub={deleteClub} onUpdateClub={updateClub} />)}
       </main>
 
+      {(isPlayer || isCaptain) && me.playerId && (
+        <>
+          {bottomCreateOpen && (
+            <div className="fixed inset-0 z-[70] bg-black/40 flex items-end justify-center" onClick={() => setBottomCreateOpen(false)}>
+              <div className="bg-white w-full max-w-md rounded-t-2xl p-3 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
+                <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-3" />
+                <div className="text-xs font-semibold text-slate-400 uppercase tracking-wide px-2 mb-1">Opret</div>
+                {myCreateTeams.length > 0 && <>
+                  <button onClick={() => { setBottomCreateOpen(false); setQuickCreate({ mode: "kamp", kind: "training" }); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Shirt size={17} className="text-lime-600" /> Intern kamp</button>
+                  <button onClick={() => { setBottomCreateOpen(false); setQuickCreate({ mode: "kamp", kind: "friendly" }); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Users size={17} className="text-violet-600" /> Holdkamp</button>
+                  <button onClick={() => { setBottomCreateOpen(false); setQuickCreate({ mode: "indlaeg" }); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><ClipboardList size={17} className="text-indigo-600" /> Opslag</button>
+                </>}
+                <button onClick={() => { setBottomCreateOpen(false); setTab("americano"); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Zap size={17} className="text-lime-600" /> Americano / Mexicano</button>
+                <button onClick={() => { setBottomCreateOpen(false); setTeamModal(true); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Shirt size={17} className="text-indigo-700" /> Opret / tilmeld hold</button>
+                {amLeagueAdmin && <button onClick={() => { setBottomCreateOpen(false); setTab("ligaadmin"); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Trophy size={17} className="text-indigo-700" /> Opret liga</button>}
+                <button onClick={() => { setBottomCreateOpen(false); setInviteModal(true); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><UserPlus size={17} className="text-indigo-700" /> Invitér bruger</button>
+              </div>
+            </div>
+          )}
+          <nav className="fixed bottom-0 inset-x-0 z-[60] bg-white border-t border-slate-200" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+            <div className="max-w-md mx-auto grid grid-cols-5 items-end">
+              {[
+                { key: "profile", label: "Forside", Icon: Home, onClick: () => setTab("profile"), active: tab === "profile" },
+                { key: "invitationer", label: "Invitationer", Icon: Mail, onClick: () => setTab("invitationer"), active: tab === "invitationer", badge: inviteCount },
+              ].map(({ key, label, Icon, onClick, active, badge }) => (
+                <button key={key} onClick={onClick} className={`relative flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold ${active ? "text-indigo-700" : "text-slate-400"}`}>
+                  <Icon size={21} />{label}
+                  {badge > 0 && <span className="absolute top-1 right-[18%] min-w-4 h-4 px-1 bg-rose-500 rounded-full text-white text-[9px] font-bold grid place-items-center">{badge}</span>}
+                </button>
+              ))}
+              <div className="flex justify-center">
+                <button onClick={() => setBottomCreateOpen(true)} aria-label="Opret" className="-mt-5 w-14 h-14 rounded-full grid place-items-center shadow-lg" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Plus size={26} /></button>
+              </div>
+              {[
+                { key: "myteams", label: "Hold", Icon: Shirt, onClick: () => setTab("myteams"), active: tab === "myteams" },
+                { key: "notif", label: "Notifik.", Icon: Bell, onClick: () => setNotifOpen((o) => !o), active: false, badge: notifUnread },
+              ].map(({ key, label, Icon, onClick, active, badge }) => (
+                <button key={key} onClick={onClick} className={`relative flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold ${active ? "text-indigo-700" : "text-slate-400"}`}>
+                  <Icon size={21} />{label}
+                  {badge > 0 && <span className="absolute top-1 right-[18%] min-w-4 h-4 px-1 bg-rose-500 rounded-full text-white text-[9px] font-bold grid place-items-center">{badge}</span>}
+                </button>
+              ))}
+            </div>
+          </nav>
+        </>
+      )}
+
     </div>
+  );
+}
+
+function InvitationsView({ invites = [], offers = [], events = [], onAcceptInvite, onDeclineInvite, onAcceptOffer, onDeclineOffer, onOpenEvent }) {
+  const fmt = (iso) => { try { return new Date(iso + "T00:00:00").toLocaleDateString("da-DK", { weekday: "short", day: "numeric", month: "short" }); } catch (e) { return iso; } };
+  const total = invites.length + offers.length + events.length;
+  return (
+    <Section title="Invitationer" icon={Mail}>
+      {total === 0 ? (
+        <Empty>Du har ingen invitationer lige nu. Her kan du se, når du bliver inviteret til hold, kampe eller som kaptajn.</Empty>
+      ) : (
+        <div className="space-y-5">
+          {invites.length > 0 && (
+            <div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Holdinvitationer</div>
+              <ul className="space-y-2">
+                {invites.map((inv) => (
+                  <li key={inv.id} className="border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                    <span className="w-9 h-9 grid place-items-center rounded-lg bg-indigo-100 text-indigo-700 shrink-0"><Shirt size={17} /></span>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-slate-800 truncate">{inv.clubName || "Hold"}</div>
+                      <div className="text-xs text-slate-500">Invitation til at blive medlem</div>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <button onClick={() => onAcceptInvite(inv.id)} className="bg-lime-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-lime-700">Acceptér</button>
+                      <button onClick={() => onDeclineInvite(inv.id)} className="border border-rose-300 text-rose-700 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-rose-50">Afslå</button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {offers.length > 0 && (
+            <div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Kaptajn-tilbud</div>
+              <ul className="space-y-2">
+                {offers.map((o) => (
+                  <li key={o.id} className="border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                    <span className="w-9 h-9 grid place-items-center rounded-lg bg-amber-100 text-amber-600 shrink-0"><Crown size={17} /></span>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-slate-800 truncate">{o.teamName || "Hold"}</div>
+                      <div className="text-xs text-slate-500">{o.fromName ? `${o.fromName} tilbyder dig kaptajn-rollen` : "Tilbud om kaptajn-rollen"}</div>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <button onClick={() => onAcceptOffer(o.id)} className="bg-lime-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-lime-700">Acceptér</button>
+                      <button onClick={() => onDeclineOffer(o.id)} className="border border-rose-300 text-rose-700 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-rose-50">Afslå</button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {events.length > 0 && (
+            <div>
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Kampe & arrangementer</div>
+              <ul className="space-y-2">
+                {events.map((ev) => (
+                  <li key={ev.id}>
+                    <button onClick={() => onOpenEvent(ev.clubId, ev.eventId)} className="w-full text-left border border-slate-200 rounded-xl p-3 flex items-center gap-3 hover:bg-slate-50">
+                      <span className="w-9 h-9 grid place-items-center rounded-lg bg-lime-100 text-lime-700 shrink-0"><CalendarClock size={17} /></span>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-slate-800 truncate">{ev.title || "Kamp"}</div>
+                        <div className="text-xs text-slate-500 truncate">{ev.clubName}{ev.date ? ` · ${fmt(ev.date)}${ev.start ? " kl. " + ev.start : ""}` : ""}</div>
+                      </div>
+                      <ChevronRight size={16} className="text-slate-300 shrink-0" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+    </Section>
   );
 }
 
@@ -5106,7 +5202,7 @@ function RoleBadge({ role, className = "" }) {
   return <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${className}`} style={m.style}><Icon size={10} /> {role}</span>;
 }
 
-function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onOngoing, onInvite, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
+function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onOpslag, onLeagues, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onOngoing, onInvite, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
   const [open, setOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   return (
@@ -5128,7 +5224,9 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAv
             <button onClick={() => { setOpen(false); onProfile(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2"><Settings size={15} className="text-indigo-700" /> Profil</button>
             {onAvailability && <button onClick={() => { setOpen(false); onAvailability(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><CalendarClock size={15} className="text-indigo-700" /> Min tilgængelighed</button>}
             {onTeams && <button onClick={() => { setOpen(false); onTeams(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Shirt size={15} className="text-indigo-700" /> Hold</button>}
-            {onRegister && <button onClick={() => { setOpen(false); onRegister(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Trophy size={15} className="text-indigo-700" /> Liga</button>}
+            {onOpslag && <button onClick={() => { setOpen(false); onOpslag(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><ClipboardList size={15} className="text-indigo-700" /> Opslagstavle</button>}
+            {onLeagues && <button onClick={() => { setOpen(false); onLeagues(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Trophy size={15} className="text-indigo-700" /> Ligaer</button>}
+            {onRegister && <button onClick={() => { setOpen(false); onRegister(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Plus size={15} className="text-indigo-700" /> Tilmeld liga</button>}
             {onOngoing && <button onClick={() => { setOpen(false); onOngoing(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Zap size={15} className="text-lime-600" /> Igangværende</button>}
             {onInvite && <button onClick={() => { setOpen(false); onInvite(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><UserPlus size={15} className="text-indigo-700" /> Invitér bruger</button>}
             {onLeagueAdmin && <button onClick={() => { setOpen(false); onLeagueAdmin(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Shield size={15} className="text-indigo-700" /> Liga administrator</button>}
@@ -5168,8 +5266,11 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAv
   );
 }
 
-function NotificationBell({ items, onGo, onApprove, onDecline, readIds = [], onRead }) {
-  const [open, setOpen] = useState(false);
+function NotificationBell({ items, onGo, onApprove, onDecline, readIds = [], onRead, variant = "header", open: controlledOpen, onOpenChange }) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = typeof onOpenChange === "function";
+  const open = isControlled ? !!controlledOpen : internalOpen;
+  const setOpen = (v) => { const nv = typeof v === "function" ? v(open) : v; if (isControlled) onOpenChange(nv); else setInternalOpen(nv); };
   const has = items.length > 0;
   const isUnread = (it) => !(readIds || []).includes(it.id);
   const unreadCount = items.filter(isUnread).length;
@@ -5182,11 +5283,13 @@ function NotificationBell({ items, onGo, onApprove, onDecline, readIds = [], onR
   const namesJsx = (people) => { const n = people.map((p) => p.name); if (n.length === 1) return <b>{n[0]}</b>; if (n.length === 2) return <><b>{n[0]}</b> og <b>{n[1]}</b></>; return <><b>{n[0]}</b>, <b>{n[1]}</b> og {n.length - 2} {n.length - 2 === 1 ? "andet" : "andre"}</>; };
   return (
     <div className="relative">
+      {variant === "header" && (
       <button onClick={() => setOpen((o) => !o)} aria-label="Notifikationer"
         className="relative p-2 rounded-lg hover:bg-indigo-800 text-white">
         <Bell size={18} />
         {unreadCount > 0 && <span className="absolute top-0 right-0 min-w-4 h-4 px-1 bg-rose-500 rounded-full ring-2 ring-indigo-900 text-white text-xs font-bold grid place-items-center">{unreadCount}</span>}
       </button>
+      )}
       {open && (
         <>
           <div className="fixed inset-0 z-[55]" onClick={() => setOpen(false)} />

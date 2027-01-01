@@ -2769,6 +2769,22 @@ export default function App({ authEmail = null, onSignOut = null }) {
     return { ...prev, leagueAdmins: cur.includes(personId) ? cur.filter((x) => x !== personId) : [...cur, personId] };
   });
 
+  // Rolle-ansøgninger: spiller → kaptajn, kaptajn → admin. Godkendes af admin/super-admin.
+  const requestRole = (role) => updateContainer((prev) => {
+    if (!myPersonId) return prev;
+    const reqs = prev.roleRequests || [];
+    if (reqs.some((r) => r.personId === myPersonId && r.requestedRole === role && r.status === "pending")) return prev;
+    return { ...prev, roleRequests: [...reqs, { id: `rr-${Date.now()}`, personId: myPersonId, name: meName, email: (meRecord && meRecord.email) || "", requestedRole: role, status: "pending", createdAt: new Date().toISOString() }] };
+  });
+  const resolveRoleRequest = (id, approve) => updateContainer((prev) => {
+    const reqs = prev.roleRequests || [];
+    const r = reqs.find((x) => x.id === id); if (!r) return prev;
+    let next = { ...prev, roleRequests: reqs.map((x) => x.id === id ? { ...x, status: approve ? "approved" : "rejected" } : x) };
+    if (approve && r.requestedRole === "admin") { const la = next.leagueAdmins || []; if (!la.includes(r.personId)) next = { ...next, leagueAdmins: [...la, r.personId] }; }
+    if (approve && r.requestedRole === "captain") { next = { ...next, captainPool: Array.from(new Set([...(next.captainPool || []), r.personId])) }; }
+    return next;
+  });
+
   const startLeague = () => {
     update((lg) => {
       const n = (lg.teams || []).length;
@@ -3735,6 +3751,13 @@ export default function App({ authEmail = null, onSignOut = null }) {
   const isSuperAdmin = (!!meName && meName.trim().toLowerCase() === "anders riksted") || (!!authEmail && SUPER_ADMIN_EMAILS.includes(authEmail.trim().toLowerCase()));
   const amLeagueAdmin = isSuperAdmin || ((isPlayer || isCaptain) && !!myPersonId && (container.leagueAdmins || []).includes(myPersonId));
   const roleLabel = (isSuperAdmin || amLeagueAdmin) ? "Admin" : isCaptain ? "Kaptajn" : isPlayer ? "Spiller" : null;
+  const myReqs = (container.roleRequests || []).filter((r) => r.personId === myPersonId);
+  const pendingCaptainReq = myReqs.some((r) => r.requestedRole === "captain" && r.status === "pending");
+  const pendingAdminReq = myReqs.some((r) => r.requestedRole === "admin" && r.status === "pending");
+  const inCaptainPool = (container.captainPool || []).includes(myPersonId);
+  const canApplyCaptain = isPlayer && !isCaptain && !amLeagueAdmin && !inCaptainPool && !pendingCaptainReq;
+  const canApplyAdmin = (isCaptain || inCaptainPool) && !amLeagueAdmin && !pendingAdminReq;
+  const pendingRoleReqCount = (container.roleRequests || []).filter((r) => r.status === "pending").length;
   const myOwnedLeagues = isSuperAdmin ? container.leagues : (amLeagueAdmin ? container.leagues.filter((l) => l.ownerId === myPersonId) : []);
   const myTeamNames = [];
   if (myPersonId) {
@@ -3898,7 +3921,9 @@ export default function App({ authEmail = null, onSignOut = null }) {
             {(isCaptain || isPlayer) && <NotificationBell items={isCaptain ? [...joinReqEvents, ...teamInviteEvents, ...joinResultEvents, ...deadlineWarnings, ...proposalResponseWarnings, ...playerPending, ...awayReadyEvents, ...eventInvites, ...teamFullEvents, ...eventActivity, ...pendingActions, ...callEvents] : [...joinReqEvents, ...teamInviteEvents, ...joinResultEvents, ...deadlineWarnings, ...proposalResponseWarnings, ...playerPending, ...eventInvites, ...teamFullEvents, ...eventActivity]} onApprove={acceptJoinRequest} onDecline={declineJoinRequest} readIds={myReadNotifs} onRead={markNotifRead} onGo={(lid, it) => { if (it && it.type === "joinresult") { if (it.resId) dismissJoinResult(it.resId); setTab("myteams"); return; } if (it && it.type === "teaminvite") { setTab("myteams"); return; } if (it && it.type === "awayready") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; } if (it && (it.type === "eventinvite" || it.type === "eventactivity" || it.type === "teamfull")) { if (it.clubId && it.eventId) setOpenEventTarget({ clubId: it.clubId, eventId: it.eventId }); setTab("profile"); return; } if (it && (it.type === "deadline" || it.type === "proposaldl" || it.type === "responsedl")) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId && it.home && it.unscheduled) { setQuickCreate({ mode: "ligaplan", leagueId: it.leagueId, matchId: it.matchId }); return; } if (it.matchId) { setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; } setTab("profile"); return; } if (it && it.type === "callrespond") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.leagueId && it.matchId) setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; }
                 if (it && it.type === "plan") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) setQuickCreate({ mode: "ligaplan", leagueId: it.leagueId, matchId: it.matchId }); return; }
                 if (it && (it.type === "callprogress" || it.type === "callready" || it.type === "respond")) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) { setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); } return; } if (isPlayer) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myself"); return; } if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); }} />}
-            {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} role={roleLabel} theme={theme} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onLogout={logout} />}
+            {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} role={roleLabel} theme={theme}
+              onApplyCaptain={canApplyCaptain ? () => requestRole("captain") : null} onApplyAdmin={canApplyAdmin ? () => requestRole("admin") : null}
+              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onLogout={logout} />}
           </div>
         </div>
         {!authEmail && (
@@ -4052,6 +4077,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
               { id: "overblik", label: "Liga overblik", render: () => <LeaguePrograms container={{ ...container, leagues: myOwnedLeagues }} /> },
               { id: "directory", label: "Hold og spillere", render: () => <Directory container={{ ...container, leagues: myOwnedLeagues, clubs: (container.clubs || []).filter((c) => myOwnedLeagues.some((l) => l.teams.some((t) => t.clubId === c.id))), players: [] }} onRenameTeam={renameTeamAdmin} /> },
               { id: "adgang", label: "Spillere & adgang", render: () => <LeagueAdminAccess container={container} leagueAdmins={container.leagueAdmins || []} onToggle={toggleLeagueAdmin} myPersonId={myPersonId} /> },
+              { id: "ansogninger", label: pendingRoleReqCount > 0 ? `Ansøgninger (${pendingRoleReqCount})` : "Ansøgninger", render: () => <RoleRequestsPanel container={container} isSuperAdmin={isSuperAdmin} onResolve={resolveRoleRequest} /> },
             ]} />
           </div>
         )}
@@ -5044,7 +5070,7 @@ function RoleBadge({ role, className = "" }) {
   return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black uppercase tracking-wide ${className}`} style={m.style}><Icon size={11} /> {role}</span>;
 }
 
-function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onLogout }) {
+function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
   const [open, setOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   return (
@@ -5068,6 +5094,10 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAv
             {onTeams && <button onClick={() => { setOpen(false); onTeams(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Shirt size={15} className="text-indigo-700" /> Hold</button>}
             {onRegister && <button onClick={() => { setOpen(false); onRegister(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Trophy size={15} className="text-indigo-700" /> Liga</button>}
             {onLeagueAdmin && <button onClick={() => { setOpen(false); onLeagueAdmin(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Shield size={15} className="text-indigo-700" /> Liga administrator</button>}
+            {onApplyCaptain && <button onClick={() => { setOpen(false); onApplyCaptain(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Crown size={15} className="text-amber-500" /> Søg kaptajn-rollen</button>}
+            {pendingCaptain && <div className="px-3 py-2.5 text-xs text-slate-400 flex items-center gap-2 border-t border-slate-100"><Crown size={14} /> Kaptajn-ansøgning sendt</div>}
+            {onApplyAdmin && <button onClick={() => { setOpen(false); onApplyAdmin(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Shield size={15} className="text-indigo-700" /> Søg admin-adgang</button>}
+            {pendingAdmin && <div className="px-3 py-2.5 text-xs text-slate-400 flex items-center gap-2 border-t border-slate-100"><Shield size={14} /> Admin-ansøgning sendt</div>}
             {(onCreateTeam || onCreateLeague) && (
               <div className="border-t border-slate-100">
                 <button onClick={() => setCreateOpen((o) => !o)} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center justify-between gap-2">
@@ -5784,6 +5814,54 @@ function LeaguePrograms({ container }) {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+// Rolle-ansøgninger: admin godkender kaptajn-ansøgninger; kun super-admin godkender admin-ansøgninger.
+function RoleRequestsPanel({ container, isSuperAdmin, onResolve }) {
+  const all = container.roleRequests || [];
+  const pending = all.filter((r) => r.status === "pending");
+  const approvedCaptains = all.filter((r) => r.status === "approved" && r.requestedRole === "captain");
+  return (
+    <div className="space-y-5">
+      <div>
+        <h3 className="font-bold text-slate-800 mb-2">Afventende ansøgninger {pending.length > 0 && <span className="text-xs font-semibold text-white bg-rose-500 rounded-full px-2 py-0.5 ml-1">{pending.length}</span>}</h3>
+        {pending.length === 0 ? <p className="text-sm text-slate-400">Ingen afventende ansøgninger.</p> : (
+          <ul className="space-y-2">
+            {pending.map((r) => {
+              const isAdminReq = r.requestedRole === "admin";
+              const canAct = isAdminReq ? isSuperAdmin : true;
+              return (
+                <li key={r.id} className="flex items-center gap-3 bg-white border border-slate-200 rounded-xl p-3">
+                  <span className="shrink-0">{isAdminReq ? <Shield size={16} className="text-indigo-700" /> : <Crown size={16} className="text-amber-500" />}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-slate-800 truncate">{r.name || "?"}</div>
+                    <div className="text-xs text-slate-500 truncate">{r.email} · søger <b>{isAdminReq ? "admin-adgang" : "kaptajn-rollen"}</b></div>
+                  </div>
+                  {canAct ? (
+                    <div className="flex gap-2 shrink-0">
+                      <button onClick={() => onResolve(r.id, true)} className="bg-lime-600 hover:bg-lime-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Godkend</button>
+                      <button onClick={() => onResolve(r.id, false)} className="border border-slate-300 text-slate-600 text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-slate-50">Afvis</button>
+                    </div>
+                  ) : <span className="text-xs text-slate-400 shrink-0">Kun super-admin</span>}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+      <div>
+        <h3 className="font-bold text-slate-800 mb-1">Tilgængelige kaptajner</h3>
+        <p className="text-xs text-slate-500 mb-2">Spillere der er godkendt som kaptajn. Inviter dem til et hold under “Opsætning → Inviter hold + kaptajn” med deres email.</p>
+        {approvedCaptains.length === 0 ? <p className="text-sm text-slate-400">Ingen endnu.</p> : (
+          <ul className="space-y-1.5">
+            {approvedCaptains.map((r) => (
+              <li key={r.id} className="flex items-center gap-2 text-sm bg-white border border-slate-200 rounded-lg px-3 py-2"><Crown size={14} className="text-amber-500 shrink-0" /><span className="font-semibold text-slate-800 truncate">{r.name}</span><span className="text-xs text-slate-400 truncate ml-auto">{r.email}</span></li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

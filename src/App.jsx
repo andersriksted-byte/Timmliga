@@ -69,6 +69,9 @@ const STICKER_CSS = `
 .skin .nextmatch-card{background:#2f6bff !important;border:3px solid #101010 !important;box-shadow:6px 6px 0 #101010 !important;border-radius:8px !important;color:#fff !important;}
 .skin .nextmatch-card > .absolute{display:none !important;}
 .skin .nm-title{text-transform:uppercase !important;}
+.skin .sticker-modal .uppercase{font-family:'Archivo Black',sans-serif !important;color:#101010 !important;letter-spacing:.2px !important;}
+.skin .sticker-modal label{font-weight:700 !important;}
+.skin .sticker-modal .bg-indigo-700,.skin .sticker-modal .bg-indigo-600{background:#7bf03a !important;color:#101010 !important;border:3px solid #101010 !important;box-shadow:4px 4px 0 #101010 !important;font-family:'Archivo Black',sans-serif !important;text-transform:uppercase;}
 .skin header .text-white{color:#101010 !important;}
 .skin header .font-black{background:#fff;border:3px solid #101010;box-shadow:4px 4px 0 #101010;border-radius:4px;padding:3px 12px;color:#101010 !important;transform:rotate(-2deg);display:inline-block;}
 .skin header .font-black span{color:#2f6bff !important;}
@@ -2137,24 +2140,28 @@ function CreateModal({ mode, initialKind, ligaMatch, teams, allClubs = [], myPer
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-start sm:items-center justify-center p-3 overflow-auto" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg my-6" style={{ maxHeight: "90vh" }} onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
-          <h2 className="font-semibold text-indigo-900">{isMatch ? "Kampkladde" : "Opret indlæg"}</h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><X size={18} /></button>
+      <div className="sticker-modal w-full max-w-lg my-6" style={{ maxHeight: "90vh", background: "#fff", border: "3px solid #101010", boxShadow: "7px 7px 0 #101010", borderRadius: "10px", overflow: "hidden", fontFamily: "'Archivo',sans-serif" }} onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: "3px solid #101010", background: "#ffdf3d" }}>
+          <h2 style={{ fontFamily: "'Archivo Black',sans-serif", textTransform: "uppercase", color: "#101010", fontSize: 19, letterSpacing: "-.3px" }}>{isMatch ? "Opret kamp" : "Opret opslag"}</h2>
+          <button onClick={onClose} aria-label="Luk" style={{ width: 34, height: 34, border: "2.5px solid #101010", background: "#fff", borderRadius: 6, fontWeight: 900, boxShadow: "2px 2px 0 #101010" }}>✕</button>
         </div>
-        <div className="p-5 space-y-4 overflow-auto" style={{ maxHeight: "calc(90vh - 120px)" }}>
+        <div className="p-5 space-y-4 overflow-auto" style={{ maxHeight: "calc(90vh - 130px)" }}>
           {isMatch && step === "type" ? (
             <div>
-              <p className="text-sm text-slate-600 mb-1">Hvilken type kamp vil du oprette?</p>
-              <div className="grid gap-3 mt-2">
-                <button onClick={() => { setMatchKind("training"); setStep(teams.length > 1 ? "team" : "players"); }} className="border-2 border-slate-200 hover:border-indigo-500 rounded-xl p-4 text-left">
-                  <div className="font-semibold text-indigo-900 flex items-center gap-2"><Shirt size={18} /> Intern kamp</div>
-                  <div className="text-sm text-slate-500 mt-0.5">Intern kamp på eget hold. Se holdets heatmap og få anbefalet et tidspunkt.</div>
-                </button>
-                <button onClick={() => { setMatchKind("friendly"); setStep("team"); }} className="border-2 border-slate-200 hover:border-indigo-500 rounded-xl p-4 text-left">
-                  <div className="font-semibold text-indigo-900 flex items-center gap-2"><Users size={18} /> Holdkamp</div>
-                  <div className="text-sm text-slate-500 mt-0.5">Kamp mod et andet hold. Vælg modstander og se begge holds heatmap.</div>
-                </button>
+              <p style={{ fontFamily: "'Archivo Black',sans-serif", textTransform: "uppercase", fontSize: 13, color: "#101010", marginBottom: 12 }}>Hvilken type kamp?</p>
+              <div className="grid gap-3">
+                {[
+                  { kind: "training", go: () => { setMatchKind("training"); setStep(teams.length > 1 ? "team" : "players"); }, Icon: Shirt, iconBg: "#7bf03a", title: "Træningskamp", desc: "Intern kamp på eget hold. Se holdets heatmap og få anbefalet et tidspunkt." },
+                  { kind: "friendly", go: () => { setMatchKind("friendly"); setStep("team"); }, Icon: Users, iconBg: "#ff5cc8", title: "Holdkamp", desc: "Kamp mod et andet hold. Vælg modstander og se begge holds heatmap." },
+                ].map(({ kind, go, Icon, iconBg, title, desc }) => (
+                  <button key={kind} onClick={go} className="text-left" style={{ border: "3px solid #101010", background: "#fff", borderRadius: 8, boxShadow: "4px 4px 0 #101010", padding: 14 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <span style={{ width: 38, height: 38, display: "grid", placeItems: "center", background: iconBg, border: "2.5px solid #101010", borderRadius: 6, color: "#101010" }}><Icon size={19} /></span>
+                      <span style={{ fontFamily: "'Archivo Black',sans-serif", textTransform: "uppercase", color: "#101010", fontSize: 16 }}>{title}</span>
+                    </div>
+                    <div style={{ fontSize: 13, color: "#555", marginTop: 8, fontWeight: 600 }}>{desc}</div>
+                  </button>
+                ))}
               </div>
             </div>
           ) : (

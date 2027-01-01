@@ -259,7 +259,11 @@ function Play({ t, onBack, onUpdate }) {
   const standings = computeStandings(t);
   const setScore = (roundIdx, matchIdx, field, val) => {
     onUpdate(t.id, (prev) => {
-      const rounds = prev.rounds.map((r, ri) => ri !== roundIdx ? r : { ...r, matches: r.matches.map((m, mi) => mi !== matchIdx ? m : { ...m, [field]: val === "" ? null : Math.max(0, parseInt(val) || 0) }) });
+      const max = prev.points || 0;
+      const other = field === "sa" ? "sb" : "sa";
+      const num = val === "" ? null : Math.max(0, Math.min(max, parseInt(val) || 0));
+      const otherVal = num == null ? null : Math.max(0, max - num); // summen er altid = pointtallet
+      const rounds = prev.rounds.map((r, ri) => ri !== roundIdx ? r : { ...r, matches: r.matches.map((m, mi) => mi !== matchIdx ? m : { ...m, [field]: num, [other]: otherVal }) });
       return { ...prev, rounds };
     });
   };

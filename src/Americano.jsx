@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Trophy, Plus, X, ChevronLeft, Shuffle, Users, Zap, Trash2, Check, Info } from "lucide-react";
+import { Trophy, Plus, X, ChevronLeft, ChevronDown, ChevronUp, Shuffle, Users, Zap, Trash2, Check, Info } from "lucide-react";
 
 // ── Skemalægning ───────────────────────────────────────────────────────────
 // Del spillere i grupper af 4 pr. bane pr. runde, og variér makkere pr. runde.
@@ -325,6 +325,9 @@ function Initials({ name }) {
 
 function Play({ t, onBack, onUpdate, canEdit = true }) {
   const [tab, setTab] = useState("spil");
+  const [openRounds, setOpenRounds] = useState({}); // ri -> true/false override; ellers er kun seneste runde åben
+  const isRoundOpen = (ri) => (openRounds[ri] != null ? openRounds[ri] : ri === t.rounds.length - 1);
+  const toggleRound = (ri) => setOpenRounds((p) => ({ ...p, [ri]: !isRoundOpen(ri) }));
   const nameOf = (id) => shortName((t.players.find((p) => p.id === id) || {}).name) || "?";
   const standings = computeStandings(t);
   const setScore = (roundIdx, matchIdx, field, val) => {
@@ -380,10 +383,15 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
           <div className="p-4 space-y-5">
             {t.rounds.map((r, ri) => (
               <div key={ri}>
-                <div className="flex items-center gap-2 mb-2.5">
+                {(() => { const open = isRoundOpen(ri); const doneCount = r.matches.filter((m) => m.sa != null && m.sb != null).length; return (
+                <button onClick={() => toggleRound(ri)} className="w-full flex items-center gap-2 mb-2.5">
                   <span className="w-1.5 h-5 rounded-full" style={{ background: r.isFinal ? "linear-gradient(180deg,#fbbf24,#f59e0b)" : "linear-gradient(180deg,#C6F24E,#84cc16)" }} />
                   <span className="text-sm font-black tracking-tight" style={{ color: r.isFinal ? "#b45309" : "#3f6212" }}>{r.isFinal ? "🏆 Slutrunde" : `Runde ${ri + 1}`}</span>
-                </div>
+                  {!open && <span className="text-[11px] font-semibold text-slate-400">{doneCount}/{r.matches.length} spillet</span>}
+                  <span className="ml-auto text-slate-400">{open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</span>
+                </button>
+                ); })()}
+                {isRoundOpen(ri) && (
                 <div className="space-y-3">
                   {r.matches.map((m, mi) => {
                     const done = m.sa != null && m.sb != null;
@@ -415,6 +423,7 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
                   })}
                   {r.sitOut && r.sitOut.length > 0 && <div className="text-xs text-slate-400 flex items-center gap-1.5 pl-1"><span className="w-1.5 h-1.5 rounded-full bg-slate-300" /> Sidder over: {r.sitOut.map(nameOf).join(", ")}</div>}
                 </div>
+                )}
               </div>
             ))}
             {finished ? (

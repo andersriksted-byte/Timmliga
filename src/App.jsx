@@ -3750,7 +3750,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
   // Liga administrator (tildeles af super-administrator). Additiv til spiller/kaptajn.
   const isSuperAdmin = (!!meName && meName.trim().toLowerCase() === "anders riksted") || (!!authEmail && SUPER_ADMIN_EMAILS.includes(authEmail.trim().toLowerCase()));
   const amLeagueAdmin = isSuperAdmin || ((isPlayer || isCaptain) && !!myPersonId && (container.leagueAdmins || []).includes(myPersonId));
-  const roleLabel = (isSuperAdmin || amLeagueAdmin) ? "Admin" : isCaptain ? "Kaptajn" : isPlayer ? "Spiller" : null;
+  const roleLabel = isSuperAdmin ? "Super Admin" : amLeagueAdmin ? "Admin" : isCaptain ? "Kaptajn" : isPlayer ? "Spiller" : null;
   const myReqs = (container.roleRequests || []).filter((r) => r.personId === myPersonId);
   const pendingCaptainReq = myReqs.some((r) => r.requestedRole === "captain" && r.status === "pending");
   const pendingAdminReq = myReqs.some((r) => r.requestedRole === "admin" && r.status === "pending");
@@ -4057,13 +4057,6 @@ export default function App({ authEmail = null, onSignOut = null }) {
         })()}
         {tab === "ligaadmin" && amLeagueAdmin && (
           <div className="space-y-4">
-          {isSuperAdmin && (
-            <div className="rounded-2xl border border-rose-200 bg-white p-4">
-              <div className="text-sm font-bold text-slate-800 mb-1">Ryd demo-data</div>
-              <p className="text-xs text-slate-500 mb-3">Sletter ALLE nuværende ligaer, hold og spillere (eksempeldata) og starter på en ren tavle. Du beholder dit eget login. Kan ikke fortrydes.</p>
-              <button onClick={() => { if (typeof window !== "undefined" && window.confirm("Slet ALLE ligaer, hold og spillere og start forfra? Dette kan ikke fortrydes.")) cleanStart(); }} className="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">Ryd alt og start forfra</button>
-            </div>
-          )}
           <LeagueAdminPanel ownedLeagues={myOwnedLeagues} activeLeagueId={container.activeLeagueId} onSwitchQuiet={switchLeagueQuiet}
             tabs={[
               { id: "opsatning", label: "Opsætning", render: () => (
@@ -5062,6 +5055,7 @@ function LigaModule({ current, past, myPersonId, activeLeagueId, onOpenLeague })
 function RoleBadge({ role, className = "" }) {
   if (!role) return null;
   const map = {
+    "Super Admin": { Icon: Shield, style: { background: "linear-gradient(135deg,#fde68a,#f59e0b)", color: "#3b2206" } },
     Admin: { Icon: Shield, style: { background: THEME.goldGrad, color: THEME.goldText } },
     Kaptajn: { Icon: Crown, style: { background: "#fbbf24", color: "#451a03" } },
     Spiller: { Icon: Users, style: { background: "rgba(255,255,255,0.16)", color: "#fff" } },

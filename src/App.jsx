@@ -2908,6 +2908,39 @@ export default function App({ authEmail = null, onSignOut = null }) {
     if (reqs.some((r) => r.personId === myPersonId && r.requestedRole === role && r.status === "pending")) return prev;
     return { ...prev, roleRequests: [...reqs, { id: `rr-${Date.now()}`, personId: myPersonId, name: meName, email: (meRecord && meRecord.email) || "", requestedRole: role, status: "pending", createdAt: new Date().toISOString() }] };
   });
+  // Ansøg om at blive kaptajn på de hold man er med på – sendes til holdets nuværende kaptajn
+  const applyForCaptain = () => updateContainer((prev) => {
+    if (!myPersonId) return prev;
+    const reqs = prev.roleRequests || [];
+    const newReqs = [];
+    (prev.clubs || []).forEach((c) => {
+      const isMember = (c.players || []).some((p) => p.personId === myPersonId);
+      const cap = (c.players || []).find((p) => p.id === c.captainId);
+      const amCap = cap && cap.personId === myPersonId;
+      const already = reqs.some((r) => r.personId === myPersonId && r.requestedRole === "captain" && r.status === "pending" && r.teamId === c.id);
+      if (!isMember || amCap || already) return;
+      newReqs.push({ id: `rr-${Date.now()}-${c.id}`, personId: myPersonId, name: meName, email: (meRecord && meRecord.email) || "", requestedRole: "captain", teamId: c.id, teamName: c.name, captainPersonId: cap ? cap.personId : null, status: "pending", createdAt: new Date().toISOString() });
+    });
+    if (!newReqs.length) return prev;
+    return { ...prev, roleRequests: [...reqs, ...newReqs] };
+  });
+  // Holdets kaptajn godkender/afviser en ansøgning. Godkendelse = kaptajn-overdragelse (afgående kaptajn forbliver spiller).
+  const resolveTeamCaptainRequest = (reqId, approve) => updateContainer((prev) => {
+    const reqs = prev.roleRequests || [];
+    const r = reqs.find((x) => x.id === reqId); if (!r) return prev;
+    let next = { ...prev, roleRequests: reqs.map((x) => x.id === reqId ? { ...x, status: approve ? "approved" : "rejected" } : x) };
+    if (approve && r.teamId) {
+      next = { ...next, clubs: (next.clubs || []).map((c) => {
+        if (c.id !== r.teamId) return c;
+        const newCapId = (c.players || []).find((p) => p.personId === r.personId)?.id;
+        if (!newCapId) return c;
+        return { ...c, captainId: newCapId, viceCaptainId: c.viceCaptainId === newCapId ? null : c.viceCaptainId };
+      }) };
+      const pool = next.captainPool || [];
+      if (!pool.includes(r.personId)) next = { ...next, captainPool: [...pool, r.personId] };
+    }
+    return next;
+  });
   const saveAmericano = (t) => updateContainer((prev) => ({ ...prev, americano: [...(prev.americano || []), t] }));
   const updateAmericano = (id, mut) => updateContainer((prev) => ({ ...prev, americano: (prev.americano || []).map((t) => t.id === id ? mut(t) : t) }));
   const deleteAmericano = (id) => updateContainer((prev) => ({ ...prev, americano: (prev.americano || []).filter((t) => t.id !== id) }));
@@ -3894,8 +3927,18 @@ export default function App({ authEmail = null, onSignOut = null }) {
   const pendingCaptainReq = myReqs.some((r) => r.requestedRole === "captain" && r.status === "pending");
   const pendingAdminReq = myReqs.some((r) => r.requestedRole === "admin" && r.status === "pending");
   const inCaptainPool = (container.captainPool || []).includes(myPersonId);
-  const canApplyCaptain = isPlayer && !isCaptain && !amLeagueAdmin && !inCaptainPool && !pendingCaptainReq;
+  // Kaptajn-ansøgning: kun hvis man er med på et hold (og ikke allerede kaptajn på det). Ansøgningen sendes til holdets kaptajn.
+  const captainApplyClubs = (container.clubs || []).filter((c) => {
+    const isMember = (c.players || []).some((p) => p.personId === myPersonId);
+    const cap = (c.players || []).find((p) => p.id === c.captainId);
+    const amCap = cap && cap.personId === myPersonId;
+    const already = (container.roleRequests || []).some((r) => r.personId === myPersonId && r.requestedRole === "captain" && r.status === "pending" && r.teamId === c.id);
+    return isMember && !amCap && !already;
+  });
+  const canApplyCaptain = !!myPersonId && captainApplyClubs.length > 0;
   const canApplyAdmin = (isCaptain || inCaptainPool) && !amLeagueAdmin && !pendingAdminReq;
+  // Kaptajn-ansøgninger rettet til MIG som kaptajn (på mine hold)
+  const incomingCaptainReqs = (container.roleRequests || []).filter((r) => r.status === "pending" && r.requestedRole === "captain" && r.captainPersonId && r.captainPersonId === myPersonId);
   const pendingRoleReqCount = (container.roleRequests || []).filter((r) => r.status === "pending").length;
   const myOwnedLeagues = isSuperAdmin ? container.leagues : (amLeagueAdmin ? container.leagues.filter((l) => l.ownerId === myPersonId) : []);
   const myTeamNames = [];
@@ -4069,7 +4112,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
           <div className="flex items-center gap-2 justify-end shrink min-w-0">
             {(isCaptain || isPlayer) && <NotificationBell variant="bottom" open={notifOpen} onOpenChange={setNotifOpen} items={notifItems} onApprove={acceptJoinRequest} onDecline={declineJoinRequest} readIds={myReadNotifs} onRead={markNotifRead} onGo={notifGo} />}
             {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} role={roleLabel} theme={theme}
-              onApplyCaptain={canApplyCaptain ? () => requestRole("captain") : null} onApplyAdmin={canApplyAdmin ? () => requestRole("admin") : null}
+              onApplyCaptain={canApplyCaptain ? () => applyForCaptain() : null} onApplyAdmin={canApplyAdmin ? () => requestRole("admin") : null}
               pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} skin={skin} onSetSkin={chooseSkin} onProfile={() => setTab("myself")} onTeams={myPersonId ? () => setTab("myteams") : null} onOpslag={() => setTab("opslagstavle")} onLeagues={(myCurrentLeagues.length > 0 || myPastLeagues.length > 0) ? () => setTab("ligaer") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onInvite={() => setInviteModal(true)} onLogout={logout} />}
           </div>
         </div>
@@ -4142,6 +4185,24 @@ export default function App({ authEmail = null, onSignOut = null }) {
           (isCaptain && (myClub || registeredHere))
             ? <RegistrationPanel container={container} club={myClub} myPersonId={myPersonId} onRegister={registerClubInLeague} />
             : <LeagueRegistration openLeagues={openLeaguesForProfile} myClubs={myClubsForProfile} onGoRegister={() => setTab("myteams")} />
+        )}
+        {tab === "myteams" && (isPlayer || isCaptain) && incomingCaptainReqs.length > 0 && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 mb-4">
+            <h3 className="font-bold text-slate-800 mb-1 flex items-center gap-2"><Crown size={16} className="text-amber-500" /> Kaptajn-ansøgninger</h3>
+            <p className="text-xs text-slate-500 mb-3">Godkender du, overdrages kaptajn-rollen til spilleren — du forbliver på holdet som spiller.</p>
+            <ul className="space-y-2">
+              {incomingCaptainReqs.map((r) => (
+                <li key={r.id} className="flex items-center gap-2 border border-slate-100 rounded-xl p-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-slate-800 truncate">{shortName(r.name)}</div>
+                    <div className="text-xs text-slate-500 truncate">vil være kaptajn på {r.teamName}</div>
+                  </div>
+                  <button onClick={() => { if (typeof window === "undefined" || window.confirm(`Overdrag kaptajn-rollen på "${r.teamName}" til ${shortName(r.name)}?`)) resolveTeamCaptainRequest(r.id, true); }} className="bg-lime-500 text-slate-900 text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">Godkend</button>
+                  <button onClick={() => resolveTeamCaptainRequest(r.id, false)} className="border border-slate-300 text-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0">Afvis</button>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         {tab === "myteams" && (isPlayer || isCaptain) && (
           <MyTeams container={container} myPersonId={myPersonId} myInvites={myInvites} onAcceptInvite={acceptInvitation} onDeclineInvite={declineInvitation} onMutate={updateContainer} updatePerson={updatePerson} onDeleteTeam={deleteOwnTeam} onInvite={inviteToTeam} onAcceptRequest={acceptJoinRequest} onDeclineRequest={declineJoinRequest} onOfferCaptain={offerCaptainRole} onCreateTeam={createTeamAsPlayer} onJoinByCode={joinTeamByCodeOnly} leagueActions={{ onRespondCall: respondToCall, onReportResult: reportMatchResult, onPropose: proposeMatchTime, onSendAway: sendAwayInvitation, onAwayAccept: awayAcceptMatch, onAwayDecline: awayDeclineMatch, onAwayGather: awayGatherAcceptance, onCancelCall: cancelLeagueCall, onSetCallResponse: setCallResponse, onRemoveCallPlayer: removeCallPlayer, onAddComment: addMatchComment, onDeleteComment: deleteMatchComment, onReactComment: toggleMatchCommentReaction, onAddCallPlayers: addCallPlayers, onPlanLeagueMatch: (lid, mid) => setQuickCreate({ mode: "ligaplan", leagueId: lid, matchId: mid }), onGoToLeagueMatch: (lid, mid) => { setOpenLeagueId(lid); setLeagueMatchTarget({ matchId: mid }); setTab("ligaer"); } }} onPlanMatch={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); }} />
@@ -6088,7 +6149,8 @@ function LeaguePrograms({ container }) {
 // Rolle-ansøgninger: admin godkender kaptajn-ansøgninger; kun super-admin godkender admin-ansøgninger.
 function RoleRequestsPanel({ container, isSuperAdmin, onResolve }) {
   const all = container.roleRequests || [];
-  const pending = all.filter((r) => r.status === "pending");
+  // Hold-specifikke kaptajn-ansøgninger håndteres af holdets egen kaptajn, ikke her
+  const pending = all.filter((r) => r.status === "pending" && !(r.requestedRole === "captain" && r.teamId));
   const approvedCaptains = all.filter((r) => r.status === "approved" && r.requestedRole === "captain");
   return (
     <div className="space-y-5">

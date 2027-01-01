@@ -406,7 +406,7 @@ function personStatsInLeague(lg, personId) {
 // En spillers placering blandt ALLE ligaens spillere efter hver runde (til graf på spillerkortet)
 // Alle enkeltkampe en spiller har spillet i en liga (med partner, modstandere og resultat)
 function playerGamesInLeague(lg, pid) {
-  const nameOf = (id) => ((lg.players || []).find((p) => p.id === id) || {}).name || "?";
+  const nameOf = (id) => shortName(((lg.players || []).find((p) => p.id === id) || {}).name) || "?";
   const out = [];
   (lg.matches || []).forEach((m) => {
     if (m.status !== "played" || !m.result) return;
@@ -506,7 +506,7 @@ function computePlayerStats(state) {
   const ensure = (pid) => {
     if (!stats[pid]) {
       const p = state.players.find((x) => x.id === pid);
-      stats[pid] = { id: pid, name: p?.name || "Ukendt", teamId: p?.teamId, played: 0, w: 0, l: 0, sf: 0, sa: 0, gf: 0, ga: 0 };
+      stats[pid] = { id: pid, name: shortName(p?.name) || "Ukendt", teamId: p?.teamId, played: 0, w: 0, l: 0, sf: 0, sa: 0, gf: 0, ga: 0 };
     }
     return stats[pid];
   };
@@ -1091,6 +1091,14 @@ const fmtDate = (iso) =>
     weekday: "short", day: "numeric", month: "short",
   }) : "";
 
+export const shortName = (full) => {
+  const s = String(full || "").trim();
+  if (!s) return "";
+  const parts = s.split(/\s+/);
+  if (parts.length === 1) return parts[0];
+  const last = parts[parts.length - 1];
+  return `${parts[0]} ${last.charAt(0).toUpperCase()}.`;
+};
 const teamName = (state, id) => state.teams.find((t) => t.id === id)?.name || "?";
 const timeAgo = (ts) => {
   if (!ts) return "";
@@ -1101,7 +1109,7 @@ const timeAgo = (ts) => {
   const d = Math.floor(h / 24); if (d < 7) return d === 1 ? "en dag siden" : `${d} dage siden`;
   const w = Math.floor(d / 7); return w === 1 ? "en uge siden" : `${w} uger siden`;
 };
-const playerName = (state, id) => state.players.find((p) => p.id === id)?.name || "?";
+const playerName = (state, id) => shortName(state.players.find((p) => p.id === id)?.name) || "?";
 
 function Pill({ children, tone = "slate" }) {
   const tones = {
@@ -1161,7 +1169,7 @@ function EventDetailModal({ container, clubId, eventId, myPersonId, onRespond, o
   const [inviteMode, setInviteMode] = useState(false);
   const [inviteSel, setInviteSel] = useState([]);
   if (!club || !ev) return null;
-  const nameOf = (pid) => (club.players.find((p) => p.personId === pid) || {}).name || "Spiller";
+  const nameOf = (pid) => shortName((club.players.find((p) => p.personId === pid) || {}).name) || "Spiller";
   const levelOf = (pid) => { const pl = club.players.find((p) => p.personId === pid); return pl && typeof pl.rating === "number" ? pl.rating.toFixed(1) : null; };
   const notes = ev.responseNotes || {};
   const startEdit = () => { setEdit({ title: ev.title || "", description: ev.description || "", date: ev.date || "", start: ev.start || "", end: ev.end || "", venue: ev.venue || "", maxPlayers: ev.maxPlayers || "", visibility: ev.visibility || "invited", allowComments: ev.allowComments !== false }); setEditMode(true); setCancelMode(false); setReactMode(false); setConfirmDel(false); };
@@ -1372,7 +1380,7 @@ function EventDetailModal({ container, clubId, eventId, myPersonId, onRespond, o
                         {candidates.map((p) => (
                           <label key={p.personId} className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer">
                             <input type="checkbox" checked={inviteSel.includes(p.personId)} onChange={() => toggle(p.personId)} />
-                            <span className="text-sm text-slate-700 flex-1">{p.name}</span>
+                            <span className="text-sm text-slate-700 flex-1">{shortName(p.name)}</span>
                             {typeof p.rating === "number" && <span className="text-xs text-slate-400">{p.rating.toFixed(1)}</span>}
                           </label>
                         ))}
@@ -1617,7 +1625,7 @@ function MatchDetailModal({ container, leagueId, matchId, myPersonId, onRespondC
                   {candidates.map((p) => (
                     <label key={p.id} className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer">
                       <input type="checkbox" checked={inviteSel.includes(p.id)} onChange={() => toggle(p.id)} />
-                      <span className="text-sm text-slate-700 flex-1">{p.name}</span>
+                      <span className="text-sm text-slate-700 flex-1">{shortName(p.name)}</span>
                       {typeof p.rating === "number" && <span className="text-xs text-slate-400">{p.rating.toFixed(1)}</span>}
                     </label>
                   ))}
@@ -2215,7 +2223,7 @@ function CreateModal({ mode, initialKind, ligaMatch, teams, allClubs = [], myPer
                 {players.length === 0 ? <div className="text-xs text-slate-400 px-1">Holdet har ingen andre spillere.</div> : players.map((p) => (
                   <label key={p.id} className="flex items-center gap-2 text-sm px-1 py-1.5 rounded hover:bg-slate-50 cursor-pointer">
                     <input type="checkbox" checked={recips.includes(p.personId)} onChange={() => toggleRecip(p.personId)} />
-                    <span className="flex-1">{p.name}</span>
+                    <span className="flex-1">{shortName(p.name)}</span>
                     {typeof p.rating === "number" && <span className="text-xs text-slate-400">niv. {p.rating.toFixed(1)}</span>}
                   </label>
                 ))}
@@ -2517,7 +2525,7 @@ function PostCard({ post, myPersonId, meName, onEdit, onDelete, onAddComment, on
         <div className="flex items-center gap-2">
           <span className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-800 grid place-items-center text-sm font-bold shrink-0">{(post.author || "?").slice(0, 1).toUpperCase()}</span>
           <div>
-            <div className="text-sm font-semibold text-slate-800 leading-tight">{post.author || "Spiller"}</div>
+            <div className="text-sm font-semibold text-slate-800 leading-tight">{shortName(post.author) || "Spiller"}</div>
             <div className="text-xs text-slate-400">{fmtWhenTs(post.at)}</div>
           </div>
         </div>
@@ -2583,7 +2591,7 @@ function PostCard({ post, myPersonId, meName, onEdit, onDelete, onAddComment, on
             <div key={c.id} className="flex items-start gap-2 mb-2">
               <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-600 grid place-items-center text-xs font-bold shrink-0 mt-0.5">{(c.author || "?").slice(0, 1).toUpperCase()}</span>
               <div className="flex-1 min-w-0">
-                <div className="text-xs"><b className="text-slate-800">{c.author}</b> <span className="text-slate-400">{fmtWhenTs(c.at)}</span></div>
+                <div className="text-xs"><b className="text-slate-800">{shortName(c.author)}</b> <span className="text-slate-400">{fmtWhenTs(c.at)}</span></div>
                 {c.text && <div className="text-sm text-slate-700 whitespace-pre-wrap">{c.text}</div>}
                 {c.attachment && (c.attachment.type || "").startsWith("image/")
                   ? <img src={c.attachment.url} alt={c.attachment.name} className="mt-1 max-h-56 rounded-lg border border-slate-200" />
@@ -4418,7 +4426,7 @@ function MatchReporter({ match, teams, players, config, onSave, onCancel }) {
         {Array.from({ length: pairSize }, (_, idx) => (
           <select key={idx} value={arr[idx] || ""} onChange={(e) => onSlot(idx, e.target.value)} className="border border-slate-300 rounded-lg px-2 py-1.5 text-sm w-full bg-white">
             <option value="">Vælg spiller {idx + 1}</option>
-            {teamPlayers(tid).map((p) => <option key={p.id} value={p.id} disabled={arr.includes(p.id) && arr[idx] !== p.id}>{p.name}</option>)}
+            {teamPlayers(tid).map((p) => <option key={p.id} value={p.id} disabled={arr.includes(p.id) && arr[idx] !== p.id}>{shortName(p.name)}</option>)}
           </select>
         ))}
         {teamPlayers(tid).length === 0 && <div className="text-xs text-slate-400">Ingen spillere</div>}
@@ -4923,7 +4931,7 @@ function LeagueDetail({ league, container, myPersonId, onReport, onBack, target,
                                   <li key={p.id} onClick={() => setCardPlayer(p.id)} className="py-2 flex items-center justify-between gap-2 text-sm cursor-pointer hover:bg-slate-50 rounded-lg px-1.5 -mx-1.5">
                                     <span className="text-slate-700 truncate flex items-center gap-3 min-w-0">
                                       <PlayerAvatar player={p} size={42} />
-                                      <span className="min-w-0 flex items-center gap-1 font-bold text-[15px] text-slate-800 truncate">{p.name}{p.id === t.captainId && <Crown size={12} className="text-amber-500 shrink-0" />}{(t.viceCaptainIds || (t.viceCaptainId ? [t.viceCaptainId] : [])).includes(p.id) && <Shield size={12} className="text-indigo-500 shrink-0" />}</span>
+                                      <span className="min-w-0 flex items-center gap-1 font-bold text-[15px] text-slate-800 truncate">{shortName(p.name)}{p.id === t.captainId && <Crown size={12} className="text-amber-500 shrink-0" />}{(t.viceCaptainIds || (t.viceCaptainId ? [t.viceCaptainId] : [])).includes(p.id) && <Shield size={12} className="text-indigo-500 shrink-0" />}</span>
                                     </span>
                                     <span className="text-xs text-slate-500 shrink-0 text-right">{p.rating != null ? <b style={{ color: THEME.goldDeep }}>{p.rating.toFixed(1).replace(".", ",")}</b> : "niveau –"}{age != null ? ` · ${age} år` : ""}</span>
                                   </li>
@@ -5076,7 +5084,7 @@ function LeagueDetail({ league, container, myPersonId, onReport, onBack, target,
                   </div>
                   <div className="flex-1 min-w-0 flex flex-col items-center">
                     {p.avatar ? <img src={p.avatar} alt="" className="w-20 h-20 rounded-full object-cover" style={{ boxShadow: `0 0 0 3px ${tier.fg}` }} /> : <div className="w-20 h-20 rounded-full grid place-items-center text-2xl font-black" style={{ background: "rgba(255,255,255,0.18)", boxShadow: `0 0 0 3px ${tier.fg}` }}>{inits}</div>}
-                    <div className="mt-2 text-lg font-black uppercase tracking-wide text-center leading-tight truncate w-full">{p.name}</div>
+                    <div className="mt-2 text-lg font-black uppercase tracking-wide text-center leading-tight truncate w-full">{shortName(p.name)}</div>
                     {team && <div className="text-xs font-semibold opacity-80 flex items-center gap-1 mt-0.5"><Shirt size={12} /> {team.name}</div>}
                   </div>
                 </div>
@@ -5567,10 +5575,10 @@ function IdentitySwitcher({ state, container, me, setMe }) {
           {(allClubPlayers.length > 0 || standalonePlayers.length > 0) && (
             <optgroup label="Spiller (selvbetjening)">
               {allClubPlayers.map(({ p, club, isCap }) => (
-                <option key={p.id} value={`player:${p.id}`}>{p.name} · {club.name}{isCap ? " (kaptajn)" : ""}</option>
+                <option key={p.id} value={`player:${p.id}`}>{shortName(p.name)} · {club.name}{isCap ? " (kaptajn)" : ""}</option>
               ))}
               {standalonePlayers.map((p) => (
-                <option key={p.id} value={`player:${p.id}`}>{p.name} · uden hold</option>
+                <option key={p.id} value={`player:${p.id}`}>{shortName(p.name)} · uden hold</option>
               ))}
             </optgroup>
           )}
@@ -6141,7 +6149,7 @@ function LeagueAdminAccess({ container, leagueAdmins, onToggle, myPersonId }) {
               <li key={p.personId} className="flex items-center justify-between gap-3 py-2.5">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-800 grid place-items-center text-sm font-bold shrink-0">{(p.name || "?").slice(0, 1).toUpperCase()}</span>
-                  <span className="text-sm text-slate-800 truncate">{p.name}</span>
+                  <span className="text-sm text-slate-800 truncate">{shortName(p.name)}</span>
                   {on && <Pill tone="lime">Liga-admin</Pill>}
                   {p.personId === myPersonId && <span className="text-xs text-slate-400">(dig)</span>}
                 </div>
@@ -6363,7 +6371,7 @@ function Stats({ state }) {
                     <tr key={p.id} className="border-b border-slate-100">
                       <td className="py-2.5 text-slate-400 font-medium">{i + 1}</td>
                       <td className="py-2.5 font-medium flex items-center gap-2">
-                        {i === 0 && <Trophy size={14} className="text-amber-500" />}{p.name}
+                        {i === 0 && <Trophy size={14} className="text-amber-500" />}{shortName(p.name)}
                       </td>
                       <td className="py-2.5 text-slate-500">{teamName(state, p.teamId)}</td>
                       <td className="py-2.5 text-right text-slate-600">{p.played}</td>
@@ -6563,7 +6571,7 @@ function Signup({ container, onSignupPlayer, onCreateTeam, onJoinTeam, onRegiste
   const today = isoDate(new Date());
   const clubs = container.clubs || [];
   const results = query.trim() ? clubs.filter((c) => c.name.toLowerCase().includes(query.trim().toLowerCase())) : [];
-  const capName = (c) => c.players.find((p) => p.id === c.captainId)?.name || "?";
+  const capName = (c) => shortName(c.players.find((p) => p.id === c.captainId)?.name) || "?";
 
   const leagueLine = (l) => (
     <span className="text-xs text-slate-500">
@@ -6924,7 +6932,7 @@ function MyTeam({ state, update, updatePerson, teamId, rosterPeople = [], onReus
                 return (
                   <tr key={p.id} className="border-b border-slate-100">
                     <td className="py-2 font-medium flex items-center gap-2">
-                      {p.name}{team.captainId === p.id && <Pill tone="blue">Kaptajn</Pill>}
+                      {shortName(p.name)}{team.captainId === p.id && <Pill tone="blue">Kaptajn</Pill>}
                     </td>
                     <td className="py-2 text-center">
                       {p.email ? <CheckCircle2 size={15} className="inline text-lime-600" /> : <span className="text-amber-600 text-xs font-medium">Mangler</span>}
@@ -7003,7 +7011,7 @@ function MyTeam({ state, update, updatePerson, teamId, rosterPeople = [], onReus
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div className="min-w-0">
                     <div className="text-sm font-medium flex items-center gap-2">
-                      {p.name} {team.captainId === p.id && <Pill tone="blue">Kaptajn</Pill>}
+                      {shortName(p.name)} {team.captainId === p.id && <Pill tone="blue">Kaptajn</Pill>}
                     </div>
                     <div className="text-xs text-slate-500 truncate">{p.email || "ingen email"} · {p.availability.length} tider markeret</div>
                   </div>
@@ -7704,7 +7712,7 @@ function TeamCard({ m, container, myPersonId, onBack, onMutate, updatePerson, on
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         {po.title && <div className="text-base font-bold text-slate-900">{po.title}</div>}
-                        <div className="text-xs text-slate-400">{po.author} · {fmtDate(isoDate(new Date(po.at)))}</div>
+                        <div className="text-xs text-slate-400">{shortName(po.author)} · {fmtDate(isoDate(new Date(po.at)))}</div>
                       </div>
                       {(mine || m.isCaptain) && (
                         <div className="relative shrink-0">
@@ -7757,7 +7765,7 @@ function TeamCard({ m, container, myPersonId, onBack, onMutate, updatePerson, on
                       {comments.map((cm) => (
                         <div key={cm.id} className="bg-slate-50 rounded-lg px-3 py-1.5">
                           <div className="flex items-start justify-between gap-2">
-                            <div className="text-sm"><b className="text-slate-700">{cm.author}</b> <span className="text-slate-600">{cm.text}</span></div>
+                            <div className="text-sm"><b className="text-slate-700">{shortName(cm.author)}</b> <span className="text-slate-600">{cm.text}</span></div>
                             {(cm.personId === myPersonId || mine || m.isCaptain) && <button onClick={() => setConfirmDelComment({ p: po.id, c: cm.id })} className="text-slate-400 hover:text-rose-600 shrink-0"><X size={13} /></button>}
                           </div>
                           {confirmDelComment && confirmDelComment.p === po.id && confirmDelComment.c === cm.id && (
@@ -7813,7 +7821,7 @@ function TeamCard({ m, container, myPersonId, onBack, onMutate, updatePerson, on
                       {p.avatar ? (String(p.avatar).startsWith("data:") ? <img src={p.avatar} alt="" className="w-full h-full object-cover" /> : <span className="text-lg">{p.avatar}</span>) : <span className="text-indigo-950 font-bold text-xs">{(() => { const parts = (p.name || "").trim().split(/\s+/).filter(Boolean); return parts.length ? (parts.length === 1 ? parts[0][0] : parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : "?"; })()}</span>}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-sm font-medium flex items-center gap-2 flex-wrap">{p.name} {p.id === m.captainId && <Pill tone="blue">Kaptajn</Pill>}{viceIds.includes(p.id) && <Pill tone="slate">Vicekaptajn</Pill>}</div>
+                      <div className="text-sm font-medium flex items-center gap-2 flex-wrap">{shortName(p.name)} {p.id === m.captainId && <Pill tone="blue">Kaptajn</Pill>}{viceIds.includes(p.id) && <Pill tone="slate">Vicekaptajn</Pill>}</div>
                       {p.rating != null && <div className="text-xs text-slate-500 mt-0.5">{fmtRating(p.rating)} {dpfLevel(p.rating)?.name}</div>}
                     </div>
                   </div>
@@ -7864,7 +7872,7 @@ function TeamCard({ m, container, myPersonId, onBack, onMutate, updatePerson, on
                 </div>
                 {m.isCaptain && confirmRemove === p.id && (
                   <div className="mt-2 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
-                    <p className="text-sm text-rose-800 mb-2">Er du sikker på, at du vil fjerne <b>{p.name}</b> fra holdet?</p>
+                    <p className="text-sm text-rose-800 mb-2">Er du sikker på, at du vil fjerne <b>{shortName(p.name)}</b> fra holdet?</p>
                     <div className="flex gap-2">
                       <button onClick={() => { removePlayer(p.id); setConfirmRemove(null); }} className="bg-rose-600 text-white text-sm font-semibold px-3 py-1.5 rounded-lg hover:bg-rose-700">Ja, fjern</button>
                       <button onClick={() => setConfirmRemove(null)} className="text-slate-500 text-sm px-3 py-1.5 rounded-lg hover:bg-slate-100">Annullér</button>
@@ -9432,7 +9440,7 @@ function ScheduleAssistant({ state, update, teamId }) {
               {myTeamPlayers.length === 0 ? <div className="text-xs text-slate-400 px-1">Holdet har ingen spillere.</div> : myTeamPlayers.map((p) => (
                 <label key={p.id} className="flex items-center gap-2 text-sm px-1 py-1 rounded hover:bg-slate-50 cursor-pointer">
                   <input type="checkbox" checked={recipientIds.includes(p.id)} onChange={() => toggleRecipient(p.id)} />
-                  {p.name}{p.id === teamCaptainId ? " (kaptajn)" : ""}
+                  {shortName(p.name)}{p.id === teamCaptainId ? " (kaptajn)" : ""}
                 </label>
               ))}
             </div>
@@ -9608,7 +9616,7 @@ function ScheduleAssistant({ state, update, teamId }) {
                     <p className="text-xs text-slate-500 mb-2">Mangler du svar, kan du sende forespørgslen til flere spillere.</p>
                     <div className="flex flex-wrap gap-2">
                       {notInvited.map((p) => (
-                        <button key={p.id} onClick={() => addToCall(p.id)} className="border border-slate-300 text-slate-700 text-sm px-3 py-1.5 rounded-lg hover:bg-slate-50 flex items-center gap-1"><Plus size={13} /> {p.name}</button>
+                        <button key={p.id} onClick={() => addToCall(p.id)} className="border border-slate-300 text-slate-700 text-sm px-3 py-1.5 rounded-lg hover:bg-slate-50 flex items-center gap-1"><Plus size={13} /> {shortName(p.name)}</button>
                       ))}
                     </div>
                   </div>
@@ -10405,7 +10413,7 @@ function Directory({ container, onLoginAs, leagueAdmins, onSetLeagueAdmin, onRen
                   <React.Fragment key={p.teamId + ":" + p.id}>
                     <tr className="border-b border-slate-100 align-top">
                       <td className="py-2 pr-3">
-                        <div className="font-medium flex items-center gap-1.5">{p.name}
+                        <div className="font-medium flex items-center gap-1.5">{shortName(p.name)}
                           {p.isCap && <Pill tone="blue">Kaptajn</Pill>}
                           {p.isVice && <Pill tone="slate">Vice</Pill>}
                           {(leagueAdmins || []).includes(p.personId) && <Pill tone="lime">Liga-admin</Pill>}</div>
@@ -10444,7 +10452,7 @@ function Directory({ container, onLoginAs, leagueAdmins, onSetLeagueAdmin, onRen
                     {openId === p.teamId + ":" + p.id && (
                       <tr className="border-b border-slate-100 bg-slate-50/50">
                         <td colSpan={6} className="py-3 px-3">
-                          <div className="text-xs font-medium text-slate-600 mb-2">Heatmap for {p.name}</div>
+                          <div className="text-xs font-medium text-slate-600 mb-2">Heatmap for {shortName(p.name)}</div>
                           <AvailabilityGrid availability={p.availability || []} readOnly />
                           {(p.blocked || []).length > 0 && (
                             <div className="text-xs text-slate-500 mt-2">Blokerede datoer: {(p.blocked || []).map((b) => b.to && b.to !== b.from ? `${fmtDate(b.from)}–${fmtDate(b.to)}` : fmtDate(b.from)).join(", ")}</div>
@@ -10498,7 +10506,7 @@ function Directory({ container, onLoginAs, leagueAdmins, onSetLeagueAdmin, onRen
                       <div className="space-y-1.5">
                         {t.players.map((p) => (
                           <div key={p.id} className="flex items-center justify-between gap-2 text-sm">
-                            <span className="flex items-center gap-1.5">{p.name}
+                            <span className="flex items-center gap-1.5">{shortName(p.name)}
                               {p.id === t.captainId && <Pill tone="blue">Kaptajn</Pill>}
                               {p.id === t.viceCaptainId && <Pill tone="slate">Vice</Pill>}</span>
                             <span className="text-xs text-slate-500">{p.rating != null ? `${fmtRating(p.rating)} · ` : ""}{p.email || "ingen email"}</span>

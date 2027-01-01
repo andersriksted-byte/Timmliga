@@ -58,7 +58,7 @@ function genFinalRound(rankedIds, courts, pairing) {
 
 function computeStandings(t) {
   const stats = {};
-  t.players.forEach((p) => { stats[p.id] = { id: p.id, name: p.name, pts: 0, diff: 0, wins: 0, played: 0 }; });
+  t.players.forEach((p) => { stats[p.id] = { id: p.id, name: shortName(p.name), pts: 0, diff: 0, wins: 0, played: 0 }; });
   (t.rounds || []).forEach((rnd) => {
     (rnd.matches || []).forEach((m) => {
       if (m.sa == null || m.sb == null) return;
@@ -73,6 +73,13 @@ function computeStandings(t) {
 }
 
 const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+const shortName = (full) => {
+  const s = String(full || "").trim();
+  if (!s) return "";
+  const parts = s.split(/\s+/);
+  if (parts.length === 1) return parts[0];
+  return `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.`;
+};
 
 export function canSeeAmericano(t, pid) {
   if (!t) return false;
@@ -269,7 +276,7 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
         {players.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {players.map((p) => (
-              <span key={p.id} className="inline-flex items-center gap-1 bg-lime-100 text-lime-800 rounded-full pl-3 pr-1.5 py-1 text-sm font-medium">{p.name}<button onClick={() => removePlayer(p.id)} className="hover:text-rose-600"><X size={14} /></button></span>
+              <span key={p.id} className="inline-flex items-center gap-1 bg-lime-100 text-lime-800 rounded-full pl-3 pr-1.5 py-1 text-sm font-medium">{shortName(p.name)}<button onClick={() => removePlayer(p.id)} className="hover:text-rose-600"><X size={14} /></button></span>
             ))}
           </div>
         )}
@@ -290,7 +297,7 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
               {roster.map((r) => (
                 <label key={r.id} className={`flex items-center gap-2 px-3 py-2 cursor-pointer ${has(r.id) ? "bg-lime-50" : "hover:bg-slate-50"}`}>
                   <input type="checkbox" checked={has(r.id)} onChange={() => toggleRoster(r)} />
-                  <span className="text-sm text-slate-700 flex-1 truncate">{r.name}</span>
+                  <span className="text-sm text-slate-700 flex-1 truncate">{shortName(r.name)}</span>
                   {has(r.id) && <Check size={14} className="text-lime-600" />}
                 </label>
               ))}
@@ -312,7 +319,7 @@ function Initials({ name }) {
 
 function Play({ t, onBack, onUpdate, canEdit = true }) {
   const [tab, setTab] = useState("spil");
-  const nameOf = (id) => (t.players.find((p) => p.id === id) || {}).name || "?";
+  const nameOf = (id) => shortName((t.players.find((p) => p.id === id) || {}).name) || "?";
   const standings = computeStandings(t);
   const setScore = (roundIdx, matchIdx, field, val) => {
     onUpdate(t.id, (prev) => {

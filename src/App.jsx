@@ -3999,18 +3999,6 @@ export default function App({ authEmail = null, onSignOut = null }) {
       </nav>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {welcome && me.role !== "guest" && (
-          <div className="rounded-2xl p-4 flex items-start gap-3 relative overflow-hidden" style={{ background: THEME.heroGrad, color: "#fff" }}>
-            <div className="absolute inset-0 overflow-hidden pointer-events-none"><div className="absolute -right-8 -top-10 w-40 h-40 rounded-full" style={{ background: THEME.heroGlow }} /></div>
-            <div className="relative flex-1 min-w-0">
-              <div className="font-black text-lg leading-tight">Velkommen, {(welcome.name || "").split(" ")[0]}! 👋</div>
-              <div className="text-sm mt-0.5" style={{ color: THEME.gold }}>
-                Du er med{welcome.team ? <> på <b>{welcome.team}</b></> : null} som {welcome.role}. {welcome.role === "kaptajn" ? "Tilføj dine spillere under “Hold og spillere”." : "Følg med i kampe, stilling og præstationer — og svar, når du bliver indkaldt."}
-              </div>
-            </div>
-            <button onClick={() => setWelcome(null)} className="relative shrink-0 opacity-80 hover:opacity-100"><X size={18} /></button>
-          </div>
-        )}
         {quickCreate && quickCreate.mode === "ligaplan" && (() => {
           const lg = (container.leagues || []).find((l) => l.id === quickCreate.leagueId);
           const m = lg && lg.matches.find((x) => x.id === quickCreate.matchId);
@@ -5064,14 +5052,14 @@ function LigaModule({ current, past, myPersonId, activeLeagueId, onOpenLeague })
 function RoleBadge({ role, className = "" }) {
   if (!role) return null;
   const map = {
-    "Super Admin": { Icon: Shield, style: { background: "linear-gradient(135deg,#fde68a,#f59e0b)", color: "#3b2206" } },
-    Admin: { Icon: Shield, style: { background: THEME.goldGrad, color: THEME.goldText } },
-    Kaptajn: { Icon: Crown, style: { background: "#fbbf24", color: "#451a03" } },
-    Spiller: { Icon: Users, style: { background: "rgba(255,255,255,0.16)", color: "#fff" } },
+    "Super Admin": { Icon: Shield, style: { background: "rgba(245,158,11,0.18)", color: "#fcd34d" } },
+    Admin: { Icon: Shield, style: { background: "rgba(198,242,78,0.16)", color: "#C6F24E" } },
+    Kaptajn: { Icon: Crown, style: { background: "rgba(251,191,36,0.18)", color: "#fcd34d" } },
+    Spiller: { Icon: Users, style: { background: "rgba(255,255,255,0.14)", color: "rgba(255,255,255,0.85)" } },
   };
   const m = map[role] || map.Spiller;
   const Icon = m.Icon;
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black uppercase tracking-wide ${className}`} style={m.style}><Icon size={11} /> {role}</span>;
+  return <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold whitespace-nowrap ${className}`} style={m.style}><Icon size={9} /> {role}</span>;
 }
 
 function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onOngoing, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
@@ -5079,7 +5067,7 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAv
   const [createOpen, setCreateOpen] = useState(false);
   return (
     <div className="relative">
-      <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 bg-indigo-800 hover:bg-indigo-700 rounded-xl pl-1 pr-2 py-1">
+      <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl pl-1 pr-2 py-1">
         <span className="w-8 h-8 rounded-full overflow-hidden bg-lime-400 grid place-items-center text-base shrink-0">
           {avatar ? (String(avatar).startsWith("data:") ? <img src={avatar} alt="" className="w-full h-full object-cover" /> : <span>{avatar}</span>) : <span className="text-indigo-950 font-bold text-sm">{(name || "?").slice(0, 1).toUpperCase()}</span>}
         </span>
@@ -5087,7 +5075,7 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAv
           <span className="text-sm font-medium truncate max-w-[130px]">{name}</span>
           {role && <RoleBadge role={role} className="mt-0.5" />}
         </span>
-        <ChevronRight size={14} className="rotate-90 text-indigo-200 shrink-0" />
+        <ChevronRight size={14} className="rotate-90 text-white/60 shrink-0" />
       </button>
       {open && (
         <>
@@ -5127,7 +5115,7 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAv
                 </span>
               </button>
             )}
-            <button onClick={() => { setOpen(false); onLogout && onLogout(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-rose-50 text-rose-700 flex items-center gap-2 border-t border-slate-100"><LogIn size={15} className="rotate-180" /> Log ud</button>
+            <button onClick={() => { if (typeof window !== "undefined" && !window.confirm("Vil du logge ud?")) return; setOpen(false); onLogout && onLogout(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-rose-50 text-rose-700 flex items-center gap-2 border-t border-slate-100"><LogIn size={15} className="rotate-180" /> Log ud</button>
           </div>
         </>
       )}

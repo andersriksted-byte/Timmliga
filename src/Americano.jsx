@@ -386,6 +386,29 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
   const toggleRound = (ri) => setOpenRounds((p) => ({ ...p, [ri]: !isRoundOpen(ri) }));
   const nameOf = (id) => shortName((t.players.find((p) => p.id === id) || {}).name) || "?";
   const standings = computeStandings(t);
+  const medalCol = ["#f5c542", "#c2cad6", "#cd8a54"];
+  const PodAv = ({ s, size }) => {
+    const a = photoOf ? photoOf(s.id) : null;
+    const inits = String(s.name || "?").trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+    if (a && String(a).startsWith("data:")) return <img src={a} alt="" className="rounded-full object-cover" style={{ width: size, height: size }} />;
+    if (a) return <span className="rounded-full grid place-items-center bg-white" style={{ width: size, height: size, fontSize: size * 0.5 }}>{a}</span>;
+    return <span className="rounded-full grid place-items-center font-black text-slate-700" style={{ width: size, height: size, background: "#e8efdc", fontSize: size * 0.34 }}>{inits}</span>;
+  };
+  const PodCol = ({ s, place }) => {
+    const sz = place === 1 ? 60 : 48;
+    const h = place === 1 ? 64 : place === 2 ? 48 : 36;
+    return (
+      <div className="flex flex-col items-center flex-1 min-w-0">
+        <div className="relative">
+          <span className="block rounded-full" style={{ padding: 3, background: medalCol[place - 1] }}><PodAv s={s} size={sz} /></span>
+          <span className="absolute -bottom-1 -right-1 w-5 h-5 grid place-items-center rounded-full text-[11px] font-black border-2 border-white" style={{ background: medalCol[place - 1], color: "#1b1300" }}>{place}</span>
+        </div>
+        <div className="mt-1.5 text-[12px] font-bold text-slate-800 text-center truncate w-full px-0.5">{s.name}</div>
+        <div className="text-[11px] font-black" style={{ color: "#65a30d" }}>{s.pts} point</div>
+        <div className="w-full rounded-t-lg mt-1" style={{ height: h, background: "linear-gradient(180deg,#2f6bff,#244fce)" }} />
+      </div>
+    );
+  };
   const setScore = (roundIdx, matchIdx, field, val) => {
     onUpdate(t.id, (prev) => {
       const max = prev.points || 0;
@@ -493,56 +516,7 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
               </div>
             ))}
             {finished ? (
-              (() => {
-                const medalCol = ["#f5c542", "#c2cad6", "#cd8a54"];
-                const Av = ({ s, size }) => {
-                  const a = photoOf ? photoOf(s.id) : null;
-                  const inits = String(s.name || "?").trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
-                  if (a && String(a).startsWith("data:")) return <img src={a} alt="" className="rounded-full object-cover" style={{ width: size, height: size }} />;
-                  if (a) return <span className="rounded-full grid place-items-center bg-white" style={{ width: size, height: size, fontSize: size * 0.5 }}>{a}</span>;
-                  return <span className="rounded-full grid place-items-center font-black text-slate-700" style={{ width: size, height: size, background: "#e8efdc", fontSize: size * 0.34 }}>{inits}</span>;
-                };
-                const Col = ({ s, place }) => {
-                  const big = place === 1;
-                  const sz = big ? 60 : 48;
-                  const h = place === 1 ? 64 : place === 2 ? 48 : 36;
-                  return (
-                    <div className="flex flex-col items-center flex-1 min-w-0">
-                      <div className="relative">
-                        <span className="block rounded-full" style={{ padding: 3, background: medalCol[place - 1] }}><Av s={s} size={sz} /></span>
-                        <span className="absolute -bottom-1 -right-1 w-5 h-5 grid place-items-center rounded-full text-[11px] font-black border-2 border-white" style={{ background: medalCol[place - 1], color: "#1b1300" }}>{place}</span>
-                      </div>
-                      <div className="mt-1.5 text-[12px] font-bold text-slate-800 text-center truncate w-full px-0.5">{s.name}</div>
-                      <div className="text-[11px] font-black" style={{ color: "#65a30d" }}>{s.pts} point</div>
-                      <div className="w-full rounded-t-lg mt-1" style={{ height: h, background: "linear-gradient(180deg,#2f6bff,#244fce)" }} />
-                    </div>
-                  );
-                };
-                return (
-                  <div className="space-y-4">
-                    <div className="bg-white rounded-2xl p-4">
-                      <div className="flex items-end justify-center gap-2">
-                        {standings[1] && <Col s={standings[1]} place={2} />}
-                        {standings[0] && <Col s={standings[0]} place={1} />}
-                        {standings[2] && <Col s={standings[2]} place={3} />}
-                      </div>
-                    </div>
-                    <div>
-                      <h4 className="font-black text-sm uppercase tracking-tight text-slate-700 mb-2">Slutstilling</h4>
-                      <ul className="space-y-0.5">
-                        {standings.map((s, i) => (
-                          <li key={s.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1" style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.10),transparent)" } : {}}>
-                            <span className="w-5 h-5 grid place-items-center rounded-full font-black text-[11px] shrink-0" style={i < 3 ? { background: medalCol[i], color: "#1b1300" } : { background: "#eef2f7", color: "#64748b" }}>{i + 1}</span>
-                            <span className="flex-1 min-w-0 font-semibold text-[13px] text-slate-800 truncate">{s.name}</span>
-                            <span className="text-[10px] text-slate-400 shrink-0">{s.wins} {s.wins === 1 ? "sejr" : "sejre"}</span>
-                            <span className="shrink-0 w-10 text-right"><b className="text-base font-black" style={{ color: "#65a30d" }}>{s.pts}</b></span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                );
-              })()
+              <p className="text-xs text-slate-400 text-center">Turneringen er afsluttet — se podie og slutstilling under <b className="text-slate-500">Stilling</b>.</p>
             ) : !canEdit ? (
               <p className="text-xs text-slate-400 text-center">Du følger denne turnering — kun visning.</p>
             ) : hasFinal ? (
@@ -577,6 +551,15 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
 
         {tab === "stilling" && (
           <div className="p-4">
+            {standings.length >= 1 && (
+              <div className="bg-white rounded-2xl p-4 mb-3">
+                <div className="flex items-end justify-center gap-2">
+                  {standings[1] && <PodCol s={standings[1]} place={2} />}
+                  {standings[0] && <PodCol s={standings[0]} place={1} />}
+                  {standings[2] && <PodCol s={standings[2]} place={3} />}
+                </div>
+              </div>
+            )}
             <div className="flex gap-1 mb-3 bg-slate-100 rounded-xl p-1">
               <button onClick={() => setStView("sum")} className={`flex-1 py-1.5 text-xs font-bold rounded-lg ${stView === "sum" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}>Sammenfatning</button>
               <button onClick={() => setStView("detail")} className={`flex-1 py-1.5 text-xs font-bold rounded-lg ${stView === "detail" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}>Detaljeret</button>

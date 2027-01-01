@@ -138,6 +138,8 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
   const [courts, setCourts] = useState(1);
   const [finalPairing, setFinalPairing] = useState("1-2");
   const [showFinalInfo, setShowFinalInfo] = useState(false);
+  const [endMode, setEndMode] = useState("open"); // open | rounds
+  const [plannedRounds, setPlannedRounds] = useState(5);
   const [players, setPlayers] = useState([]); // {id, name}
   const [manual, setManual] = useState("");
 
@@ -160,7 +162,7 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
     const ids = players.map((p) => p.id);
     const order = ids.slice().sort(() => Math.random() - 0.5);
     const first = type === "mexicano" ? genMexicanoRound(order, courts) : genAmericanoRound(order, courts, 0);
-    onCreate({ id: uid("t"), name: name.trim() || (type === "mexicano" ? "Mexicano" : "Americano"), type, points, courts, finalPairing, order, sortBy: "points", players, rounds: [first], createdAt: new Date().toISOString(), createdBy: currentUserName || "", status: "active" });
+    onCreate({ id: uid("t"), name: name.trim() || (type === "mexicano" ? "Mexicano" : "Americano"), type, points, courts, finalPairing, endMode, roundsPlanned: endMode === "rounds" ? Math.max(1, plannedRounds) : null, order, sortBy: "points", players, rounds: [first], createdAt: new Date().toISOString(), createdBy: currentUserName || "", status: "active" });
   };
 
   const Radio = ({ on }) => <span className={`w-4 h-4 rounded-full border-2 grid place-items-center shrink-0 ${on ? "border-indigo-600" : "border-slate-300"}`}>{on && <span className="w-2 h-2 rounded-full bg-indigo-600" />}</span>;
@@ -193,6 +195,22 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
         <div>
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-1">Baner</span>
           <input type="number" min="1" max="10" value={courts} onChange={(e) => setCourts(Math.max(1, parseInt(e.target.value) || 1))} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-20" />
+        </div>
+
+        <div>
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-1">Afslutning</span>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => setEndMode("open")} className={`px-3 py-1.5 text-sm font-semibold rounded-lg border ${endMode === "open" ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-600 border-slate-200"}`}>Løbende</button>
+            <button onClick={() => setEndMode("rounds")} className={`px-3 py-1.5 text-sm font-semibold rounded-lg border ${endMode === "rounds" ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-600 border-slate-200"}`}>Antal runder</button>
+          </div>
+          {endMode === "rounds" ? (
+            <div className="mt-2 flex items-center gap-2">
+              <input type="number" min="1" max="30" value={plannedRounds} onChange={(e) => setPlannedRounds(Math.max(1, parseInt(e.target.value) || 1))} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-20" />
+              <span className="text-xs text-slate-500">runder, så afsluttes turneringen automatisk</span>
+            </div>
+          ) : (
+            <p className="text-xs text-slate-400 mt-1">Turneringen kører, til du trykker “Sidste runde” eller “Afslut”.</p>
+          )}
         </div>
 
         <div>
@@ -290,10 +308,14 @@ function Play({ t, onBack, onUpdate }) {
       return { ...prev, rounds: [...prev.rounds, nr], status: "finished" };
     });
   };
+  const finish = () => onUpdate(t.id, (prev) => ({ ...prev, status: "finished" }));
   const lastRound = t.rounds[t.rounds.length - 1];
   const hasFinal = !!(lastRound && lastRound.isFinal);
   const lastDone = lastRound && roundDone(lastRound);
-  const finished = hasFinal && lastDone;
+  const roundsMode = t.endMode === "rounds";
+  const planned = t.roundsPlanned || 0;
+  const roundsReached = roundsMode && planned > 0 && t.rounds.length >= planned;
+  const finished = t.status === "finished" || (hasFinal && lastDone) || (roundsReached && lastDone);
 
   return (
     <div className="space-y-4">
@@ -358,11 +380,21 @@ function Play({ t, onBack, onUpdate }) {
               <p className="text-xs text-slate-400 text-center">Udfyld slutrundens resultater for at afslutte.</p>
             ) : (
               <div className="space-y-2">
+                {roundsMode && <div className="text-center text-xs font-bold text-slate-500">Runde {t.rounds.length} af {planned}</div>}
                 {!lastDone && <p className="text-xs text-slate-400 text-center">Udfyld alle resultater i {t.rounds.length === 1 ? "runden" : "seneste runde"} for at fortsætte.</p>}
-                <div className="flex gap-2">
-                  <button onClick={nextRound} disabled={!lastDone} className="flex-1 py-2.5 rounded-xl font-bold text-sm disabled:opacity-40 flex items-center justify-center gap-1.5" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Shuffle size={15} /> Ny runde</button>
-                  <button onClick={finalRound} disabled={!lastDone} className="flex-1 py-2.5 rounded-xl font-bold text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 flex items-center justify-center gap-1.5"><Trophy size={15} /> Sidste runde</button>
-                </div>
+                {roundsMode ? (
+                  roundsReached
+                    ? <p className="text-xs text-slate-400 text-center">Sidste runde — udfyld resultaterne for at afslutte.</p>
+                    : <button onClick={nextRound} disabled={!lastDone} className="w-full py-2.5 rounded-xl font-bold text-sm disabled:opacity-40 flex items-center justify-center gap-1.5" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Shuffle size={15} /> Næste runde</button>
+                ) : (
+                  <>
+                    <div className="flex gap-2">
+                      <button onClick={nextRound} disabled={!lastDone} className="flex-1 py-2.5 rounded-xl font-bold text-sm disabled:opacity-40 flex items-center justify-center gap-1.5" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Shuffle size={15} /> Ny runde</button>
+                      <button onClick={finalRound} disabled={!lastDone} className="flex-1 py-2.5 rounded-xl font-bold text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 flex items-center justify-center gap-1.5"><Trophy size={15} /> Sidste runde</button>
+                    </div>
+                    <button onClick={() => { if (typeof window === "undefined" || window.confirm("Afslut turneringen nu?")) finish(); }} disabled={!lastDone} className="w-full py-2 text-sm font-semibold text-rose-600 disabled:opacity-40">Afslut turnering</button>
+                  </>
+                )}
               </div>
             )}
           </div>

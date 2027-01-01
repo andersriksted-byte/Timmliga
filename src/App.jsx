@@ -4105,6 +4105,29 @@ export default function App({ authEmail = null, onSignOut = null }) {
         )}
         {tab === "friendlies" && me.clubId && <FriendlyPlanner container={container} friendlyState={friendlyState} friendlyUpdate={friendlyUpdate} onCreate={createFriendly} onDelete={deleteFriendly} myClubId={me.clubId} />}
         {tab === "profile" && (isPlayer || isCaptain) && <PlayerHome container={container} myPersonId={myPersonId} myName={meName} myInvites={myInvites} incomingRequests={incomingJoinRequests} onApproveRequest={acceptJoinRequest} onDeclineRequest={declineJoinRequest} captainOffers={(container.captainOffers || []).filter((o) => o.toPersonId === myPersonId)} onAcceptCaptain={acceptCaptainOffer} onDeclineCaptain={declineCaptainOffer} onRespond={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myself"); }} onAcceptInvite={acceptInvitation} onDeclineInvite={declineInvitation} onGoUpcoming={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myteams"); }} onPlanMatch={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); }} onMatchAccept={acceptMatchInvite} onMatchReject={rejectMatchInvite} onMatchToPlayers={sendInviteToPlayers} onRespondCall={respondToCall} onReportResult={reportMatchResult} onProposeMatch={proposeMatchTime} onSendAway={sendAwayInvitation} onAwayAccept={awayAcceptMatch} onAwayDecline={awayDeclineMatch} onAwayGather={awayGatherAcceptance} onCancelLeagueCall={cancelLeagueCall} onSetCallResponse={setCallResponse} onRemoveCallPlayer={removeCallPlayer} onAddMatchComment={addMatchComment} onDeleteMatchComment={deleteMatchComment} onReactMatchComment={toggleMatchCommentReaction} onAddCallPlayers={addCallPlayers} onPlanLeagueMatch={(lid, mid) => setQuickCreate({ mode: "ligaplan", leagueId: lid, matchId: mid })} onReportEventResult={reportEventResult} onEventRespond={respondEvent} onEventCancel={cancelEvent} onEventReactivate={reactivateEvent} onEventDelete={deleteEvent} onEventUpdate={updateEvent} openEventTarget={openEventTarget} onClearEventTarget={() => setOpenEventTarget(null)} openMatchTarget={openMatchTarget} onClearMatchTarget={() => setOpenMatchTarget(null)} onGoToLeagueMatch={(lid, mid) => { setOpenMatchTarget(null); setOpenLeagueId(lid); setLeagueMatchTarget({ matchId: mid }); setTab("ligaer"); }} onGoJoin={(lid) => { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("tilmelding"); }} />}
+        {tab === "profile" && (isPlayer || isCaptain) && (() => {
+          const act = (container.americano || []).filter((a) => a.status !== "finished");
+          if (!act.length) return null;
+          return (
+            <div className="bg-white rounded-2xl p-4">
+              <h3 className="font-bold text-slate-800 mb-2 flex items-center gap-2"><Zap size={16} className="text-lime-600" /> Igangværende americano</h3>
+              <ul className="space-y-2">
+                {act.map((a) => (
+                  <li key={a.id}>
+                    <button onClick={() => setTab("igangvaerende")} className="w-full text-left flex items-center gap-3 border border-slate-100 rounded-xl p-3">
+                      <span className="w-8 h-8 grid place-items-center rounded-lg bg-lime-100 text-lime-700 shrink-0"><Trophy size={16} /></span>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-slate-800 truncate">{a.name || "Americano"}</div>
+                        <div className="text-xs text-slate-500">{a.type === "mexicano" ? "Mexicano" : "Americano"} · {(a.rounds || []).length} {(a.rounds || []).length === 1 ? "runde" : "runder"} · {a.players.length} spillere</div>
+                      </div>
+                      <ChevronRight size={16} className="text-slate-300 shrink-0" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })()}
         {tab === "myself" && (isPlayer || isCaptain) && me.playerId && <PlayerPage state={state} container={container} update={update} updatePerson={updatePerson} playerId={me.playerId} onRespondFriendly={respondFriendlyCall} show="all" />}
         {tab === "tilgaengelighed" && (isPlayer || isCaptain) && me.playerId && <PlayerPage state={state} container={container} update={update} updatePerson={updatePerson} playerId={me.playerId} onRespondFriendly={respondFriendlyCall} show="availability" />}
         {tab === "tilmelding" && (isPlayer || isCaptain) && (

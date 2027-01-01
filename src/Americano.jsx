@@ -74,7 +74,7 @@ function computeStandings(t) {
 
 const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
-export default function AmericanoTool({ container, onSave, onUpdate, onDelete, currentUserName, initialView = "list" }) {
+export default function AmericanoTool({ container, onSave, onUpdate, onDelete, currentUserName, initialView = "list", allowCreate = true }) {
   const [view, setView] = useState(initialView);
   const [openId, setOpenId] = useState(null);
   const tournaments = (container.americano || []).slice().sort((a, b) => {
@@ -88,23 +88,25 @@ export default function AmericanoTool({ container, onSave, onUpdate, onDelete, c
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="px-4 py-4 flex items-center gap-3" style={{ background: "linear-gradient(160deg,#0f1a10,#060807)", color: "#fff" }}>
-          <span className="w-9 h-9 grid place-items-center rounded-xl" style={{ background: "linear-gradient(135deg,#e4ff8f,#84cc16)", color: "#0a1200" }}><Zap size={18} /></span>
-          <div className="flex-1">
-            <div className="font-black tracking-tight text-lg leading-none">Americano / Mexicano</div>
-            <div className="text-xs mt-1" style={{ color: "#C6F24E" }}>Sæt en hurtig turnering op — alle kan oprette</div>
+      {allowCreate && (
+        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div className="px-4 py-4 flex items-center gap-3" style={{ background: "linear-gradient(160deg,#0f1a10,#060807)", color: "#fff" }}>
+            <span className="w-9 h-9 grid place-items-center rounded-xl" style={{ background: "linear-gradient(135deg,#e4ff8f,#84cc16)", color: "#0a1200" }}><Zap size={18} /></span>
+            <div className="flex-1">
+              <div className="font-black tracking-tight text-lg leading-none">Americano / Mexicano</div>
+              <div className="text-xs mt-1" style={{ color: "#C6F24E" }}>Sæt en hurtig turnering op — alle kan oprette</div>
+            </div>
+          </div>
+          <div className="p-4">
+            <button onClick={() => setView("setup")} className="w-full py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Plus size={16} /> Ny turnering</button>
           </div>
         </div>
-        <div className="p-4">
-          <button onClick={() => setView("setup")} className="w-full py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Plus size={16} /> Ny turnering</button>
-        </div>
-      </div>
+      )}
 
       <div className="bg-white rounded-2xl border border-slate-200 p-4">
         <h3 className="font-bold text-slate-800 mb-2">Igangværende turneringer</h3>
         {tournaments.length === 0 ? (
-          <p className="text-sm text-slate-400">Ingen turneringer endnu. Tryk “Ny turnering” for at sætte en op.</p>
+          <p className="text-sm text-slate-400">{allowCreate ? "Ingen turneringer endnu. Tryk “Ny turnering” for at sætte en op." : "Ingen turneringer endnu. Opret en via “Opret → Americano / Mexicano”."}</p>
         ) : (
           <ul className="space-y-2">
             {tournaments.map((t) => {

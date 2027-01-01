@@ -4047,7 +4047,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
         }} />}
         {tab === "opslagstavle" && (isPlayer || isCaptain) && <OpslagstavleView container={container} myPersonId={myPersonId} meName={meName} onEditPost={editPost} onDeletePost={deletePost} onAddComment={addPostComment} onDeleteComment={deletePostComment} onReact={togglePostReaction} onReactComment={toggleCommentReaction} />}
         {tab === "americano" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} initialView="setup" />}
-        {tab === "igangvaerende" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} initialView="list" />}
+        {tab === "igangvaerende" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} initialView="list" allowCreate={false} />}
         {tab === "ligaer" && (isPlayer || isCaptain) && (() => {
           const openLg = openLeagueId ? (container.leagues || []).find((l) => l.id === openLeagueId) : null;
           return openLg

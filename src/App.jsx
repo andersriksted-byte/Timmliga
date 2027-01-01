@@ -5052,14 +5052,14 @@ function LigaModule({ current, past, myPersonId, activeLeagueId, onOpenLeague })
 function RoleBadge({ role, className = "" }) {
   if (!role) return null;
   const map = {
-    "Super Admin": { Icon: Shield, style: { background: "rgba(245,158,11,0.18)", color: "#fcd34d" } },
-    Admin: { Icon: Shield, style: { background: "rgba(198,242,78,0.16)", color: "#C6F24E" } },
-    Kaptajn: { Icon: Crown, style: { background: "rgba(251,191,36,0.18)", color: "#fcd34d" } },
-    Spiller: { Icon: Users, style: { background: "rgba(255,255,255,0.14)", color: "rgba(255,255,255,0.85)" } },
+    "Super Admin": { Icon: Shield, style: { background: "rgba(245,158,11,0.22)", color: "#fde68a" } },
+    Admin: { Icon: Shield, style: { background: "rgba(198,242,78,0.20)", color: "#d9f99d" } },
+    Kaptajn: { Icon: Crown, style: { background: "rgba(251,191,36,0.22)", color: "#fde68a" } },
+    Spiller: { Icon: Users, style: { background: "rgba(255,255,255,0.18)", color: "#ffffff" } },
   };
   const m = map[role] || map.Spiller;
   const Icon = m.Icon;
-  return <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold whitespace-nowrap ${className}`} style={m.style}><Icon size={9} /> {role}</span>;
+  return <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${className}`} style={m.style}><Icon size={10} /> {role}</span>;
 }
 
 function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onOngoing, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {

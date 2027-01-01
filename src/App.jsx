@@ -5352,6 +5352,7 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, skin, onSetSkin
               </div>
             )}
             <button onClick={() => { if (typeof window !== "undefined" && !window.confirm("Vil du logge ud?")) return; setOpen(false); onLogout && onLogout(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-rose-50 text-rose-700 flex items-center gap-2 border-t border-slate-100"><LogIn size={15} className="rotate-180" /> Log ud</button>
+            <div className="px-3 py-2 text-[10px] text-slate-400 border-t border-slate-100 text-center">Build {(buildVersion && buildVersion.v) || "?"}</div>
           </div>
         </>
       )}

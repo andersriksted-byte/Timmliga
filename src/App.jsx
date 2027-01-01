@@ -61,7 +61,13 @@ const STICKER_CSS = `
 .skin .border-slate-100,.skin .border-slate-200,.skin .border-slate-300{border-color:#101010 !important;}
 .skin input,.skin select,.skin textarea{border:2.5px solid #101010 !important;border-radius:10px !important;background:#fff !important;}
 .skin .pill-sticker{border:2px solid #101010 !important;box-shadow:2px 2px 0 #101010 !important;}
-.skin header{background:#2f6bff !important;border-bottom:3px solid #101010 !important;}
+.skin header{background:#ffdf3d !important;color:#101010 !important;border-bottom:3px solid #101010 !important;background-image:radial-gradient(rgba(0,0,0,.06) 1.5px,transparent 1.6px) !important;background-size:15px 15px !important;}
+.skin header .pointer-events-none{display:none !important;}
+.skin header .text-white{color:#101010 !important;}
+.skin header .font-black{background:#fff;border:3px solid #101010;box-shadow:4px 4px 0 #101010;border-radius:10px;padding:2px 12px;color:#101010 !important;transform:rotate(-2deg);display:inline-block;}
+.skin header .font-black span{color:#2f6bff !important;}
+.skin header .profile-trigger{background:#ff5cc8 !important;border:3px solid #101010 !important;box-shadow:3px 3px 0 #101010 !important;border-radius:12px !important;}
+.skin header .profile-trigger *{color:#101010 !important;}
 `;
 
 // Riso Poster-skin
@@ -5270,7 +5276,7 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, skin, onSetSkin
   const [createOpen, setCreateOpen] = useState(false);
   return (
     <div className="relative">
-      <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl pl-1 pr-2 py-1">
+      <button onClick={() => setOpen((o) => !o)} className="profile-trigger flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl pl-1 pr-2 py-1">
         <span className="w-8 h-8 rounded-full overflow-hidden bg-lime-400 grid place-items-center text-base shrink-0">
           {avatar ? (String(avatar).startsWith("data:") ? <img src={avatar} alt="" className="w-full h-full object-cover" /> : <span>{avatar}</span>) : <span className="text-indigo-950 font-bold text-sm">{(name || "?").slice(0, 1).toUpperCase()}</span>}
         </span>

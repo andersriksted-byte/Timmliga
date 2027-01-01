@@ -4112,7 +4112,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
               </div>
             </div>
           )}
-          <nav className="shrink-0 z-[60] bg-white border-t border-slate-200" style={{ paddingBottom: "max(0.25rem, calc(env(safe-area-inset-bottom) - 0.75rem))" }}>
+          <nav className="shrink-0 z-[60] bg-white border-t border-slate-200" style={{ paddingBottom: "0px" }}>
             <div className="max-w-md mx-auto grid grid-cols-5 items-end">
               {[
                 { key: "profile", label: "Forside", Icon: Home, onClick: () => setTab("profile"), active: tab === "profile" },

@@ -74,17 +74,32 @@ function computeStandings(t) {
 
 const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
+export function canSeeAmericano(t, pid) {
+  if (!t) return false;
+  if (t.createdByPersonId && t.createdByPersonId === pid) return true;
+  const vis = t.visibility || "all"; // ældre turneringer uden indstilling = synlige for alle
+  if (vis === "all") return true;
+  if (vis === "participants") return (t.participantPersonIds || []).includes(pid);
+  return false;
+}
+function canEditAmericano(t, pid) {
+  if (!t) return false;
+  if (!t.createdByPersonId) return true; // ældre turneringer: redigerbare (bagudkompatibelt)
+  if (t.createdByPersonId === pid) return true;
+  return !!t.editableByOthers && (t.participantPersonIds || []).includes(pid);
+}
+
 export default function AmericanoTool({ container, onSave, onUpdate, onDelete, currentUserName, myPersonId, initialView = "list", allowCreate = true }) {
   const [view, setView] = useState(initialView);
   const [openId, setOpenId] = useState(null);
-  const tournaments = (container.americano || []).slice().sort((a, b) => {
+  const tournaments = (container.americano || []).filter((t) => canSeeAmericano(t, myPersonId)).slice().sort((a, b) => {
     const af = a.status === "finished" ? 1 : 0, bf = b.status === "finished" ? 1 : 0;
     return af - bf || (b.createdAt || "").localeCompare(a.createdAt || "");
   });
   const open = tournaments.find((t) => t.id === openId) || null;
 
   if (view === "setup") return <Setup container={container} currentUserName={currentUserName} myPersonId={myPersonId} onCancel={() => setView("list")} onCreate={(t) => { onSave(t); setOpenId(t.id); setView("play"); }} />;
-  if (view === "play" && open) return <Play t={open} onBack={() => setView("list")} onUpdate={onUpdate} />;
+  if (view === "play" && open) return <Play t={open} canEdit={canEditAmericano(open, myPersonId)} onBack={() => setView("list")} onUpdate={onUpdate} />;
 
   return (
     <div className="space-y-4">
@@ -120,7 +135,7 @@ export default function AmericanoTool({ container, onSave, onUpdate, onDelete, c
                     </div>
                     <div className="text-xs text-slate-500">{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {(t.rounds || []).length} {(t.rounds || []).length === 1 ? "runde" : "runder"} · {t.points} point</div>
                   </button>
-                  <button onClick={() => { if (typeof window !== "undefined" && window.confirm("Slet denne turnering?")) onDelete(t.id); }} className="shrink-0 text-slate-300 hover:text-rose-500 p-1"><Trash2 size={16} /></button>
+                  {(!t.createdByPersonId || t.createdByPersonId === myPersonId) && <button onClick={() => { if (typeof window !== "undefined" && window.confirm("Slet denne turnering?")) onDelete(t.id); }} className="shrink-0 text-slate-300 hover:text-rose-500 p-1"><Trash2 size={16} /></button>}
                 </li>
               );
             })}
@@ -140,6 +155,8 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
   const [showFinalInfo, setShowFinalInfo] = useState(false);
   const [endMode, setEndMode] = useState("open"); // open | rounds
   const [plannedRounds, setPlannedRounds] = useState(5);
+  const [visibility, setVisibility] = useState("participants"); // me | participants | all
+  const [othersCanEdit, setOthersCanEdit] = useState(false);
   const [players, setPlayers] = useState([]); // {id, name}
   const [manual, setManual] = useState("");
 
@@ -162,7 +179,8 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
     const ids = players.map((p) => p.id);
     const order = ids.slice().sort(() => Math.random() - 0.5);
     const first = type === "mexicano" ? genMexicanoRound(order, courts) : genAmericanoRound(order, courts, 0);
-    onCreate({ id: uid("t"), name: name.trim() || (type === "mexicano" ? "Mexicano" : "Americano"), type, points, courts, finalPairing, endMode, roundsPlanned: endMode === "rounds" ? Math.max(1, plannedRounds) : null, order, sortBy: "points", players, rounds: [first], createdAt: new Date().toISOString(), createdBy: currentUserName || "", status: "active" });
+    const participantPersonIds = players.filter((p) => String(p.id).startsWith("r-")).map((p) => String(p.id).slice(2));
+    onCreate({ id: uid("t"), name: name.trim() || (type === "mexicano" ? "Mexicano" : "Americano"), type, points, courts, finalPairing, endMode, roundsPlanned: endMode === "rounds" ? Math.max(1, plannedRounds) : null, order, sortBy: "points", players, rounds: [first], createdAt: new Date().toISOString(), createdBy: currentUserName || "", createdByPersonId: myPersonId || null, participantPersonIds, visibility, editableByOthers: othersCanEdit, status: "active" });
   };
 
   const Radio = ({ on }) => <span className={`w-4 h-4 rounded-full border-2 grid place-items-center shrink-0 ${on ? "border-indigo-600" : "border-slate-300"}`}>{on && <span className="w-2 h-2 rounded-full bg-indigo-600" />}</span>;
@@ -211,6 +229,21 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
           ) : (
             <p className="text-xs text-slate-400 mt-1">Turneringen kører, til du trykker “Sidste runde” eller “Afslut”.</p>
           )}
+        </div>
+
+        <div>
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-1">Hvem kan se turneringen?</span>
+          <div className="flex flex-wrap gap-2">
+            {[["me", "Kun mig"], ["participants", "Deltagerne"], ["all", "Alle"]].map(([v, lbl]) => (
+              <button key={v} onClick={() => setVisibility(v)} className={`px-3 py-1.5 text-sm font-semibold rounded-lg border ${visibility === v ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-600 border-slate-200"}`}>{lbl}</button>
+            ))}
+          </div>
+          <p className="text-xs text-slate-400 mt-1">Valgte spillere fra holdlisten kan følge turneringen i deres egen app.</p>
+          <label className="flex items-center gap-2 mt-3 cursor-pointer">
+            <input type="checkbox" checked={othersCanEdit} onChange={(e) => setOthersCanEdit(e.target.checked)} />
+            <span className="text-sm text-slate-700">Deltagere må også redigere (indtaste resultater m.m.)</span>
+          </label>
+          {!othersCanEdit && <p className="text-xs text-slate-400 mt-1">Ellers kan de kun se — ikke rette eller slette.</p>}
         </div>
 
         <div>
@@ -277,7 +310,7 @@ function Initials({ name }) {
   return <span className="w-7 h-7 rounded-full grid place-items-center text-[11px] font-black shrink-0" style={{ background: "linear-gradient(135deg,#e4ff8f,#84cc16)", color: "#14240a" }}>{ini}</span>;
 }
 
-function Play({ t, onBack, onUpdate }) {
+function Play({ t, onBack, onUpdate, canEdit = true }) {
   const [tab, setTab] = useState("spil");
   const nameOf = (id) => (t.players.find((p) => p.id === id) || {}).name || "?";
   const standings = computeStandings(t);
@@ -355,9 +388,9 @@ function Play({ t, onBack, onUpdate }) {
                             <div className="flex items-center gap-1.5 justify-end w-full min-w-0"><span className={`text-[13px] truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[1])}</span><Initials name={nameOf(m.a[1])} /></div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0 self-center">
-                            <input inputMode="numeric" value={m.sa == null ? "" : m.sa} onChange={(e) => setScore(ri, mi, "sa", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: aWin ? "#3f6212" : "#101010" }} />
+                            <input inputMode="numeric" readOnly={!canEdit} value={m.sa == null ? "" : m.sa} onChange={(e) => setScore(ri, mi, "sa", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: aWin ? "#3f6212" : "#101010" }} />
                             <span className="text-slate-400 text-lg font-black">:</span>
-                            <input inputMode="numeric" value={m.sb == null ? "" : m.sb} onChange={(e) => setScore(ri, mi, "sb", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: bWin ? "#3f6212" : "#101010" }} />
+                            <input inputMode="numeric" readOnly={!canEdit} value={m.sb == null ? "" : m.sb} onChange={(e) => setScore(ri, mi, "sb", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: bWin ? "#3f6212" : "#101010" }} />
                           </div>
                           <div className={`flex-1 min-w-0 flex flex-col items-start justify-center gap-1.5 rounded-lg px-1.5 py-2 ${bWin ? "bg-lime-50" : ""}`}>
                             <div className="flex items-center gap-1.5 w-full min-w-0"><Initials name={nameOf(m.b[0])} /><span className={`text-[13px] truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[0])}</span></div>
@@ -376,6 +409,8 @@ function Play({ t, onBack, onUpdate }) {
                 <div className="font-black text-base" style={{ color: "#C6F24E" }}>🏆 Turnering afsluttet</div>
                 <div className="text-xs mt-1 text-white/70">Vinder: {standings[0] ? standings[0].name : "—"}</div>
               </div>
+            ) : !canEdit ? (
+              <p className="text-xs text-slate-400 text-center">Du følger denne turnering — kun visning.</p>
             ) : hasFinal ? (
               <p className="text-xs text-slate-400 text-center">Udfyld slutrundens resultater for at afslutte.</p>
             ) : (

@@ -8749,9 +8749,9 @@ function AvailabilityGrid({ availability, availabilityStrong = [], onToggle, rea
                     <button
                       disabled={readOnly}
                       onClick={() => onToggle && onToggle(key)}
-                      className={`w-9 h-7 rounded transition-colors grid place-items-center text-[10px] font-bold ${cls} ${strong ? "text-white" : on ? "text-lime-900" : "text-transparent"}`}
+                      className={`w-9 h-7 rounded transition-colors ${cls}`}
                       aria-label={key} title={strong ? "Meget tilgængelig" : on ? "Semi tilgængelig" : "Ikke tilgængelig"}
-                    >{strong ? "●●" : on ? "●" : ""}</button>
+                    />
                   </td>
                 );
               })}

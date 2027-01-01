@@ -2809,7 +2809,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
   const [skin, setSkin] = useState("sticker"); // sticker | riso | padel
   useEffect(() => { (async () => { try { const r = await window.storage.get("padel_skin_v1", true); if (r && r.value) setSkin(r.value); } catch (e) {} })(); }, []);
   const chooseSkin = (s) => { setSkin(s); try { window.storage.set("padel_skin_v1", s, true); } catch (e) {} };
-  const skinClass = skin === "riso" ? "skin-riso" : skin === "padel" ? "skin-padel" : "skin";
+  const skinClass = skin === "padel" ? "skin-padel" : "skin"; // riso udgået → falder tilbage til sticker
 
   useEffect(() => {
     (async () => {
@@ -5375,8 +5375,8 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, skin, onSetSkin
             {onSetSkin && (
               <div className="px-3 py-2.5 border-t border-slate-100">
                 <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-2"><Sparkles size={14} className="text-indigo-700" /> Design</div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {[["sticker", "Sticker"], ["riso", "Riso"], ["padel", "Padel"]].map(([val, lbl]) => (
+                <div className="grid grid-cols-2 gap-1.5">
+                  {[["sticker", "Sticker"], ["padel", "Padel"]].map(([val, lbl]) => (
                     <button key={val} onClick={() => onSetSkin(val)} className={`text-xs font-bold py-2 rounded-lg border ${skin === val ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`}>{lbl}</button>
                   ))}
                 </div>
@@ -10701,6 +10701,7 @@ function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, o
     if (!nm) { alert("Giv ligaen et navn."); return; }
     onAddLeague(nm, newLeagueDouble, newLeagueDesc);
     setNewLeagueName(""); setNewLeagueDesc(""); setNewLeagueDouble(false); setShowCreate(false);
+    setEditing(true); // gå direkte til den nye kladde
   };
 
   // Åbn-for-tilmelding (kladde → åben) med frist
@@ -10889,18 +10890,18 @@ function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, o
       {state.status === "draft" && (
         <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
           <div className="text-sm text-indigo-900 mb-3"><b>{state.name}</b> er en kladde. Sæt ligaen op nedenfor, og vælg derefter hvad der skal ske:</div>
-          <div className="flex flex-wrap items-end gap-3">
-            <div>
-              <label className="text-xs text-slate-500 block mb-1">Tilmeldingsfrist</label>
-              <input type="date" value={openDeadline} onChange={(e) => setOpenDeadline(e.target.value)}
-                className="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-            </div>
+          <div className="flex flex-wrap gap-2">
             <button onClick={() => { onOpenForRegistration(openDeadline); setEditing(false); }}
               className="bg-lime-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-lime-700 flex items-center gap-1.5"><Trophy size={15} /> Publicér og åbn for tilmelding</button>
             <button onClick={() => setEditing(false)}
               className="border border-slate-300 text-slate-700 text-sm font-semibold px-4 py-2 rounded-lg hover:bg-slate-50">Gem som kladde</button>
             <button onClick={() => { if (window.confirm(`Slet ligaen "${state.name}"? Dette kan ikke fortrydes.`)) { onDeleteLeague(state.id); setEditing(false); } }}
               className="border border-rose-300 text-rose-700 text-sm font-semibold px-4 py-2 rounded-lg hover:bg-rose-50 flex items-center gap-1.5"><X size={15} /> Slet og luk</button>
+          </div>
+          <div className="mt-3">
+            <label className="text-xs text-slate-500 block mb-1">Tilmeldingsfrist</label>
+            <input type="date" value={openDeadline} onChange={(e) => setOpenDeadline(e.target.value)}
+              className="border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           </div>
         </div>
       )}

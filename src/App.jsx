@@ -61,6 +61,7 @@ const STICKER_CSS = `
 .skin .border-slate-100,.skin .border-slate-200,.skin .border-slate-300{border-color:#101010 !important;}
 .skin input,.skin select,.skin textarea{border:2.5px solid #101010 !important;border-radius:10px !important;background:#fff !important;}
 .skin .pill-sticker{border:2px solid #101010 !important;box-shadow:2px 2px 0 #101010 !important;}
+.skin header{background:#2f6bff !important;border-bottom:3px solid #101010 !important;}
 `;
 
 // Riso Poster-skin
@@ -80,6 +81,7 @@ const RISO_CSS = `
 .skin-riso .text-indigo-600,.skin-riso .text-indigo-700,.skin-riso .text-indigo-800,.skin-riso .text-indigo-900{color:#c2381c !important;}
 .skin-riso .border-slate-100,.skin-riso .border-slate-200,.skin-riso .border-slate-300{border-color:#1a1530 !important;}
 .skin-riso input,.skin-riso select,.skin-riso textarea{border:2.5px solid #1a1530 !important;border-radius:4px !important;background:#fff !important;}
+.skin-riso header{background:#1f2a74 !important;border-bottom:3px solid #1a1530 !important;}
 `;
 
 // Padel Court-skin
@@ -94,6 +96,7 @@ const PADEL_CSS = `
 .skin-padel .bg-lime-500,.skin-padel .bg-lime-600,.skin-padel .bg-lime-700{background:#d9f94f !important;color:#1c2a00 !important;}
 .skin-padel .bg-lime-50,.skin-padel .bg-lime-100{background:#eefbc3 !important;}
 .skin-padel .text-indigo-600,.skin-padel .text-indigo-700,.skin-padel .text-indigo-800,.skin-padel .text-indigo-900{color:#0d4ea6 !important;}
+.skin-padel header{background:linear-gradient(160deg,#1560c6,#0d4ea6 55%,#0a3c80) !important;}
 `;
 const JS_DAY_TO_KEY = ["Søn", "Man", "Tir", "Ons", "Tor", "Fre", "Lør"]; // getDay() -> nøgle
 const BLOCKS = [

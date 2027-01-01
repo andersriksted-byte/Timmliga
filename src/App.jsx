@@ -1847,43 +1847,36 @@ function MatchDetailModal({ container, leagueId, matchId, myPersonId, onRespondC
 
 function InviteModal({ onClose, inviterName }) {
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [copied, setCopied] = useState(false);
-  const [shared, setShared] = useState(false);
   const appUrl = typeof window !== "undefined" ? (window.location.origin + window.location.pathname) : "";
   const greet = name.trim() ? `Hej ${name.trim()}` : "Hej";
   const subject = "Du er inviteret til TimmLiga 🎾";
   const body = `${greet}!\n\n${inviterName ? inviterName + " inviterer dig" : "Du er inviteret"} til TimmLiga — vores app til padelligaer, hold og americano-turneringer.\n\nÅbn dette link for at komme i gang:\n${appUrl}\n\nOpret en profil med din e-mail, så er du med. Vi ses på banen! 🎾`;
-  const canSend = /\S+@\S+\.\S+/.test(email.trim());
-  const sendMail = () => {
-    const u = `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    if (typeof window !== "undefined") window.location.href = u;
-  };
   const share = async () => {
-    try { if (typeof navigator !== "undefined" && navigator.share) { await navigator.share({ title: subject, text: body }); setShared(true); setTimeout(() => setShared(false), 2000); return; } } catch (e) { return; }
-    try { await navigator.clipboard.writeText(body); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (e) {}
+    try { if (typeof navigator !== "undefined" && navigator.share) { await navigator.share({ title: subject, text: body }); onClose(); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(body); } catch (e) {}
+    onClose();
   };
-  const copyLink = async () => { try { await navigator.clipboard.writeText(appUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (e) {} };
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(appUrl); } catch (e) {}
+    setCopied(true);
+    setTimeout(() => onClose(), 600);
+  };
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-start sm:items-center justify-center p-3 overflow-auto" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3 overflow-auto" onClick={onClose}>
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md my-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
           <h2 className="font-semibold text-indigo-900 flex items-center gap-2"><UserPlus size={17} /> Invitér en ny bruger</h2>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700"><X size={18} /></button>
         </div>
         <div className="p-5 space-y-4">
-          <p className="text-xs text-slate-500">Send en invitation med et link til appen. Den nye bruger åbner linket og opretter sin egen profil med sin e-mail.</p>
+          <p className="text-xs text-slate-500">Del et link til appen. Den nye bruger åbner linket og opretter sin egen profil med sin e-mail.</p>
           <div>
             <label className="text-xs text-slate-500 block mb-1">Navn <span className="text-slate-400">(valgfrit)</span></label>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="fx Mette" className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
           </div>
-          <div>
-            <label className="text-xs text-slate-500 block mb-1">E-mail</label>
-            <input value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" placeholder="navn@eksempel.dk" className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
-          </div>
-          <button onClick={sendMail} disabled={!canSend} className="w-full py-2.5 rounded-xl font-bold text-sm text-white bg-indigo-700 hover:bg-indigo-800 disabled:opacity-40 flex items-center justify-center gap-2"><Mail size={16} /> Send invitation via e-mail</button>
           <div className="flex gap-2">
-            <button onClick={share} className="flex-1 py-2.5 rounded-xl font-semibold text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5"><Share2 size={15} /> {shared ? "Delt!" : "Del invitation"}</button>
+            <button onClick={share} className="flex-1 py-2.5 rounded-xl font-bold text-sm text-white bg-indigo-700 hover:bg-indigo-800 flex items-center justify-center gap-1.5"><Share2 size={15} /> Del invitation</button>
             <button onClick={copyLink} className="flex-1 py-2.5 rounded-xl font-semibold text-sm border border-slate-300 text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5"><Copy size={15} /> {copied ? "Kopieret!" : "Kopiér link"}</button>
           </div>
         </div>

@@ -490,6 +490,8 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                     const done = m.sa != null && m.sb != null;
                     const aWin = done && Number(m.sa) > Number(m.sb);
                     const bWin = done && Number(m.sb) > Number(m.sa);
+                    const nameCls = (win) => `text-[13px] truncate ${win ? "font-black text-slate-900" : done ? "font-medium text-slate-400" : "font-semibold text-slate-700"}`;
+                    const scoreCol = (win) => (win ? "#65a30d" : done ? "#94a3b8" : "#101010");
                     return (
                       <div key={mi} className="bg-white rounded-2xl p-3.5">
                         <div className="flex items-center justify-between mb-3">
@@ -497,18 +499,18 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                           <span className="text-[11px] font-semibold text-slate-400">Til {t.points}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <div className={`flex-1 min-w-0 flex flex-col items-end justify-center gap-1.5 rounded-lg px-1.5 py-2 ${aWin ? "bg-lime-50" : ""}`}>
-                            <div className="flex items-center gap-1.5 justify-end w-full min-w-0"><span className={`text-[13px] truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[0])}</span></div>
-                            <div className="flex items-center gap-1.5 justify-end w-full min-w-0"><span className={`text-[13px] truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[1])}</span></div>
+                          <div className="flex-1 min-w-0 flex flex-col items-end justify-center gap-1 py-1">
+                            <div className="flex items-center gap-1 justify-end w-full min-w-0">{aWin && <Trophy size={12} className="shrink-0" style={{ color: "#f5c542" }} />}<span className={nameCls(aWin)}>{nameOf(m.a[0])}</span></div>
+                            <div className="flex items-center gap-1 justify-end w-full min-w-0"><span className={nameCls(aWin)}>{nameOf(m.a[1])}</span></div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0 self-center">
-                            <input inputMode="numeric" readOnly={!canEdit} value={m.sa == null ? "" : m.sa} onChange={(e) => setScore(ri, mi, "sa", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: aWin ? "#3f6212" : "#101010" }} />
-                            <span className="text-slate-400 text-lg font-black">:</span>
-                            <input inputMode="numeric" readOnly={!canEdit} value={m.sb == null ? "" : m.sb} onChange={(e) => setScore(ri, mi, "sb", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: bWin ? "#3f6212" : "#101010" }} />
+                            <input inputMode="numeric" readOnly={!canEdit} value={m.sa == null ? "" : m.sa} onChange={(e) => setScore(ri, mi, "sa", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: scoreCol(aWin) }} />
+                            <span className="text-slate-300 text-lg font-black">:</span>
+                            <input inputMode="numeric" readOnly={!canEdit} value={m.sb == null ? "" : m.sb} onChange={(e) => setScore(ri, mi, "sb", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: scoreCol(bWin) }} />
                           </div>
-                          <div className={`flex-1 min-w-0 flex flex-col items-start justify-center gap-1.5 rounded-lg px-1.5 py-2 ${bWin ? "bg-lime-50" : ""}`}>
-                            <div className="flex items-center gap-1.5 w-full min-w-0"><span className={`text-[13px] truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[0])}</span></div>
-                            <div className="flex items-center gap-1.5 w-full min-w-0"><span className={`text-[13px] truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[1])}</span></div>
+                          <div className="flex-1 min-w-0 flex flex-col items-start justify-center gap-1 py-1">
+                            <div className="flex items-center gap-1 w-full min-w-0"><span className={nameCls(bWin)}>{nameOf(m.b[0])}</span>{bWin && <Trophy size={12} className="shrink-0" style={{ color: "#f5c542" }} />}</div>
+                            <div className="flex items-center gap-1 w-full min-w-0"><span className={nameCls(bWin)}>{nameOf(m.b[1])}</span></div>
                           </div>
                         </div>
                       </div>

@@ -4129,8 +4129,8 @@ export default function App({ authEmail = null, onSignOut = null }) {
         }} />}
         {tab === "opslagstavle" && (isPlayer || isCaptain) && <OpslagstavleView container={container} myPersonId={myPersonId} meName={meName} onEditPost={editPost} onDeletePost={deletePost} onAddComment={addPostComment} onDeleteComment={deletePostComment} onReact={togglePostReaction} onReactComment={toggleCommentReaction} />}
         {tab === "invitationer" && (isPlayer || isCaptain) && <InvitationsView invites={myInvites} offers={myCaptainOffers} events={eventInvites} onAcceptInvite={acceptInvitation} onDeclineInvite={declineInvitation} onAcceptOffer={acceptCaptainOffer} onDeclineOffer={declineCaptainOffer} onOpenEvent={(clubId, eventId) => { setOpenEventTarget({ clubId, eventId }); setTab("profile"); }} />}
-        {tab === "americano" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} initialView="setup" />}
-        {tab === "igangvaerende" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} initialView="list" allowCreate={false} />}
+        {tab === "americano" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} myPersonId={myPersonId} initialView="setup" />}
+        {tab === "igangvaerende" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} myPersonId={myPersonId} initialView="list" allowCreate={false} />}
         {tab === "ligaer" && (isPlayer || isCaptain) && (() => {
           const openLg = openLeagueId ? (container.leagues || []).find((l) => l.id === openLeagueId) : null;
           return openLg

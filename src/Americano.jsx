@@ -74,7 +74,7 @@ function computeStandings(t) {
 
 const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
-export default function AmericanoTool({ container, onSave, onUpdate, onDelete, currentUserName, initialView = "list", allowCreate = true }) {
+export default function AmericanoTool({ container, onSave, onUpdate, onDelete, currentUserName, myPersonId, initialView = "list", allowCreate = true }) {
   const [view, setView] = useState(initialView);
   const [openId, setOpenId] = useState(null);
   const tournaments = (container.americano || []).slice().sort((a, b) => {
@@ -83,7 +83,7 @@ export default function AmericanoTool({ container, onSave, onUpdate, onDelete, c
   });
   const open = tournaments.find((t) => t.id === openId) || null;
 
-  if (view === "setup") return <Setup container={container} currentUserName={currentUserName} onCancel={() => setView("list")} onCreate={(t) => { onSave(t); setOpenId(t.id); setView("play"); }} />;
+  if (view === "setup") return <Setup container={container} currentUserName={currentUserName} myPersonId={myPersonId} onCancel={() => setView("list")} onCreate={(t) => { onSave(t); setOpenId(t.id); setView("play"); }} />;
   if (view === "play" && open) return <Play t={open} onBack={() => setView("list")} onUpdate={onUpdate} />;
 
   return (
@@ -131,7 +131,7 @@ export default function AmericanoTool({ container, onSave, onUpdate, onDelete, c
   );
 }
 
-function Setup({ container, currentUserName, onCancel, onCreate }) {
+function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
   const [name, setName] = useState("");
   const [type, setType] = useState("americano");
   const [points, setPoints] = useState(24);
@@ -141,13 +141,13 @@ function Setup({ container, currentUserName, onCancel, onCreate }) {
   const [players, setPlayers] = useState([]); // {id, name}
   const [manual, setManual] = useState("");
 
-  // Kandidater fra holdlisten (unikke personer)
+  // Kandidater = kun personer fra hold/ligaer, du selv er medlem af (dine holdkammerater)
   const roster = (() => {
     const seen = new Set(); const out = [];
     const add = (arr) => (arr || []).forEach((p) => { if (p && p.personId && !seen.has(p.personId)) { seen.add(p.personId); out.push({ id: `r-${p.personId}`, name: p.name }); } });
-    (container.clubs || []).forEach((c) => add(c.players));
-    (container.leagues || []).forEach((lg) => add(lg.players));
-    add(container.players);
+    const onTeam = (arr) => (arr || []).some((p) => p && p.personId && p.personId === myPersonId);
+    (container.clubs || []).filter((c) => onTeam(c.players)).forEach((c) => add(c.players));
+    (container.leagues || []).filter((lg) => onTeam(lg.players)).forEach((lg) => add(lg.players));
     return out.sort((a, b) => a.name.localeCompare(b.name));
   })();
   const has = (id) => players.some((p) => p.id === id);
@@ -327,19 +327,19 @@ function Play({ t, onBack, onUpdate }) {
                           <span className="inline-flex items-center gap-1 text-[11px] font-bold rounded-full px-2 py-0.5 bg-lime-100 text-lime-700">🎾 Bane {m.court + 1}</span>
                           <span className="text-[11px] font-semibold text-slate-400">Til {t.points}</span>
                         </div>
-                        <div className="flex items-stretch gap-2">
-                          <div className={`flex-1 min-w-0 flex flex-col items-end justify-center gap-1 rounded-xl px-2 py-2 ${aWin ? "bg-lime-50" : ""}`}>
-                            <div className="flex items-center gap-1.5 justify-end"><span className={`text-sm truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[0])}</span><Initials name={nameOf(m.a[0])} /></div>
-                            <div className="flex items-center gap-1.5 justify-end"><span className={`text-sm truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[1])}</span><Initials name={nameOf(m.a[1])} /></div>
+                        <div className="flex items-center gap-1.5">
+                          <div className={`flex-1 min-w-0 flex flex-col items-end justify-center gap-1.5 rounded-lg px-1.5 py-2 ${aWin ? "bg-lime-50" : ""}`}>
+                            <div className="flex items-center gap-1.5 justify-end w-full min-w-0"><span className={`text-[13px] truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[0])}</span><Initials name={nameOf(m.a[0])} /></div>
+                            <div className="flex items-center gap-1.5 justify-end w-full min-w-0"><span className={`text-[13px] truncate ${aWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.a[1])}</span><Initials name={nameOf(m.a[1])} /></div>
                           </div>
-                          <div className="flex items-center gap-1.5 rounded-xl px-2 self-center" style={{ background: "linear-gradient(160deg,#0f1a10,#060807)" }}>
-                            <input inputMode="numeric" value={m.sa == null ? "" : m.sa} onChange={(e) => setScore(ri, mi, "sa", e.target.value)} className="w-11 h-12 text-center text-xl font-black rounded-lg my-1.5 border-0 outline-none" style={{ background: "rgba(255,255,255,0.10)", color: aWin ? "#C6F24E" : "#fff" }} />
-                            <span className="text-white/40 text-sm font-bold">:</span>
-                            <input inputMode="numeric" value={m.sb == null ? "" : m.sb} onChange={(e) => setScore(ri, mi, "sb", e.target.value)} className="w-11 h-12 text-center text-xl font-black rounded-lg my-1.5 border-0 outline-none" style={{ background: "rgba(255,255,255,0.10)", color: bWin ? "#C6F24E" : "#fff" }} />
+                          <div className="flex items-center gap-1 shrink-0 self-center">
+                            <input inputMode="numeric" value={m.sa == null ? "" : m.sa} onChange={(e) => setScore(ri, mi, "sa", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: aWin ? "#3f6212" : "#101010" }} />
+                            <span className="text-slate-400 text-lg font-black">:</span>
+                            <input inputMode="numeric" value={m.sb == null ? "" : m.sb} onChange={(e) => setScore(ri, mi, "sb", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: bWin ? "#3f6212" : "#101010" }} />
                           </div>
-                          <div className={`flex-1 min-w-0 flex flex-col items-start justify-center gap-1 rounded-xl px-2 py-2 ${bWin ? "bg-lime-50" : ""}`}>
-                            <div className="flex items-center gap-1.5"><Initials name={nameOf(m.b[0])} /><span className={`text-sm truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[0])}</span></div>
-                            <div className="flex items-center gap-1.5"><Initials name={nameOf(m.b[1])} /><span className={`text-sm truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[1])}</span></div>
+                          <div className={`flex-1 min-w-0 flex flex-col items-start justify-center gap-1.5 rounded-lg px-1.5 py-2 ${bWin ? "bg-lime-50" : ""}`}>
+                            <div className="flex items-center gap-1.5 w-full min-w-0"><Initials name={nameOf(m.b[0])} /><span className={`text-[13px] truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[0])}</span></div>
+                            <div className="flex items-center gap-1.5 w-full min-w-0"><Initials name={nameOf(m.b[1])} /><span className={`text-[13px] truncate ${bWin ? "font-black text-lime-700" : "font-semibold text-slate-700"}`}>{nameOf(m.b[1])}</span></div>
                           </div>
                         </div>
                       </div>

@@ -3948,7 +3948,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
       </main>
 
       <footer className="max-w-6xl mx-auto px-6 py-8 text-xs text-slate-400">
-        Demo · Data deles mellem alle, der åbner dette værktøj. Skift liga og rolle øverst til højre for at prøve kaptajn- og administratoradgang.
+        TimmLiga · Kampe, stilling og præstationer på tværs af hold.
       </footer>
     </div>
   );

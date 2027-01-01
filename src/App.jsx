@@ -5831,10 +5831,10 @@ function LeagueAdminPanel({ ownedLeagues, activeLeagueId, onSwitchQuiet, tabs })
       <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-sm text-indigo-900 flex items-center gap-2">
         <Shield size={15} className="shrink-0" /> App admin – du ser og styrer kun dine egne ligaer ({ownedLeagues.length}).
       </div>
-      <div className="inline-flex rounded-lg border border-slate-200 overflow-hidden divide-x divide-slate-200">
+      <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (
           <button key={t.id} onClick={() => setSub(t.id)}
-            className={`px-3 py-1.5 text-sm font-medium ${sub === t.id ? "bg-indigo-700 text-white" : "text-slate-600 hover:bg-slate-50"}`}>{t.label}</button>
+            className={`px-3 py-1.5 text-sm font-semibold rounded-lg border ${sub === t.id ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`}>{t.label}</button>
         ))}
       </div>
       {ownedLeagues.length === 0 && sub !== "opsatning"

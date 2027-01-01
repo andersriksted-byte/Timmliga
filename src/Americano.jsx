@@ -172,6 +172,12 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
     const seen = new Set(); const out = [];
     const add = (arr) => (arr || []).forEach((p) => { if (p && p.personId && !seen.has(p.personId)) { seen.add(p.personId); out.push({ id: `r-${p.personId}`, name: p.name }); } });
     const onTeam = (arr) => (arr || []).some((p) => p && p.personId && p.personId === myPersonId);
+    // Jeg selv skal altid kunne vælges
+    if (myPersonId) {
+      let myName = currentUserName || "";
+      if (!myName) { (container.clubs || []).forEach((c) => (c.players || []).forEach((p) => { if (p && p.personId === myPersonId) myName = p.name; })); }
+      seen.add(myPersonId); out.push({ id: `r-${myPersonId}`, name: myName || "Mig" });
+    }
     (container.clubs || []).filter((c) => onTeam(c.players)).forEach((c) => add(c.players));
     (container.leagues || []).filter((lg) => onTeam(lg.players)).forEach((lg) => add(lg.players));
     return out.sort((a, b) => a.name.localeCompare(b.name));

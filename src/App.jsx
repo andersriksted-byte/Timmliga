@@ -3929,7 +3929,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
                 if (it && (it.type === "callprogress" || it.type === "callready" || it.type === "respond")) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) { setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); } return; } if (isPlayer) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myself"); return; } if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); }} />}
             {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} role={roleLabel} theme={theme}
               onApplyCaptain={canApplyCaptain ? () => requestRole("captain") : null} onApplyAdmin={canApplyAdmin ? () => requestRole("admin") : null}
-              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onLogout={logout} />}
+              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onLogout={logout} />}
           </div>
         </div>
         {!authEmail && (
@@ -3957,9 +3957,6 @@ export default function App({ authEmail = null, onSignOut = null }) {
                     <Trophy size={16} /> Liga
                   </button>
                 )}
-                <button onClick={() => setTab("americano")} title="Americano" className={`flex items-center gap-1.5 px-3 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${tab === "americano" ? "border-indigo-700 text-indigo-800" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
-                  <Zap size={16} /> Americano
-                </button>
               </>
             )}
             {tabs.map((t) => (
@@ -3991,6 +3988,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
                     <button onClick={() => { setCreateMenuOpen(false); setQuickCreate({ mode: "ligakamp" }); }} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex items-center gap-2"><Trophy size={15} className="text-amber-500" /> Ligakamp</button>
                     <div className="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wide border-t border-slate-100 mt-1">Andet</div>
                     <button onClick={() => { setCreateMenuOpen(false); setQuickCreate({ mode: "indlaeg" }); }} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex items-center gap-2"><ClipboardList size={15} className="text-indigo-600" /> Opslag</button>
+                    <button onClick={() => { setCreateMenuOpen(false); setTab("americano"); }} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex items-center gap-2"><Zap size={15} className="text-lime-600" /> Americano / Mexicano</button>
                     {amLeagueAdmin && <button onClick={() => { setCreateMenuOpen(false); setTab("ligaadmin"); }} className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex items-center gap-2"><Trophy size={15} className="text-indigo-700" /> Opret liga</button>}
                   </div>
                 </>
@@ -5075,7 +5073,7 @@ function RoleBadge({ role, className = "" }) {
   return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black uppercase tracking-wide ${className}`} style={m.style}><Icon size={11} /> {role}</span>;
 }
 
-function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
+function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
   const [open, setOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   return (
@@ -5103,7 +5101,7 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAv
             {pendingCaptain && <div className="px-3 py-2.5 text-xs text-slate-400 flex items-center gap-2 border-t border-slate-100"><Crown size={14} /> Kaptajn-ansøgning sendt</div>}
             {onApplyAdmin && <button onClick={() => { setOpen(false); onApplyAdmin(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Shield size={15} className="text-indigo-700" /> Søg admin-adgang</button>}
             {pendingAdmin && <div className="px-3 py-2.5 text-xs text-slate-400 flex items-center gap-2 border-t border-slate-100"><Shield size={14} /> Admin-ansøgning sendt</div>}
-            {(onCreateTeam || onCreateLeague) && (
+            {(onCreateTeam || onCreateLeague || onCreateAmericano) && (
               <div className="border-t border-slate-100">
                 <button onClick={() => setCreateOpen((o) => !o)} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2"><Plus size={15} className="text-indigo-700" /> Opret…</span>
@@ -5113,6 +5111,7 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAv
                   <div className="bg-slate-50">
                     {onCreateTeam && <button onClick={() => { setOpen(false); setCreateOpen(false); onCreateTeam(); }} className="w-full text-left pl-9 pr-3 py-2 text-sm hover:bg-slate-100 flex items-center gap-2"><Shirt size={14} className="text-indigo-700" /> Opret hold</button>}
                     {onCreateLeague && <button onClick={() => { setOpen(false); setCreateOpen(false); onCreateLeague(); }} className="w-full text-left pl-9 pr-3 py-2 text-sm hover:bg-slate-100 flex items-center gap-2"><Trophy size={14} className="text-indigo-700" /> Opret liga</button>}
+                    {onCreateAmericano && <button onClick={() => { setOpen(false); setCreateOpen(false); onCreateAmericano(); }} className="w-full text-left pl-9 pr-3 py-2 text-sm hover:bg-slate-100 flex items-center gap-2"><Zap size={14} className="text-lime-600" /> Americano / Mexicano</button>}
                   </div>
                 )}
               </div>

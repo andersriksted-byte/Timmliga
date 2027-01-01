@@ -2592,6 +2592,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
   const [loading, setLoading] = useState(true);
   const [me, setMe] = useState({ role: "guest" });
   const [tab, setTab] = useState("signup");
+  const [welcome, setWelcome] = useState(null); // lille velkomst til netop indloggede inviterede
   const [openLeagueId, setOpenLeagueId] = useState(null);
   const [theme, setTheme] = useState("dark");
   const [readNotifsMap, setReadNotifsMap] = useState({});
@@ -2901,9 +2902,9 @@ export default function App({ authEmail = null, onSignOut = null }) {
     const em = (email || "").trim().toLowerCase();
     if (!em) return false;
     const hit = (p) => (p.email || "").toLowerCase() === em;
-    for (const c of (container.clubs || [])) { const f = c.players.find(hit); if (f) { setMe(c.captainId === f.id ? { role: "captain", clubId: c.id, playerId: f.id } : { role: "player", playerId: f.id, teamId: c.id }); setTab("profile"); return true; } }
-    for (const lg of (container.leagues || [])) { const f = lg.players.find(hit); if (f) { setMe({ role: "player", playerId: f.id, teamId: f.teamId }); setTab("profile"); return true; } }
-    const sp = (container.players || []).find(hit); if (sp) { setMe({ role: "player", playerId: sp.id, teamId: null }); setTab("profile"); return true; }
+    for (const c of (container.clubs || [])) { const f = c.players.find(hit); if (f) { const cap = c.captainId === f.id; setMe(cap ? { role: "captain", clubId: c.id, playerId: f.id } : { role: "player", playerId: f.id, teamId: c.id }); setTab("profile"); setWelcome({ name: f.name, role: cap ? "kaptajn" : "spiller", team: c.name }); return true; } }
+    for (const lg of (container.leagues || [])) { const f = lg.players.find(hit); if (f) { setMe({ role: "player", playerId: f.id, teamId: f.teamId }); setTab("profile"); setWelcome({ name: f.name, role: "spiller", team: teamName(lg, f.teamId) }); return true; } }
+    const sp = (container.players || []).find(hit); if (sp) { setMe({ role: "player", playerId: sp.id, teamId: null }); setTab("profile"); setWelcome({ name: sp.name, role: "spiller", team: null }); return true; }
     return false;
   };
   // Når appen er logget ind via Firebase: match emailen til en person og log automatisk ind som dem.
@@ -3871,6 +3872,18 @@ export default function App({ authEmail = null, onSignOut = null }) {
       </nav>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {welcome && me.role !== "guest" && (
+          <div className="rounded-2xl p-4 flex items-start gap-3 relative overflow-hidden" style={{ background: THEME.heroGrad, color: "#fff" }}>
+            <div className="absolute inset-0 overflow-hidden pointer-events-none"><div className="absolute -right-8 -top-10 w-40 h-40 rounded-full" style={{ background: THEME.heroGlow }} /></div>
+            <div className="relative flex-1 min-w-0">
+              <div className="font-black text-lg leading-tight">Velkommen, {(welcome.name || "").split(" ")[0]}! 👋</div>
+              <div className="text-sm mt-0.5" style={{ color: THEME.gold }}>
+                Du er med{welcome.team ? <> på <b>{welcome.team}</b></> : null} som {welcome.role}. {welcome.role === "kaptajn" ? "Tilføj dine spillere under “Hold og spillere”." : "Følg med i kampe, stilling og præstationer — og svar, når du bliver indkaldt."}
+              </div>
+            </div>
+            <button onClick={() => setWelcome(null)} className="relative shrink-0 opacity-80 hover:opacity-100"><X size={18} /></button>
+          </div>
+        )}
         {quickCreate && quickCreate.mode === "ligaplan" && (() => {
           const lg = (container.leagues || []).find((l) => l.id === quickCreate.leagueId);
           const m = lg && lg.matches.find((x) => x.id === quickCreate.matchId);
@@ -6557,12 +6570,12 @@ function MyTeam({ state, update, updatePerson, teamId, rosterPeople = [], onReus
             <input value={newPlayer} onChange={(e) => setNewPlayer(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addPlayer()}
               placeholder="Spillerens navn" className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-44" />
-            <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)}
+            <input value={newEmail} onChange={(e) => setNewEmail(e.target.value)} type="email"
               onKeyDown={(e) => e.key === "Enter" && addPlayer()}
-              placeholder="Email (valgfri)" className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-56" />
-            <button onClick={addPlayer} className="bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-slate-900">Tilføj spiller</button>
+              placeholder="Spillerens email" className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-56" />
+            <button onClick={addPlayer} className="bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-indigo-800 flex items-center gap-1"><Plus size={14} /> Inviter spiller</button>
           </div>
-          <p className="text-xs text-slate-400 mt-2">Tilføj spillere med email og send dem en invitation, så de selv kan udfylde deres oplysninger og heatmap. Spillerens egne profilindstillinger redigeres kun af spilleren selv.</p>
+          <p className="text-xs text-slate-400 mt-2">Angiv spillerens email — det er den, de logger ind med, og så lander de direkte på holdet og kan udfylde deres egen profil. Spillerens egne profilindstillinger redigeres kun af spilleren selv.</p>
 
           {reusable.length > 0 && onReusePerson && (
             <div className="mt-4 border-t border-slate-100 pt-3">
@@ -10585,15 +10598,16 @@ function AddTeamForm({ onAdd }) {
   const submit = () => { if (!t.trim()) return; onAdd(t, cn, ce); setT(""); setCn(""); setCe(""); };
   return (
     <div className="mt-4 border-t border-slate-100 pt-4">
-      <div className="text-xs text-slate-500 mb-2">Tilføj hold</div>
+      <div className="text-sm font-semibold text-slate-700 mb-0.5">Inviter hold + kaptajn</div>
+      <p className="text-xs text-slate-500 mb-2">Opret holdet og angiv kaptajnens email. Kaptajnen logger bare ind med den email og lander direkte som kaptajn — og kan så selv invitere sine spillere.</p>
       <div className="flex flex-wrap gap-2 items-center">
         <input value={t} onChange={(e) => setT(e.target.value)} placeholder="Holdnavn"
           className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-44" />
         <input value={cn} onChange={(e) => setCn(e.target.value)} placeholder="Kaptajnens navn"
           className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-44" />
-        <input value={ce} onChange={(e) => setCe(e.target.value)} placeholder="Kaptajnens email"
+        <input value={ce} onChange={(e) => setCe(e.target.value)} type="email" placeholder="Kaptajnens email"
           className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-52" />
-        <button onClick={submit} className="bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-slate-900">Tilføj hold</button>
+        <button onClick={submit} disabled={!t.trim()} className="bg-indigo-700 disabled:opacity-40 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-indigo-800 flex items-center gap-1"><Plus size={14} /> Inviter hold</button>
       </div>
     </div>
   );

@@ -2651,6 +2651,16 @@ export default function App({ authEmail = null, onSignOut = null }) {
     setMe({ role: "guest" }); setTab("overview");
   };
 
+  // Ryd ALLE demo-/eksempeldata og start på en ren tavle. Beholder dig selv som bruger (admin),
+  // så du bliver logget ind. Kan kun kaldes af super-admin (knappen vises kun der).
+  const cleanStart = async () => {
+    const keep = meRecord ? [{ ...meRecord, teamId: null }] : [];
+    const c = { leagues: [], clubs: [], players: keep, friendlies: [], joinRequests: [], leagueAdmins: [], captainOffers: [], invitations: [], venues: [], activeLeagueId: null };
+    setContainer(c); await saveState(c);
+    if (keep[0]) setMe({ role: "player", playerId: keep[0].id, teamId: null });
+    setTab("ligaadmin");
+  };
+
   const logout = async () => {
     try { await window.storage.delete("padelliga-login", false); } catch (e) { /* ignorér */ }
     autoLoginDone = true; // undgå auto-login igen i denne indlæsning
@@ -3936,6 +3946,14 @@ export default function App({ authEmail = null, onSignOut = null }) {
             : <LigaModule current={myCurrentLeagues} past={myPastLeagues} myPersonId={myPersonId} activeLeagueId={container.activeLeagueId} onOpenLeague={(lid) => setOpenLeagueId(lid)} />;
         })()}
         {tab === "ligaadmin" && amLeagueAdmin && (
+          <div className="space-y-4">
+          {isSuperAdmin && (
+            <div className="rounded-2xl border border-rose-200 bg-white p-4">
+              <div className="text-sm font-bold text-slate-800 mb-1">Ryd demo-data</div>
+              <p className="text-xs text-slate-500 mb-3">Sletter ALLE nuværende ligaer, hold og spillere (eksempeldata) og starter på en ren tavle. Du beholder dit eget login. Kan ikke fortrydes.</p>
+              <button onClick={() => { if (typeof window !== "undefined" && window.confirm("Slet ALLE ligaer, hold og spillere og start forfra? Dette kan ikke fortrydes.")) cleanStart(); }} className="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">Ryd alt og start forfra</button>
+            </div>
+          )}
           <LeagueAdminPanel ownedLeagues={myOwnedLeagues} activeLeagueId={container.activeLeagueId} onSwitchQuiet={switchLeagueQuiet}
             tabs={[
               { id: "opsatning", label: "Opsætning", render: () => (
@@ -3950,6 +3968,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
               { id: "directory", label: "Hold og spillere", render: () => <Directory container={{ ...container, leagues: myOwnedLeagues, clubs: (container.clubs || []).filter((c) => myOwnedLeagues.some((l) => l.teams.some((t) => t.clubId === c.id))), players: [] }} onRenameTeam={renameTeamAdmin} /> },
               { id: "adgang", label: "Spillere & adgang", render: () => <LeagueAdminAccess container={container} leagueAdmins={container.leagueAdmins || []} onToggle={toggleLeagueAdmin} myPersonId={myPersonId} /> },
             ]} />
+          </div>
         )}
         {tab === "admin" && isAdmin && (
           <Admin state={state} update={update} reset={reset}

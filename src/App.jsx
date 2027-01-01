@@ -4858,6 +4858,7 @@ function LeagueDetail({ league, container, myPersonId, onReport, onBack, target,
                 <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
                   {age != null && chip(`🎂 ${age} år`)}
                   {p.hand === "left" ? chip("🫲 Venstre") : p.hand === "right" ? chip("🫱 Højre") : null}
+                  {p.side && chip(`↔ ${p.side === "left" ? "Venstre side" : p.side === "right" ? "Højre side" : "Begge sider"}`)}
                   {streak >= 2 && chip(`🔥 ${streak} i træk`)}
                 </div>
               </div>
@@ -8514,12 +8515,21 @@ function PlayerPage({ state, container, update, updatePerson, playerId, onRespon
             <ChevronRight size={16} className={`text-slate-400 transition-transform ${handOpen ? "rotate-90" : ""}`} />
           </button>
           {handOpen && (
-            <div className="mt-3 inline-flex rounded-lg border border-slate-200 overflow-hidden divide-x divide-slate-200 bg-white">
+            <div className="mt-3 flex flex-wrap gap-2">
               {[["right", "Højrehåndet"], ["left", "Venstrehåndet"]].map(([val, label]) => (
-                <button key={val} onClick={() => setField({ hand: p.hand === val ? null : val })} className={`px-3 py-1.5 text-sm font-medium ${p.hand === val ? "bg-indigo-700 text-white" : "text-slate-600 hover:bg-slate-50"}`}>{label}</button>
+                <button key={val} onClick={() => setField({ hand: p.hand === val ? null : val })} className={`px-3 py-1.5 text-sm font-semibold rounded-lg border ${p.hand === val ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`}>{label}</button>
               ))}
             </div>
           )}
+        </div>
+
+        <div className="mt-5 border-t border-slate-100 pt-4">
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-3">Favoritside på banen</span>
+          <div className="flex flex-wrap gap-2">
+            {[["left", "Venstre"], ["right", "Højre"], ["both", "Begge"]].map(([val, label]) => (
+              <button key={val} onClick={() => setField({ side: p.side === val ? null : val })} className={`px-3 py-1.5 text-sm font-semibold rounded-lg border ${p.side === val ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}`}>{label}</button>
+            ))}
+          </div>
         </div>
 
         <div className="mt-5 border-t border-slate-100 pt-4">

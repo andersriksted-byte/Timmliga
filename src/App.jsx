@@ -3961,7 +3961,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
   };
 
   return (
-    <div className={`fixed inset-0 flex flex-col overflow-hidden bg-slate-200 text-slate-800 ${theme === "dark" ? "pj-dark" : ""}`}>
+    <div className={`h-screen flex flex-col overflow-hidden bg-slate-200 text-slate-800 ${theme === "dark" ? "pj-dark" : ""}`} style={{ height: "100dvh" }}>
       <style>{DARK_CSS}</style>
       <UpdateBanner />
       {authEmail && me.role !== "guest" && <AddToHomeHint />}

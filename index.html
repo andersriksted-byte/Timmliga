@@ -23,14 +23,12 @@
     <!-- Tailwind (Play CDN). Nok til at komme i luften; kan skiftes til en Tailwind-build senere. -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-      html, body, #root { height: 100%; }
-      html, body { overflow: hidden; max-width: 100%; position: fixed; inset: 0; width: 100%; }
-      body { margin: 0; background: #ffffff; }
-      #root { height: 100%; }
+      html, body, #root { height: 100%; margin: 0; }
+      body { overflow: hidden; max-width: 100%; background: #ffffff; }
       * { min-width: 0; }
       /* Forhindr iOS i at zoome ind ved fokus på inputfelter (kræver >= 16px) */
       input, select, textarea { font-size: 16px; }
-      /* Ingen vandret/lodret gummibånd på siden — kun indholdsområdet scroller */
+      /* Ingen gummibånd på siden — kun indholdsområdet scroller */
       html, body { overscroll-behavior: none; }
     </style>
   </head>

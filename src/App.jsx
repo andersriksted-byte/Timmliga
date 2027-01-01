@@ -66,6 +66,9 @@ const STICKER_CSS = `
 .skin header .pointer-events-none{display:none !important;}
 .skin header .brand-logo{display:none !important;}
 .skin .hero-title{text-transform:uppercase !important;color:#101010 !important;text-shadow:3px 3px 0 #7bf03a, 6px 6px 0 #2f6bff;letter-spacing:-1.5px !important;font-size:50px !important;line-height:.86 !important;}
+.skin .nextmatch-card{background:#2f6bff !important;border:3px solid #101010 !important;box-shadow:6px 6px 0 #101010 !important;border-radius:8px !important;color:#fff !important;}
+.skin .nextmatch-card > .absolute{display:none !important;}
+.skin .nm-title{text-transform:uppercase !important;}
 .skin header .text-white{color:#101010 !important;}
 .skin header .font-black{background:#fff;border:3px solid #101010;box-shadow:4px 4px 0 #101010;border-radius:4px;padding:3px 12px;color:#101010 !important;transform:rotate(-2deg);display:inline-block;}
 .skin header .font-black span{color:#2f6bff !important;}
@@ -8134,7 +8137,7 @@ function PlayerHome({ container, myPersonId, myName, myInvites, incomingRequests
           const openHero = () => canPlan ? onPlanLeagueMatch(nextMatch.leagueId, nextMatch.matchId) : setDetailMatch({ leagueId: nextMatch.leagueId, matchId: nextMatch.matchId });
           return (
             <div onClick={openHero}
-              className="mt-4 rounded-[26px] p-5 text-white relative overflow-hidden cursor-pointer shadow-xl"
+              className="nextmatch-card mt-4 rounded-[26px] p-5 text-white relative overflow-hidden cursor-pointer shadow-xl"
               style={{ background: THEME.heroGrad, boxShadow: "0 18px 40px -16px rgba(26,17,66,0.7)" }}>
               <div className="absolute -right-10 -top-12 w-52 h-52 rounded-full" style={{ background: THEME.heroGlow }} />
               <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(180deg,transparent 55%,rgba(0,0,0,0.25))" }} />
@@ -8144,7 +8147,7 @@ function PlayerHome({ container, myPersonId, myName, myInvites, incomingRequests
                   {!nextMatch.awayDeclined && <span className="inline-flex items-center gap-1 bg-white/15 text-white text-xs font-semibold px-2.5 py-1 rounded-full">{heroStageLabels[stg]}</span>}
                 </div>
                 <div className="text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: THEME.gold }}>Din næste kamp</div>
-                <div className="text-[27px] font-black leading-[1.05] mt-1">{title}</div>
+                <div className="nm-title text-[27px] font-black leading-[1.05] mt-1">{title}</div>
                 {nextMatch.date && (
                   <div className="mt-3 flex items-center gap-2 text-sm flex-wrap">
                     <span className="inline-flex items-center gap-1.5 bg-white/15 rounded-full px-3 py-1.5 font-semibold"><CalendarClock size={13} /> {fmtDate(nextMatch.date)}</span>

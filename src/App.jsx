@@ -4112,27 +4112,27 @@ export default function App({ authEmail = null, onSignOut = null }) {
               </div>
             </div>
           )}
-          <nav className="shrink-0 z-[60] bg-white border-t border-slate-200" style={{ paddingBottom: "max(0.5rem, calc(env(safe-area-inset-bottom) - 1.5rem))" }}>
-            <div className="max-w-md mx-auto grid grid-cols-5 items-end">
+          <nav className="shrink-0 z-[60] px-4 pt-2" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+            <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-100 grid grid-cols-5 items-center px-1.5 py-2" style={{ boxShadow: "0 10px 30px -8px rgba(15,23,42,0.28), 0 2px 8px -2px rgba(15,23,42,0.12)" }}>
               {[
                 { key: "profile", label: "Forside", Icon: Home, onClick: () => setTab("profile"), active: tab === "profile" },
                 { key: "invitationer", label: "Invitationer", Icon: Mail, onClick: () => setTab("invitationer"), active: tab === "invitationer", badge: inviteCount },
               ].map(({ key, label, Icon, onClick, active, badge }) => (
-                <button key={key} onClick={onClick} className={`relative flex flex-col items-center gap-0.5 pt-2 pb-1 text-[10px] font-semibold ${active ? "text-indigo-700" : "text-slate-400"}`}>
-                  <Icon size={21} />{label}
-                  {badge > 0 && <span className="absolute top-1 right-[18%] min-w-4 h-4 px-1 bg-rose-500 rounded-full text-white text-[9px] font-bold grid place-items-center">{badge}</span>}
+                <button key={key} onClick={onClick} className={`relative flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold ${active ? "text-lime-700" : "text-slate-400"}`}>
+                  <Icon size={20} />{label}
+                  {badge > 0 && <span className="absolute top-0 right-[20%] min-w-4 h-4 px-1 bg-rose-500 rounded-full text-white text-[9px] font-bold grid place-items-center">{badge}</span>}
                 </button>
               ))}
               <div className="flex justify-center">
-                <button onClick={() => setBottomCreateOpen(true)} aria-label="Opret" className="-mt-5 w-14 h-14 rounded-full grid place-items-center shadow-lg" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Plus size={26} /></button>
+                <button onClick={() => setBottomCreateOpen(true)} aria-label="Opret" className="w-12 h-12 rounded-full grid place-items-center shadow-md" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Plus size={24} /></button>
               </div>
               {[
                 { key: "myteams", label: "Hold", Icon: Shirt, onClick: () => setTab("myteams"), active: tab === "myteams" },
                 { key: "notif", label: "Notifik.", Icon: Bell, onClick: () => setNotifOpen((o) => !o), active: false, badge: notifUnread },
               ].map(({ key, label, Icon, onClick, active, badge }) => (
-                <button key={key} onClick={onClick} className={`relative flex flex-col items-center gap-0.5 pt-2 pb-1 text-[10px] font-semibold ${active ? "text-indigo-700" : "text-slate-400"}`}>
-                  <Icon size={21} />{label}
-                  {badge > 0 && <span className="absolute top-1 right-[18%] min-w-4 h-4 px-1 bg-rose-500 rounded-full text-white text-[9px] font-bold grid place-items-center">{badge}</span>}
+                <button key={key} onClick={onClick} className={`relative flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold ${active ? "text-lime-700" : "text-slate-400"}`}>
+                  <Icon size={20} />{label}
+                  {badge > 0 && <span className="absolute top-0 right-[20%] min-w-4 h-4 px-1 bg-rose-500 rounded-full text-white text-[9px] font-bold grid place-items-center">{badge}</span>}
                 </button>
               ))}
             </div>

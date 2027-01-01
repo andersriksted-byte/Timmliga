@@ -47,7 +47,8 @@ const STICKER_CSS = `
 .skin, .skin .bg-slate-200{background-color:#ffdf3d !important;}
 .skin{background-image:radial-gradient(rgba(0,0,0,.06) 1.5px,transparent 1.6px) !important;background-size:15px 15px !important;background-attachment:fixed !important;}
 .skin h1,.skin h2,.skin h3,.skin .font-black{font-family:'Archivo Black',sans-serif !important;letter-spacing:-.5px;}
-.skin .bg-white{background:#ffffff !important;border:3px solid #101010 !important;box-shadow:4px 4px 0 #101010 !important;border-radius:16px !important;}
+.skin .bg-white{background:#ffffff !important;border:3px solid #101010 !important;box-shadow:4px 4px 0 #101010 !important;border-radius:8px !important;}
+.skin .rounded-2xl,.skin .rounded-xl,.skin .rounded-3xl{border-radius:8px !important;}
 .skin .bg-slate-50{background:#fff7d6 !important;}
 .skin .bg-slate-100{background:#fff !important;border:2px solid #101010 !important;}
 .skin .rounded-full{border-radius:999px !important;}
@@ -59,14 +60,15 @@ const STICKER_CSS = `
 .skin .bg-amber-50,.skin .bg-rose-50,.skin .bg-indigo-50{background:#fff !important;}
 .skin .text-indigo-600,.skin .text-indigo-700,.skin .text-indigo-800,.skin .text-indigo-900{color:#2f6bff !important;}
 .skin .border-slate-100,.skin .border-slate-200,.skin .border-slate-300{border-color:#101010 !important;}
-.skin input,.skin select,.skin textarea{border:2.5px solid #101010 !important;border-radius:10px !important;background:#fff !important;}
+.skin input,.skin select,.skin textarea{border:2.5px solid #101010 !important;border-radius:6px !important;background:#fff !important;}
 .skin .pill-sticker{border:2px solid #101010 !important;box-shadow:2px 2px 0 #101010 !important;}
 .skin header{background:#ffdf3d !important;color:#101010 !important;border-bottom:3px solid #101010 !important;background-image:radial-gradient(rgba(0,0,0,.06) 1.5px,transparent 1.6px) !important;background-size:15px 15px !important;}
 .skin header .pointer-events-none{display:none !important;}
+.skin header .brand-logo{display:none !important;}
 .skin header .text-white{color:#101010 !important;}
-.skin header .font-black{background:#fff;border:3px solid #101010;box-shadow:4px 4px 0 #101010;border-radius:10px;padding:2px 12px;color:#101010 !important;transform:rotate(-2deg);display:inline-block;}
+.skin header .font-black{background:#fff;border:3px solid #101010;box-shadow:4px 4px 0 #101010;border-radius:4px;padding:3px 12px;color:#101010 !important;transform:rotate(-2deg);display:inline-block;}
 .skin header .font-black span{color:#2f6bff !important;}
-.skin header .profile-trigger{background:#ff5cc8 !important;border:3px solid #101010 !important;box-shadow:3px 3px 0 #101010 !important;border-radius:12px !important;}
+.skin header .profile-trigger{background:#ff5cc8 !important;border:3px solid #101010 !important;box-shadow:3px 3px 0 #101010 !important;border-radius:4px !important;transform:rotate(2deg);}
 .skin header .profile-trigger *{color:#101010 !important;}
 `;
 
@@ -4041,7 +4043,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
         <div className="relative max-w-md mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-2">
           {!isGuest ? (
             <div className="flex items-center gap-2 shrink-0">
-              <span className="w-8 h-8 grid place-items-center rounded-xl shrink-0" style={{ background: THEME.goldGrad, color: THEME.goldText }}><Trophy size={18} /></span>
+              <span className="brand-logo w-8 h-8 grid place-items-center rounded-xl shrink-0" style={{ background: THEME.goldGrad, color: THEME.goldText }}><Trophy size={18} /></span>
               <span className="font-black text-xl leading-none tracking-tight">Timm<span style={{ color: THEME.gold }}>Liga</span></span>
             </div>
           ) : <div />}
@@ -5274,8 +5276,17 @@ function RoleBadge({ role, className = "" }) {
 function ProfileMenu({ avatar, name, role, theme, onToggleTheme, skin, onSetSkin, onProfile, onAvailability, onTeams, onOpslag, onLeagues, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onCreateAmericano, onOngoing, onInvite, onApplyCaptain, onApplyAdmin, pendingCaptain, pendingAdmin, onLogout }) {
   const [open, setOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const firstName = (name || "").trim().split(/\s+/)[0] || (name || "");
   return (
     <div className="relative">
+      {skin === "sticker" ? (
+        <button onClick={() => setOpen((o) => !o)} className="profile-trigger profile-sticker" style={{ fontFamily: "'Archivo Black',sans-serif", padding: "7px 14px", lineHeight: 1.04 }}>
+          <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+            <span style={{ fontSize: 16, textTransform: "uppercase", color: "#101010", letterSpacing: "-.3px" }}>{firstName}</span>
+            {role && <span style={{ fontSize: 11, textTransform: "uppercase", color: "#101010" }}>{role}</span>}
+          </span>
+        </button>
+      ) : (
       <button onClick={() => setOpen((o) => !o)} className="profile-trigger flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl pl-1 pr-2 py-1">
         <span className="w-8 h-8 rounded-full overflow-hidden bg-lime-400 grid place-items-center text-base shrink-0">
           {avatar ? (String(avatar).startsWith("data:") ? <img src={avatar} alt="" className="w-full h-full object-cover" /> : <span>{avatar}</span>) : <span className="text-indigo-950 font-bold text-sm">{(name || "?").slice(0, 1).toUpperCase()}</span>}
@@ -5286,6 +5297,7 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, skin, onSetSkin
         </span>
         <ChevronRight size={14} className="rotate-90 text-white/60 shrink-0" />
       </button>
+      )}
       {open && (
         <>
           <div className="fixed inset-0 z-20" onClick={() => { setOpen(false); setCreateOpen(false); }} />

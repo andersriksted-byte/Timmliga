@@ -3472,6 +3472,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
   const [createMenuOpen, setCreateMenuOpen] = useState(false);
   const [teamModal, setTeamModal] = useState(false);
   const [inviteModal, setInviteModal] = useState(false);
+  const [leagueCreateIntent, setLeagueCreateIntent] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [bottomCreateOpen, setBottomCreateOpen] = useState(false);
 
@@ -4126,7 +4127,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
             {(isCaptain || isPlayer) && <NotificationBell variant="bottom" open={notifOpen} onOpenChange={setNotifOpen} items={notifItems} onApprove={acceptJoinRequest} onDecline={declineJoinRequest} readIds={myReadNotifs} onRead={markNotifRead} onGo={notifGo} />}
             {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} role={roleLabel} theme={theme}
               onApplyCaptain={canApplyCaptain ? () => applyForCaptain() : null} onApplyAdmin={canApplyAdmin ? () => requestRole("admin") : null}
-              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} skin={skin} onSetSkin={chooseSkin} onProfile={() => setTab("myself")} onTeams={myPersonId ? () => setTab("myteams") : null} onOpslag={() => setTab("opslagstavle")} onLeagues={(myCurrentLeagues.length > 0 || myPastLeagues.length > 0) ? () => setTab("ligaer") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onInvite={() => setInviteModal(true)} onLogout={logout} />}
+              pendingCaptain={pendingCaptainReq} pendingAdmin={pendingAdminReq} onToggleTheme={toggleTheme} skin={skin} onSetSkin={chooseSkin} onProfile={() => setTab("myself")} onTeams={myPersonId ? () => setTab("myteams") : null} onOpslag={() => setTab("opslagstavle")} onLeagues={(myCurrentLeagues.length > 0 || myPastLeagues.length > 0) ? () => setTab("ligaer") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => { setLeagueCreateIntent(true); setTab("ligaadmin"); } : null} onCreateAmericano={() => setTab("americano")} onOngoing={() => setTab("igangvaerende")} onInvite={() => setInviteModal(true)} onLogout={logout} />}
           </div>
         </div>
         {!authEmail && (
@@ -4252,7 +4253,8 @@ export default function App({ authEmail = null, onSignOut = null }) {
                   onStartLeague={startLeague} onDeleteLeague={deleteLeague} onReuseTeam={reuseTeamIntoActive}
                   onOpenForRegistration={openForRegistration} onSetRegistrationDeadline={setRegistrationDeadline}
                   onArchiveLeague={archiveLeague} onCopyLeague={copyLeague} onRunAnotherRound={runAnotherRound} onFinishLeague={finishLeague}
-                  onCreateClub={createClub} onDeleteClub={deleteClub} onUpdateClub={updateClub} hideDemo />
+                  onCreateClub={createClub} onDeleteClub={deleteClub} onUpdateClub={updateClub} hideDemo
+                  openCreate={leagueCreateIntent} onOpenedCreate={() => setLeagueCreateIntent(false)} />
               ) },
               { id: "overblik", label: "Liga overblik", render: () => <LeaguePrograms container={{ ...container, leagues: myOwnedLeagues }} /> },
               { id: "directory", label: "Hold og spillere", render: () => <Directory container={{ ...container, leagues: myOwnedLeagues, clubs: (container.clubs || []).filter((c) => myOwnedLeagues.some((l) => l.teams.some((t) => t.clubId === c.id))), players: [] }} onRenameTeam={renameTeamAdmin} /> },
@@ -10741,7 +10743,7 @@ function InviteClubsPicker({ container, state, update, onUpdateClub }) {
   );
 }
 
-function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, onStartLeague, onDeleteLeague, onReuseTeam, onOpenForRegistration, onSetRegistrationDeadline, onArchiveLeague, onCopyLeague, onRunAnotherRound, onFinishLeague, onCreateClub, onDeleteClub, onUpdateClub, hideDemo }) {
+function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, onStartLeague, onDeleteLeague, onReuseTeam, onOpenForRegistration, onSetRegistrationDeadline, onArchiveLeague, onCopyLeague, onRunAnotherRound, onFinishLeague, onCreateClub, onDeleteClub, onUpdateClub, hideDemo, openCreate, onOpenedCreate }) {
   const noLeague = !state;
   state = state || { id: "__new__", name: "Ny liga", status: "draft", config: { ...DEFAULT_CONFIG }, teams: [], players: [], matches: [], roundDeadlines: {}, currentRound: 1, minTeams: null, maxTeams: null, registrationDeadline: null, proposalDeadline: null, responseDeadline: null };
   const cfg = state.config;
@@ -10765,6 +10767,8 @@ function Admin({ state, update, reset, container, onAddLeague, onSwitchLeague, o
   const [showCreate, setShowCreate] = useState(noLeague);
   const [statusFilter, setStatusFilter] = useState("all");
   const [editing, setEditing] = useState(false);
+  // Åbn opret-formularen direkte, når man kom fra "Opret liga" i profilmenuen
+  useEffect(() => { if (openCreate) { setShowCreate(true); setEditing(false); onOpenedCreate && onOpenedCreate(); } }, [openCreate]);
   const [minInput, setMinInput] = useState(state.minTeams != null ? String(state.minTeams) : "");
   const [maxInput, setMaxInput] = useState(state.maxTeams != null ? String(state.maxTeams) : "");
   const [teamsErr, setTeamsErr] = useState("");

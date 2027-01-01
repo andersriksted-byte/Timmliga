@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Trophy, Plus, X, ChevronLeft, ChevronDown, ChevronUp, Shuffle, Users, Zap, Trash2, Check, Info } from "lucide-react";
 
 // ── Skemalægning ───────────────────────────────────────────────────────────
@@ -211,7 +211,11 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
   const [finalPairing, setFinalPairing] = useState("1-2");
   const [showFinalInfo, setShowFinalInfo] = useState(false);
   const [endMode, setEndMode] = useState("open"); // open | rounds
-  const [plannedRounds, setPlannedRounds] = useState(5);
+  // Alle-mod-alle kræver (antal spillere − 1) runder; med fyldte baner = 4×baner spillere → 4×baner − 1
+  const suggestedRounds = Math.max(1, 4 * courts - 1);
+  const [plannedRounds, setPlannedRounds] = useState(suggestedRounds);
+  // Forvælg antal runder ud fra antal baner (kan stadig rettes manuelt)
+  useEffect(() => { setPlannedRounds(Math.max(1, 4 * courts - 1)); }, [courts]);
   const [visibility, setVisibility] = useState("participants"); // me | participants | all
   const [othersCanEdit, setOthersCanEdit] = useState(false);
   const [players, setPlayers] = useState([]); // {id, name}

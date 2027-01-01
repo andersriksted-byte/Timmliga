@@ -62,14 +62,11 @@ const STICKER_CSS = `
 .skin .border-slate-100,.skin .border-slate-200,.skin .border-slate-300{border-color:#101010 !important;}
 .skin input,.skin select,.skin textarea{border:2.5px solid #101010 !important;border-radius:2px !important;background:#fff !important;}
 .skin .pill-sticker{border:2px solid #101010 !important;box-shadow:2px 2px 0 #101010 !important;}
-.skin main .bg-white:nth-of-type(odd){transform:rotate(-0.8deg);}
-.skin main .bg-white:nth-of-type(even){transform:rotate(0.9deg);}
-.skin main .bg-white .bg-white{transform:none !important;}
 .skin header{background:#ffdf3d !important;color:#101010 !important;border-bottom:3px solid #101010 !important;background-image:radial-gradient(rgba(0,0,0,.06) 1.5px,transparent 1.6px) !important;background-size:15px 15px !important;}
 .skin header .pointer-events-none{display:none !important;}
 .skin header .brand-logo{display:none !important;}
 .skin .hero-title{text-transform:uppercase !important;color:#101010 !important;text-shadow:3px 3px 0 #7bf03a, 6px 6px 0 #2f6bff;letter-spacing:-1.5px !important;font-size:50px !important;line-height:.86 !important;}
-.skin .nextmatch-card{background:#2f6bff !important;border:3px solid #101010 !important;box-shadow:9px 9px 0 #101010 !important;border-radius:2px !important;color:#fff !important;transform:rotate(-1.2deg);}
+.skin .nextmatch-card{background:#2f6bff !important;border:3px solid #101010 !important;box-shadow:7px 7px 0 #101010 !important;border-radius:2px !important;color:#fff !important;}
 .skin .nextmatch-card > .absolute{display:none !important;}
 .skin .nm-title{text-transform:uppercase !important;}
 .skin .sticker-modal .uppercase{font-family:'Archivo Black',sans-serif !important;color:#101010 !important;letter-spacing:.2px !important;}

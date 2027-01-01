@@ -555,7 +555,6 @@ function Play({ t, onBack, onUpdate, canEdit = true }) {
                       ))}
                     </tbody>
                   </table>
-                  <p className="text-[11px] text-slate-400 mt-2 px-1">Tallene viser point i den enkelte runde. “I alt” er summen.</p>
                 </div>
               );
             })()}

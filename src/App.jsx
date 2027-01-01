@@ -4016,23 +4016,6 @@ export default function App({ authEmail = null, onSignOut = null }) {
       )}
 
       <main className="flex-1 min-h-0 overflow-y-auto w-full max-w-md mx-auto px-4 sm:px-6 py-6 space-y-6" style={{ WebkitOverflowScrolling: "touch" }}>
-        {quickCreate && quickCreate.mode === "ligaplan" && (() => {
-          const lg = (container.leagues || []).find((l) => l.id === quickCreate.leagueId);
-          const m = lg && lg.matches.find((x) => x.id === quickCreate.matchId);
-          if (!lg || !m) return null;
-          const homeTeam = lg.teams.find((t) => t.id === m.home);
-          const awayTeam = lg.teams.find((t) => t.id === m.away);
-          const homeClub = (container.clubs || []).find((c) => c.id === homeTeam?.clubId);
-          const awayClub = (container.clubs || []).find((c) => c.id === awayTeam?.clubId);
-          const cfg = lg.config || {};
-          const teamObj = homeClub ? { id: homeClub.id, name: homeClub.name, players: homeClub.players, venues: homeClub.venues || [] } : { id: m.home, name: teamName(lg, m.home), players: [], venues: [] };
-          const oppObj = awayClub ? { id: awayClub.id, name: awayClub.name, players: awayClub.players || [] } : { id: m.away, name: teamName(lg, m.away), players: [] };
-          return <CreateModal mode="kamp" ligaMatch={{ leagueId: lg.id, matchId: m.id, teamName: teamName(lg, m.home), opponentName: teamName(lg, m.away), opponentClubId: oppObj.id, maxPlayers: cfg.teamSize || (cfg.playersPerTeam ? cfg.playersPerTeam * 2 : 4), playByDeadline: (lg.roundDeadlines || {})[m.round] || lg.responseDeadline || null }} teams={[teamObj]} allClubs={[oppObj]} myPersonId={myPersonId} onClose={() => setQuickCreate(null)} onPlanLeague={planLeagueMatch} onCreateVenue={addClubVenue} />;
-        })()}
-        {quickCreate && quickCreate.mode === "ligakamp" && <LigakampPickerModal container={container} myPersonId={myPersonId} onOpenMatch={(lid, mid) => setQuickCreate({ mode: "ligaplan", leagueId: lid, matchId: mid })} onClose={() => setQuickCreate(null)} />}
-        {quickCreate && quickCreate.mode !== "ligakamp" && quickCreate.mode !== "ligaplan" && <CreateModal mode={quickCreate.mode} initialKind={quickCreate.kind} teams={myCreateTeams} allClubs={container.clubs || []} myPersonId={myPersonId} onClose={() => setQuickCreate(null)} onCreatePost={createQuickPost} onCreateMatch={createQuickMatch} onCreateVenue={addClubVenue} />}
-        {teamModal && <CreateTeamModal onClose={() => setTeamModal(false)} onCreateTeam={createTeamAsPlayer} onJoinByCode={joinTeamByCodeOnly} />}
-        {inviteModal && <InviteModal onClose={() => setInviteModal(false)} inviterName={meName} />}
         {tab === "signup" && me.role === "guest" && (
           <Landing container={container} onLogin={loginWithCredentials} authEmail={authEmail}
             signupProps={{ container, authEmail, onSignupPlayer: signupAsPlayer, onCreateTeam: signupCreateTeam, onJoinTeam: signupJoinTeam, onRegister: registerClubInLeague, onFinishCaptain: loginAsCaptain }} />
@@ -4106,7 +4089,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
               <div className="bg-white w-full max-w-md rounded-t-2xl p-3 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
                 <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-3" />
                 <div className="text-xs font-semibold text-slate-400 uppercase tracking-wide px-2 mb-1">Opret</div>
-                <button onClick={() => { setBottomCreateOpen(false); setQuickCreate({ mode: "kamp", kind: "training" }); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><CalendarClock size={17} className="text-lime-600" /> Individuel kamp</button>
+                <button onClick={() => { setBottomCreateOpen(false); setQuickCreate({ mode: "kamp", kind: "training" }); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><CalendarClock size={17} className="text-lime-600" /> Træningskamp</button>
                 <button onClick={() => { setBottomCreateOpen(false); setTab("americano"); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Zap size={17} className="text-lime-600" /> Americano / Mexicano-turnering</button>
                 {isCaptain && myCurrentLeagues.length > 0 && <button onClick={() => { setBottomCreateOpen(false); setQuickCreate({ mode: "ligakamp" }); }} className="w-full text-left px-3 py-3 text-sm rounded-xl hover:bg-slate-50 flex items-center gap-3"><Trophy size={17} className="text-amber-500" /> Turneringskamp <span className="text-xs text-slate-400">· efter turneringens rammer</span></button>}
               </div>
@@ -4139,6 +4122,27 @@ export default function App({ authEmail = null, onSignOut = null }) {
           </nav>
         </>
       )}
+
+      {/* Overlay-modaler — uden for scroll-området, så de ikke klippes */}
+      <div className="relative z-[90]">
+        {quickCreate && quickCreate.mode === "ligaplan" && (() => {
+          const lg = (container.leagues || []).find((l) => l.id === quickCreate.leagueId);
+          const m = lg && lg.matches.find((x) => x.id === quickCreate.matchId);
+          if (!lg || !m) return null;
+          const homeTeam = lg.teams.find((t) => t.id === m.home);
+          const awayTeam = lg.teams.find((t) => t.id === m.away);
+          const homeClub = (container.clubs || []).find((c) => c.id === homeTeam?.clubId);
+          const awayClub = (container.clubs || []).find((c) => c.id === awayTeam?.clubId);
+          const cfg = lg.config || {};
+          const teamObj = homeClub ? { id: homeClub.id, name: homeClub.name, players: homeClub.players, venues: homeClub.venues || [] } : { id: m.home, name: teamName(lg, m.home), players: [], venues: [] };
+          const oppObj = awayClub ? { id: awayClub.id, name: awayClub.name, players: awayClub.players || [] } : { id: m.away, name: teamName(lg, m.away), players: [] };
+          return <CreateModal mode="kamp" ligaMatch={{ leagueId: lg.id, matchId: m.id, teamName: teamName(lg, m.home), opponentName: teamName(lg, m.away), opponentClubId: oppObj.id, maxPlayers: cfg.teamSize || (cfg.playersPerTeam ? cfg.playersPerTeam * 2 : 4), playByDeadline: (lg.roundDeadlines || {})[m.round] || lg.responseDeadline || null }} teams={[teamObj]} allClubs={[oppObj]} myPersonId={myPersonId} onClose={() => setQuickCreate(null)} onPlanLeague={planLeagueMatch} onCreateVenue={addClubVenue} />;
+        })()}
+        {quickCreate && quickCreate.mode === "ligakamp" && <LigakampPickerModal container={container} myPersonId={myPersonId} onOpenMatch={(lid, mid) => setQuickCreate({ mode: "ligaplan", leagueId: lid, matchId: mid })} onClose={() => setQuickCreate(null)} />}
+        {quickCreate && quickCreate.mode !== "ligakamp" && quickCreate.mode !== "ligaplan" && <CreateModal mode={quickCreate.mode} initialKind={quickCreate.kind} teams={myCreateTeams} allClubs={container.clubs || []} myPersonId={myPersonId} onClose={() => setQuickCreate(null)} onCreatePost={createQuickPost} onCreateMatch={createQuickMatch} onCreateVenue={addClubVenue} />}
+        {teamModal && <CreateTeamModal onClose={() => setTeamModal(false)} onCreateTeam={createTeamAsPlayer} onJoinByCode={joinTeamByCodeOnly} />}
+        {inviteModal && <InviteModal onClose={() => setInviteModal(false)} inviterName={meName} />}
+      </div>
 
     </div>
   );

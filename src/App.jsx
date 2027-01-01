@@ -8428,6 +8428,7 @@ function PlayerPage({ state, container, update, updatePerson, playerId, onRespon
   const [ratingOpen, setRatingOpen] = useState(true);
   const [availOpen, setAvailOpen] = useState(show === "availability");
   const [pwMsg, setPwMsg] = useState("");
+  const [editing, setEditing] = useState(false);
   let p = state.players.find((x) => x.id === playerId);
   let teamNm = p ? teamName(state, p.teamId) : null;
   if (!p && container) {
@@ -8478,8 +8479,43 @@ function PlayerPage({ state, container, update, updatePerson, playerId, onRespon
   return (
     <div className="space-y-6">
 
-      {show !== "availability" && (
-      <Section title="Mine oplysninger" icon={Users}>
+      {show !== "availability" && (() => {
+        const handLbl = p.hand === "right" ? "Højrehåndet" : p.hand === "left" ? "Venstrehåndet" : "—";
+        const sideLbl = p.side === "left" ? "Venstre" : p.side === "right" ? "Højre" : p.side === "both" ? "Begge" : "—";
+        const birthLbl = p.birthDate ? new Date(p.birthDate + "T00:00:00").toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" }) : "—";
+        const phoneLbl = p.phone ? p.phone.replace(/(\d{2})(?=\d)/g, "$1 ").trim() : "—";
+        const addrParts = [p.street, [p.zip, p.city].filter(Boolean).join(" ")].filter(Boolean);
+        const addrLbl = addrParts.length ? addrParts.join(", ") : "—";
+        const SummaryRow = ({ label, value }) => (
+          <div className="flex items-baseline justify-between gap-3 py-2 border-b border-slate-100 last:border-0">
+            <span className="text-xs text-slate-500 shrink-0">{label}</span>
+            <span className="text-sm font-semibold text-slate-800 text-right min-w-0 truncate">{value}</span>
+          </div>
+        );
+        return (
+      <Section title="Mine oplysninger" icon={Users}
+        right={<button onClick={() => { setEditing((e) => !e); setPwOpen(false); setPwMsg(""); }} className={`flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-lg ${editing ? "bg-lime-600 text-white hover:bg-lime-700" : "bg-indigo-700 text-white hover:bg-indigo-800"}`}>{editing ? <><Check size={15} /> Færdig</> : <><Settings size={15} /> Rediger</>}</button>}>
+        {!editing && (
+          <div>
+            <div className="flex items-center gap-4 mb-3">
+              <div className="w-16 h-16 rounded-full overflow-hidden bg-indigo-100 text-indigo-800 grid place-items-center text-2xl font-bold shrink-0">
+                {p.avatar ? (String(p.avatar).startsWith("data:") ? <img src={p.avatar} alt="" className="w-full h-full object-cover" /> : <span>{p.avatar}</span>) : <span>{(p.name || "?").trim().charAt(0).toUpperCase()}</span>}
+              </div>
+              <div className="min-w-0">
+                <div className="font-black text-lg text-slate-900 truncate">{p.name || "—"}</div>
+                <div className="text-sm text-slate-500 truncate">{p.email || ""}</div>
+              </div>
+            </div>
+            <SummaryRow label="Mobilnummer" value={phoneLbl} />
+            <SummaryRow label="Fødselsdato" value={birthLbl} />
+            <SummaryRow label="Spillehånd" value={handLbl} />
+            <SummaryRow label="Favoritside" value={sideLbl} />
+            <SummaryRow label="Spilleniveau" value={p.rating != null && p.rating !== "" ? String(p.rating) : "—"} />
+            <SummaryRow label="Adresse" value={addrLbl} />
+            <p className="text-xs text-slate-400 mt-3">Tryk på <b>Rediger</b> øverst for at ændre dine oplysninger.</p>
+          </div>
+        )}
+        {editing && (<>
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
             <label className="text-xs text-slate-500 block mb-1">Fornavn</label>
@@ -8642,9 +8678,11 @@ function PlayerPage({ state, container, update, updatePerson, playerId, onRespon
             </div>
           )}
         </div>
+        </>)}
 
       </Section>
-      )}
+      );
+      })()}
 
       {show !== "info" && (
       <Section title="Min tilgængelighed (heatmap)" icon={CalendarClock} onTitleClick={() => setAvailOpen((o) => !o)}

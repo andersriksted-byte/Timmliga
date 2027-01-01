@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Trophy, Plus, X, ChevronLeft, Shuffle, Users, Zap, Trash2, Check } from "lucide-react";
+import { Trophy, Plus, X, ChevronLeft, Shuffle, Users, Zap, Trash2, Check, Info } from "lucide-react";
 
 // ── Skemalægning ───────────────────────────────────────────────────────────
 // Del spillere i grupper af 4 pr. bane pr. runde, og variér makkere pr. runde.
@@ -137,6 +137,7 @@ function Setup({ container, currentUserName, onCancel, onCreate }) {
   const [points, setPoints] = useState(24);
   const [courts, setCourts] = useState(1);
   const [finalPairing, setFinalPairing] = useState("1-2");
+  const [showFinalInfo, setShowFinalInfo] = useState(false);
   const [players, setPlayers] = useState([]); // {id, name}
   const [manual, setManual] = useState("");
 
@@ -195,13 +196,16 @@ function Setup({ container, currentUserName, onCancel, onCreate }) {
         </div>
 
         <div>
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-1">Slutrunde (parring efter stilling)</span>
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1 flex items-center gap-1.5">
+            Slutrunde (parring efter stilling)
+            <button type="button" onClick={() => setShowFinalInfo((v) => !v)} aria-label="Info om slutrunde" className="text-slate-400 hover:text-slate-700"><Info size={14} /></button>
+          </span>
           <div className="flex flex-wrap gap-2">
             {[["1-2", "1 & 2 mod 3 & 4"], ["1-3", "1 & 3 mod 2 & 4"], ["1-4", "1 & 4 mod 2 & 3"]].map(([v, lbl]) => (
               <button key={v} onClick={() => setFinalPairing(v)} className={`px-3 py-1.5 text-sm font-semibold rounded-lg border ${finalPairing === v ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-600 border-slate-200"}`}>{lbl}</button>
             ))}
           </div>
-          <p className="text-xs text-slate-400 mt-1">Turneringen kører løbende — du trykker selv “Sidste runde”, når I vil afslutte.</p>
+          {showFinalInfo && <p className="text-xs text-slate-400 mt-1">Turneringen kører løbende — du trykker selv “Sidste runde”, når I vil afslutte.</p>}
         </div>
       </div>
 

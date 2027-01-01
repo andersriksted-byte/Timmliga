@@ -40,6 +40,28 @@ const DARK_CSS = `
 .hero-accent{color:#4d7c0f;}
 .pj-dark .hero-accent{color:#C6F24E !important;}
 `;
+
+// Sticker Collage-skin (lyst tema). Re-skinner de fælles Tailwind-klasser.
+const STICKER_CSS = `
+.skin{font-family:'Archivo',-apple-system,BlinkMacSystemFont,sans-serif;}
+.skin, .skin .bg-slate-200{background-color:#ffdf3d !important;}
+.skin{background-image:radial-gradient(rgba(0,0,0,.06) 1.5px,transparent 1.6px) !important;background-size:15px 15px !important;background-attachment:fixed !important;}
+.skin h1,.skin h2,.skin h3,.skin .font-black{font-family:'Archivo Black',sans-serif !important;letter-spacing:-.5px;}
+.skin .bg-white{background:#ffffff !important;border:3px solid #101010 !important;box-shadow:4px 4px 0 #101010 !important;border-radius:16px !important;}
+.skin .bg-slate-50{background:#fff7d6 !important;}
+.skin .bg-slate-100{background:#fff !important;border:2px solid #101010 !important;}
+.skin .rounded-full{border-radius:999px !important;}
+.skin .shadow-sm,.skin .shadow,.skin .shadow-lg,.skin .shadow-xl{box-shadow:4px 4px 0 #101010 !important;}
+.skin .bg-indigo-600,.skin .bg-indigo-700,.skin .bg-indigo-800,.skin .bg-indigo-900{background:#2f6bff !important;color:#fff !important;border:2px solid #101010 !important;box-shadow:3px 3px 0 #101010 !important;}
+.skin .bg-indigo-600 *,.skin .bg-indigo-700 *{color:#fff !important;}
+.skin .bg-lime-500,.skin .bg-lime-600,.skin .bg-lime-700{background:#7bf03a !important;color:#101010 !important;border:2px solid #101010 !important;box-shadow:3px 3px 0 #101010 !important;}
+.skin .bg-lime-50,.skin .bg-lime-100{background:#eaf7c4 !important;border:2px solid #101010 !important;}
+.skin .bg-amber-50,.skin .bg-rose-50,.skin .bg-indigo-50{background:#fff !important;}
+.skin .text-indigo-600,.skin .text-indigo-700,.skin .text-indigo-800,.skin .text-indigo-900{color:#2f6bff !important;}
+.skin .border-slate-100,.skin .border-slate-200,.skin .border-slate-300{border-color:#101010 !important;}
+.skin input,.skin select,.skin textarea{border:2.5px solid #101010 !important;border-radius:10px !important;background:#fff !important;}
+.skin .pill-sticker{border:2px solid #101010 !important;box-shadow:2px 2px 0 #101010 !important;}
+`;
 const JS_DAY_TO_KEY = ["Søn", "Man", "Tir", "Ons", "Tor", "Fre", "Lør"]; // getDay() -> nøgle
 const BLOCKS = [
   "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00",
@@ -3961,8 +3983,9 @@ export default function App({ authEmail = null, onSignOut = null }) {
   };
 
   return (
-    <div className={`h-screen flex flex-col overflow-hidden bg-slate-200 text-slate-800 ${theme === "dark" ? "pj-dark" : ""}`} style={{ height: "100dvh" }}>
+    <div className={`h-screen flex flex-col overflow-hidden bg-slate-200 text-slate-800 ${theme === "dark" ? "pj-dark" : "skin"}`} style={{ height: "100dvh" }}>
       <style>{DARK_CSS}</style>
+      <style>{STICKER_CSS}</style>
       <UpdateBanner />
       {authEmail && me.role !== "guest" && <AddToHomeHint />}
       {/* Topbjælke */}
@@ -4096,26 +4119,27 @@ export default function App({ authEmail = null, onSignOut = null }) {
             </div>
           )}
           <nav className="shrink-0 z-[60] px-4 pt-2" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-            <div className="max-w-md mx-auto bg-white rounded-3xl border border-slate-100 grid grid-cols-5 items-center px-1.5 py-2" style={{ boxShadow: "0 10px 30px -8px rgba(15,23,42,0.28), 0 2px 8px -2px rgba(15,23,42,0.12)" }}>
+            <div className="max-w-md mx-auto bg-white grid grid-cols-5 items-end px-1.5 py-2">
               {[
-                { key: "profile", label: "Forside", Icon: Home, onClick: () => setTab("profile"), active: tab === "profile" },
-                { key: "invitationer", label: "Invitationer", Icon: Mail, onClick: () => setTab("invitationer"), active: tab === "invitationer", badge: inviteCount },
-              ].map(({ key, label, Icon, onClick, active, badge }) => (
-                <button key={key} onClick={onClick} className={`relative flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold ${active ? "text-lime-700" : "text-slate-400"}`}>
-                  <Icon size={20} />{label}
-                  {badge > 0 && <span className="absolute top-0 right-[20%] min-w-4 h-4 px-1 bg-rose-500 rounded-full text-white text-[9px] font-bold grid place-items-center">{badge}</span>}
+                { key: "profile", label: "Forside", onClick: () => setTab("profile"), active: tab === "profile", svg: <svg width="25" height="25" viewBox="0 0 24 24" fill="#2f6bff" stroke="#101010" strokeWidth="2.4" strokeLinejoin="round"><path d="M3 11 L12 4 L21 11 V20 H3 Z" /></svg> },
+                { key: "invitationer", label: "Invit.", onClick: () => setTab("invitationer"), active: tab === "invitationer", badge: inviteCount, svg: <svg width="25" height="25" viewBox="0 0 24 24" fill="#ff5cc8" stroke="#101010" strokeWidth="2.4" strokeLinejoin="round"><rect x="3" y="6" width="18" height="13" rx="1.5" /><path d="M3.5 7.5 L12 13 L20.5 7.5" fill="none" /></svg> },
+              ].map(({ key, label, onClick, active, badge, svg }) => (
+                <button key={key} onClick={onClick} className="relative flex flex-col items-center gap-0.5 py-1 text-[10px]" style={{ fontWeight: 800, color: active ? "#2f6bff" : "#6b6b6b" }}>
+                  {svg}{label}
+                  {badge > 0 && <span className="absolute top-0 right-[18%] min-w-4 h-4 px-1 rounded-full text-white text-[9px] font-bold grid place-items-center" style={{ background: "#ff3b30", border: "1.5px solid #101010" }}>{badge}</span>}
                 </button>
               ))}
-              <div className="flex justify-center">
-                <button onClick={() => setBottomCreateOpen(true)} aria-label="Opret" className="w-12 h-12 rounded-full grid place-items-center shadow-md" style={{ background: "linear-gradient(135deg,#e4ff8f,#C6F24E,#84cc16)", color: "#0a1200" }}><Plus size={24} /></button>
+              <div className="flex flex-col items-center gap-0.5 justify-self-center" style={{ marginTop: -14 }}>
+                <button onClick={() => setBottomCreateOpen(true)} aria-label="Opret" className="w-12 h-12 rounded-full grid place-items-center" style={{ background: "#ff3b30", color: "#fff", border: "3px solid #101010", boxShadow: "3px 3px 0 #101010" }}><Plus size={24} /></button>
+                <span className="text-[9px] uppercase" style={{ fontWeight: 900, color: "#101010", letterSpacing: ".5px" }}>Opret</span>
               </div>
               {[
-                { key: "myteams", label: "Hold", Icon: Shirt, onClick: () => setTab("myteams"), active: tab === "myteams" },
-                { key: "notif", label: "Notifik.", Icon: Bell, onClick: () => setNotifOpen((o) => !o), active: false, badge: notifUnread },
-              ].map(({ key, label, Icon, onClick, active, badge }) => (
-                <button key={key} onClick={onClick} className={`relative flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold ${active ? "text-lime-700" : "text-slate-400"}`}>
-                  <Icon size={20} />{label}
-                  {badge > 0 && <span className="absolute top-0 right-[20%] min-w-4 h-4 px-1 bg-rose-500 rounded-full text-white text-[9px] font-bold grid place-items-center">{badge}</span>}
+                { key: "myteams", label: "Hold", onClick: () => setTab("myteams"), active: tab === "myteams", svg: <svg width="25" height="25" viewBox="0 0 24 24" fill="#7bf03a" stroke="#101010" strokeWidth="2.2" strokeLinejoin="round"><path d="M8 4 L4 7 L2.5 9 L6 12 L7 11 V20 H17 V11 L18 12 L21.5 9 L20 7 L16 4 L14 6 H10 Z" /></svg> },
+                { key: "notif", label: "Notif.", onClick: () => setNotifOpen((o) => !o), active: false, badge: notifUnread, svg: <svg width="25" height="25" viewBox="0 0 24 24" fill="#ffd23d" stroke="#101010" strokeWidth="2.4" strokeLinejoin="round"><path d="M6 17 V11 a6 6 0 0 1 12 0 V17 l2 2 H4 Z" /><path d="M10 20 a2 2 0 0 0 4 0" fill="none" /></svg> },
+              ].map(({ key, label, onClick, active, badge, svg }) => (
+                <button key={key} onClick={onClick} className="relative flex flex-col items-center gap-0.5 py-1 text-[10px]" style={{ fontWeight: 800, color: active ? "#2f6bff" : "#6b6b6b" }}>
+                  {svg}{label}
+                  {badge > 0 && <span className="absolute top-0 right-[18%] min-w-4 h-4 px-1 rounded-full text-white text-[9px] font-bold grid place-items-center" style={{ background: "#ff3b30", border: "1.5px solid #101010" }}>{badge}</span>}
                 </button>
               ))}
             </div>

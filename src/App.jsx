@@ -3734,6 +3734,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
   // Liga administrator (tildeles af super-administrator). Additiv til spiller/kaptajn.
   const isSuperAdmin = (!!meName && meName.trim().toLowerCase() === "anders riksted") || (!!authEmail && SUPER_ADMIN_EMAILS.includes(authEmail.trim().toLowerCase()));
   const amLeagueAdmin = isSuperAdmin || ((isPlayer || isCaptain) && !!myPersonId && (container.leagueAdmins || []).includes(myPersonId));
+  const roleLabel = (isSuperAdmin || amLeagueAdmin) ? "Admin" : isCaptain ? "Kaptajn" : isPlayer ? "Spiller" : null;
   const myOwnedLeagues = isSuperAdmin ? container.leagues : (amLeagueAdmin ? container.leagues.filter((l) => l.ownerId === myPersonId) : []);
   const myTeamNames = [];
   if (myPersonId) {
@@ -3897,7 +3898,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
             {(isCaptain || isPlayer) && <NotificationBell items={isCaptain ? [...joinReqEvents, ...teamInviteEvents, ...joinResultEvents, ...deadlineWarnings, ...proposalResponseWarnings, ...playerPending, ...awayReadyEvents, ...eventInvites, ...teamFullEvents, ...eventActivity, ...pendingActions, ...callEvents] : [...joinReqEvents, ...teamInviteEvents, ...joinResultEvents, ...deadlineWarnings, ...proposalResponseWarnings, ...playerPending, ...eventInvites, ...teamFullEvents, ...eventActivity]} onApprove={acceptJoinRequest} onDecline={declineJoinRequest} readIds={myReadNotifs} onRead={markNotifRead} onGo={(lid, it) => { if (it && it.type === "joinresult") { if (it.resId) dismissJoinResult(it.resId); setTab("myteams"); return; } if (it && it.type === "teaminvite") { setTab("myteams"); return; } if (it && it.type === "awayready") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; } if (it && (it.type === "eventinvite" || it.type === "eventactivity" || it.type === "teamfull")) { if (it.clubId && it.eventId) setOpenEventTarget({ clubId: it.clubId, eventId: it.eventId }); setTab("profile"); return; } if (it && (it.type === "deadline" || it.type === "proposaldl" || it.type === "responsedl")) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId && it.home && it.unscheduled) { setQuickCreate({ mode: "ligaplan", leagueId: it.leagueId, matchId: it.matchId }); return; } if (it.matchId) { setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; } setTab("profile"); return; } if (it && it.type === "callrespond") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.leagueId && it.matchId) setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); return; }
                 if (it && it.type === "plan") { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) setQuickCreate({ mode: "ligaplan", leagueId: it.leagueId, matchId: it.matchId }); return; }
                 if (it && (it.type === "callprogress" || it.type === "callready" || it.type === "respond")) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); if (it.matchId) { setOpenMatchTarget({ leagueId: it.leagueId, matchId: it.matchId }); setTab("profile"); } return; } if (isPlayer) { if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("myself"); return; } if (lid && lid !== container.activeLeagueId) switchLeague(lid); setTab("profile"); }} />}
-            {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} theme={theme} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onLogout={logout} />}
+            {(isPlayer || isCaptain) && me.playerId && <ProfileMenu avatar={meRecord?.avatar} name={meName} role={roleLabel} theme={theme} onToggleTheme={toggleTheme} onProfile={() => setTab("myself")} onAvailability={() => setTab("tilgaengelighed")} onTeams={myPersonId ? () => setTab("myteams") : null} onRegister={() => setTab("tilmelding")} onLeagueAdmin={amLeagueAdmin ? () => setTab("ligaadmin") : null} onCreateTeam={() => setTeamModal(true)} onCreateLeague={amLeagueAdmin ? () => setTab("ligaadmin") : null} onLogout={logout} />}
           </div>
         </div>
         {!authEmail && (
@@ -5031,7 +5032,19 @@ function LigaModule({ current, past, myPersonId, activeLeagueId, onOpenLeague })
 }
 
 
-function ProfileMenu({ avatar, name, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onLogout }) {
+function RoleBadge({ role, className = "" }) {
+  if (!role) return null;
+  const map = {
+    Admin: { Icon: Shield, style: { background: THEME.goldGrad, color: THEME.goldText } },
+    Kaptajn: { Icon: Crown, style: { background: "#fbbf24", color: "#451a03" } },
+    Spiller: { Icon: Users, style: { background: "rgba(255,255,255,0.16)", color: "#fff" } },
+  };
+  const m = map[role] || map.Spiller;
+  const Icon = m.Icon;
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black uppercase tracking-wide ${className}`} style={m.style}><Icon size={11} /> {role}</span>;
+}
+
+function ProfileMenu({ avatar, name, role, theme, onToggleTheme, onProfile, onAvailability, onTeams, onRegister, onLeagueAdmin, onCreateTeam, onCreateLeague, onLogout }) {
   const [open, setOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   return (
@@ -5040,8 +5053,11 @@ function ProfileMenu({ avatar, name, theme, onToggleTheme, onProfile, onAvailabi
         <span className="w-8 h-8 rounded-full overflow-hidden bg-lime-400 grid place-items-center text-base shrink-0">
           {avatar ? (String(avatar).startsWith("data:") ? <img src={avatar} alt="" className="w-full h-full object-cover" /> : <span>{avatar}</span>) : <span className="text-indigo-950 font-bold text-sm">{(name || "?").slice(0, 1).toUpperCase()}</span>}
         </span>
-        <span className="text-sm font-medium truncate" style={{ maxWidth: 140 }}>{name}</span>
-        <ChevronRight size={14} className="rotate-90 text-indigo-200" />
+        <span className="flex flex-col items-start min-w-0 leading-tight">
+          <span className="text-sm font-medium truncate max-w-[130px]">{name}</span>
+          {role && <RoleBadge role={role} className="mt-0.5" />}
+        </span>
+        <ChevronRight size={14} className="rotate-90 text-indigo-200 shrink-0" />
       </button>
       {open && (
         <>

@@ -19,6 +19,13 @@ service cloud.firestore {
       allow read, write: if signedIn();
     }
 
+    // Storskærm: read-only visning af en americano-turnering via pinkode.
+    // Læses UDEN login (stor skærm/projektor). Skrives kun af indloggede (appen).
+    match /publicScreens/{pin} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+
     // Privat holdinfo — "skodden".
     match /teamPrivate/{teamId} {
       allow read: if isAdmin()

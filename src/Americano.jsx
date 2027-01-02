@@ -565,15 +565,20 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
   };
 
   return (
-    <div className="space-y-4">
+    <div className={publicMode ? "space-y-2" : "space-y-4"}>
+      {!publicMode && (
       <div className="flex items-center justify-between">
-        <button onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-tight px-3 py-1.5" style={{ background: "#fff", color: "#101010", border: "3px solid #101010", boxShadow: "3px 3px 0 #101010", borderRadius: 2, transform: "rotate(-2deg)" }}><ChevronLeft size={18} strokeWidth={3} /> {publicMode ? "Log ud" : "Alle turneringer"}</button>
-        {!publicMode && <button onClick={() => setBig(true)} className="flex items-center gap-1.5 text-sm font-bold bg-indigo-700 text-white px-3 py-1.5 rounded-lg"><Monitor size={15} /> Storskærm</button>}
+        <button onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-tight px-3 py-1.5" style={{ background: "#fff", color: "#101010", border: "3px solid #101010", boxShadow: "3px 3px 0 #101010", borderRadius: 2, transform: "rotate(-2deg)" }}><ChevronLeft size={18} strokeWidth={3} /> Alle turneringer</button>
+        <button onClick={() => setBig(true)} className="flex items-center gap-1.5 text-sm font-bold bg-indigo-700 text-white px-3 py-1.5 rounded-lg"><Monitor size={15} /> Storskærm</button>
       </div>
+      )}
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="px-4 py-3 bg-indigo-700 text-white">
-          <div className="font-black text-lg leading-none uppercase tracking-tight">{t.name}</div>
-          <div className="text-xs mt-1 text-white/80">{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {t.points} point · {t.courts} {t.courts === 1 ? "bane" : "baner"}</div>
+        <div className="px-4 py-3 bg-indigo-700 text-white flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="font-black text-lg leading-none uppercase tracking-tight">{t.name}</div>
+            <div className="text-xs mt-1 text-white/80">{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {t.points} point · {t.courts} {t.courts === 1 ? "bane" : "baner"}</div>
+          </div>
+          {publicMode && <button onClick={onBack} className="shrink-0 inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-tight px-3 py-1.5 rounded-lg" style={{ background: "rgba(255,255,255,0.18)", color: "#fff", border: "2px solid rgba(255,255,255,0.5)" }}><ChevronLeft size={16} strokeWidth={3} /> Log ud</button>}
         </div>
         {!publicMode && (
           <div className="flex border-b border-slate-100">
@@ -582,7 +587,7 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
           </div>
         )}
 
-        <div className={publicMode && stView === "sum" ? "grid lg:grid-cols-2 gap-2 items-start" : ""}>
+        <div className={publicMode && stView === "sum" ? "grid lg:grid-cols-[1.4fr_1fr] gap-2 items-start" : ""}>
 
         {(tab === "spil" || (publicMode && stView === "sum")) && (
           <div className={publicMode ? "p-4 space-y-5 order-1" : "p-4 space-y-5"}>
@@ -675,13 +680,13 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
             </div>
 
             {stView === "sum" && (
-              <ul className={publicMode ? "grid grid-cols-2 gap-x-3 gap-y-0.5" : "space-y-0.5"}>
+              <ul className="space-y-0.5">
                 {standings.map((s, i) => {
                   const medal = i === 0 ? "#f5c542" : i === 1 ? "#c2cad6" : i === 2 ? "#cd8a54" : null;
                   const gap = standings[0] ? standings[0].pts - s.pts : 0;
                   const isTop = standings[0] && s.pts === standings[0].pts;
                   return (
-                    <li key={s.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1" style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.10),transparent)" } : {}}>
+                    <li key={s.id} className={`flex items-center gap-2.5 rounded-lg px-2 ${publicMode ? "py-0.5" : "py-1"}`} style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.10),transparent)" } : {}}>
                       <span className="w-5 h-5 grid place-items-center rounded-full font-black text-[11px] shrink-0" style={medal ? { background: medal, color: "#1b1300" } : { background: "#eef2f7", color: "#64748b" }}>{i + 1}</span>
                       <span className="text-[10px] shrink-0 text-center"><TrendArrow d={trend[s.id]} /></span>
                       <span className="flex-1 min-w-0 font-semibold text-[13px] text-slate-800 truncate">{s.name}</span>

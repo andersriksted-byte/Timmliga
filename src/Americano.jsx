@@ -511,7 +511,7 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <button onClick={onBack} className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ChevronLeft size={16} /> Alle turneringer</button>
+        <button onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-tight px-3 py-1.5" style={{ background: "#fff", color: "#101010", border: "3px solid #101010", boxShadow: "3px 3px 0 #101010", borderRadius: 2, transform: "rotate(-2deg)" }}><ChevronLeft size={18} strokeWidth={3} /> Alle turneringer</button>
         <button onClick={() => setBig(true)} className="flex items-center gap-1.5 text-sm font-bold bg-indigo-700 text-white px-3 py-1.5 rounded-lg"><Monitor size={15} /> Storskærm</button>
       </div>
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">

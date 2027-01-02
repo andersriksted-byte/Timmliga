@@ -17,13 +17,7 @@ function buildScreenSnapshot(t, nameOf, standings, currentRoundIdx) {
     matches: r ? (r.matches || []).map((m) => ({ court: m.court, a: [nameOf(m.a[0]), nameOf(m.a[1])], b: [nameOf(m.b[0]), nameOf(m.b[1])], sa: m.sa == null ? null : m.sa, sb: m.sb == null ? null : m.sb })) : [],
     sitOut: r && r.sitOut ? r.sitOut.map(nameOf) : [],
     standings: standings.map((s) => ({ name: s.name, pts: s.pts, wins: s.wins })),
-    detail: (() => {
-      const rp = runningPoints(t);
-      return {
-        rounds: rp.map((x) => x.label),
-        rows: standings.map((s) => ({ name: s.name, total: s.pts, perRound: rp.map((x) => (x.map[s.id] != null ? x.map[s.id] : null)) })),
-      };
-    })(),
+    detail: buildRoundDetail(t, standings),
     updatedAt: Date.now(),
   };
 }
@@ -113,6 +107,25 @@ function runningPoints(t) {
     perRound.push({ label: rnd.isFinal ? "Slut" : `R${ri + 1}`, map });
   });
   return perRound;
+}
+
+// Detaljeret per-runde: point + om man vandt kampen den runde. null = spillede ikke / ikke udfyldt
+function buildRoundDetail(t, standings) {
+  const rounds = [];
+  const perPlayer = {};
+  (t.players || []).forEach((p) => { perPlayer[p.id] = []; });
+  (t.rounds || []).forEach((rnd, ri) => {
+    rounds.push(rnd.isFinal ? "Slut" : `R${ri + 1}`);
+    const cell = {};
+    (rnd.matches || []).forEach((m) => {
+      if (m.sa == null || m.sb == null) return;
+      const sa = Number(m.sa), sb = Number(m.sb);
+      (m.a || []).forEach((pid) => { cell[pid] = { pts: sa, won: sa > sb }; });
+      (m.b || []).forEach((pid) => { cell[pid] = { pts: sb, won: sb > sa }; });
+    });
+    (t.players || []).forEach((p) => { perPlayer[p.id].push(cell[p.id] || null); });
+  });
+  return { rounds, rows: (standings || []).map((s) => ({ name: s.name, total: s.pts, perRound: perPlayer[s.id] || [] })) };
 }
 
 const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -646,24 +659,25 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
             )}
 
             {stView === "detail" && (() => {
-              const running = runningPoints(t);
-              if (!running.length) return <p className="text-xs text-slate-400 text-center py-4">Ingen runder spillet endnu.</p>;
+              const det = buildRoundDetail(t, standings);
+              if (!det.rounds.length) return <p className="text-xs text-slate-400 text-center py-4">Ingen runder spillet endnu.</p>;
+              const topTotal = det.rows[0] ? det.rows[0].total : 0;
               return (
                 <div className="overflow-x-auto -mx-1">
                   <table className="w-full border-collapse text-sm">
                     <thead>
                       <tr>
                         <th className="text-left font-bold text-slate-500 text-xs px-2 py-1.5 sticky left-0 z-10" style={{ background: "#fff" }}>Spiller</th>
-                        {running.map((r, ri) => <th key={ri} className="text-center font-bold text-slate-400 text-[11px] px-2 py-1.5 whitespace-nowrap">{r.label}</th>)}
+                        {det.rounds.map((r, ri) => <th key={ri} className="text-center font-bold text-slate-400 text-[11px] px-2 py-1.5 whitespace-nowrap">{r}</th>)}
                         <th className="text-center font-black text-slate-700 text-[11px] px-2 py-1.5">I alt</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {standings.map((s, i) => (
-                        <tr key={s.id} className={i % 2 ? "bg-slate-50/60" : ""}>
-                          <td className="font-semibold text-slate-800 px-2 py-1.5 whitespace-nowrap sticky left-0 z-10" style={{ background: i % 2 ? "#f8fafc" : "#fff" }}>{i + 1}. {s.name}</td>
-                          {running.map((r, ri) => <td key={ri} className="text-center text-slate-500 tabular-nums px-2 py-1.5">{r.map[s.id] != null ? r.map[s.id] : "–"}</td>)}
-                          <td className="text-center font-black tabular-nums px-2 py-1.5" style={{ color: "#65a30d" }}>{s.pts}</td>
+                      {det.rows.map((row, i) => (
+                        <tr key={i} className={i % 2 ? "bg-slate-50/60" : ""}>
+                          <td className="font-semibold text-slate-800 px-2 py-1.5 whitespace-nowrap sticky left-0 z-10" style={{ background: i % 2 ? "#f8fafc" : "#fff" }}>{i + 1}. {row.name}</td>
+                          {row.perRound.map((c, ri) => <td key={ri} className={`text-center tabular-nums px-2 py-1.5 ${c && c.won ? "font-black text-slate-900" : "text-slate-500"}`}>{c == null ? "–" : c.pts}</td>)}
+                          <td className={`text-center tabular-nums px-2 py-1.5 ${row.total === topTotal ? "font-black" : "font-semibold"}`} style={{ color: "#65a30d" }}>{row.total}</td>
                         </tr>
                       ))}
                     </tbody>

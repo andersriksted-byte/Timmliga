@@ -147,7 +147,12 @@ export default function PublicScreen({ pin }) {
                   {detail.rows.map((row, ri) => (
                     <tr key={ri} style={{ background: ri % 2 ? "rgba(0,0,0,0.03)" : "transparent" }}>
                       <td style={{ fontWeight: 800, padding: "5px 8px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", position: "sticky", left: 0, background: ri % 2 ? "#f6f6f4" : "#fff" }}>{ri + 1}. {row.name}</td>
-                      {row.perRound.map((v, i) => <td key={i} style={{ textAlign: "center", color: "#475569", padding: "5px 2px", fontVariantNumeric: "tabular-nums" }}>{v == null ? "·" : v}</td>)}
+                      {row.perRound.map((c, i) => {
+                        const obj = c && typeof c === "object";
+                        const val = c == null ? null : (obj ? c.pts : c);
+                        const won = obj && c.won;
+                        return <td key={i} style={{ textAlign: "center", color: won ? INK : "#94a3b8", fontWeight: won ? 900 : 500, padding: "5px 2px", fontVariantNumeric: "tabular-nums" }}>{val == null ? "·" : val}</td>;
+                      })}
                       <td style={{ ...title, textAlign: "center", fontWeight: detail.rows[0] && row.total === detail.rows[0].total ? 900 : 600, fontSize: detail.rows[0] && row.total === detail.rows[0].total ? 18 : 15, color: "#4d8000", padding: "5px 6px", fontVariantNumeric: "tabular-nums" }}>{row.total}</td>
                     </tr>
                   ))}

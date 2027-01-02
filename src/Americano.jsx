@@ -152,9 +152,13 @@ function canEditAmericano(t, pid) {
   return !!t.editableByOthers && (t.participantPersonIds || []).includes(pid);
 }
 
-export default function AmericanoTool({ container, onSave, onUpdate, onDelete, currentUserName, myPersonId, initialView = "list", allowCreate = true }) {
+export default function AmericanoTool({ container, onSave, onUpdate, onDelete, currentUserName, myPersonId, initialView = "list", allowCreate = true, openTournamentId = null, onOpened }) {
   const [view, setView] = useState(initialView);
   const [openId, setOpenId] = useState(null);
+  // Åbn en bestemt turnering direkte (fx fra forsiden)
+  useEffect(() => {
+    if (openTournamentId) { setOpenId(openTournamentId); setView("play"); onOpened && onOpened(); }
+  }, [openTournamentId]);
   const tournaments = (container.americano || []).filter((t) => canSeeAmericano(t, myPersonId)).slice().sort((a, b) => {
     const af = isAmericanoFinished(a) ? 1 : 0, bf = isAmericanoFinished(b) ? 1 : 0;
     return af - bf || (b.createdAt || "").localeCompare(a.createdAt || "");

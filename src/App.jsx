@@ -3473,6 +3473,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
   const [teamModal, setTeamModal] = useState(false);
   const [inviteModal, setInviteModal] = useState(false);
   const [leagueCreateIntent, setLeagueCreateIntent] = useState(false);
+  const [openAmericanoId, setOpenAmericanoId] = useState(null);
   const [notifOpen, setNotifOpen] = useState(false);
   const [bottomCreateOpen, setBottomCreateOpen] = useState(false);
 
@@ -4179,7 +4180,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
               <ul className="space-y-2">
                 {act.map((a) => (
                   <li key={a.id}>
-                    <button onClick={() => setTab("igangvaerende")} className="w-full text-left flex items-center gap-3 border border-slate-100 rounded-xl p-3">
+                    <button onClick={() => { setOpenAmericanoId(a.id); setTab("igangvaerende"); }} className="w-full text-left flex items-center gap-3 border border-slate-100 rounded-xl p-3">
                       <span className="w-8 h-8 grid place-items-center rounded-lg bg-lime-100 text-lime-700 shrink-0"><Trophy size={16} /></span>
                       <div className="flex-1 min-w-0">
                         <div className="font-semibold text-slate-800 truncate">{a.name || "Americano"}</div>
@@ -4236,7 +4237,7 @@ export default function App({ authEmail = null, onSignOut = null }) {
         {tab === "opslagstavle" && (isPlayer || isCaptain) && <OpslagstavleView container={container} myPersonId={myPersonId} meName={meName} onEditPost={editPost} onDeletePost={deletePost} onAddComment={addPostComment} onDeleteComment={deletePostComment} onReact={togglePostReaction} onReactComment={toggleCommentReaction} />}
         {tab === "invitationer" && (isPlayer || isCaptain) && <InvitationsView invites={myInvites} offers={myCaptainOffers} events={eventInvites} onAcceptInvite={acceptInvitation} onDeclineInvite={declineInvitation} onAcceptOffer={acceptCaptainOffer} onDeclineOffer={declineCaptainOffer} onOpenEvent={(clubId, eventId) => { setOpenEventTarget({ clubId, eventId }); setTab("profile"); }} />}
         {tab === "americano" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} myPersonId={myPersonId} initialView="setup" />}
-        {tab === "igangvaerende" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} myPersonId={myPersonId} initialView="list" allowCreate={false} />}
+        {tab === "igangvaerende" && (isPlayer || isCaptain) && <AmericanoTool container={container} onSave={saveAmericano} onUpdate={updateAmericano} onDelete={deleteAmericano} currentUserName={meName} myPersonId={myPersonId} initialView="list" allowCreate={false} openTournamentId={openAmericanoId} onOpened={() => setOpenAmericanoId(null)} />}
         {tab === "ligaer" && (isPlayer || isCaptain) && (() => {
           const openLg = openLeagueId ? (container.leagues || []).find((l) => l.id === openLeagueId) : null;
           return openLg
@@ -5426,7 +5427,7 @@ function ProfileMenu({ avatar, name, role, theme, onToggleTheme, skin, onSetSkin
             {onOpslag && <button onClick={() => { setOpen(false); onOpslag(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><ClipboardList size={15} className="text-indigo-700" /> Opslagstavle</button>}
             {onLeagues && <button onClick={() => { setOpen(false); onLeagues(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Trophy size={15} className="text-indigo-700" /> Ligaer</button>}
             {onRegister && <button onClick={() => { setOpen(false); onRegister(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Plus size={15} className="text-indigo-700" /> Tilmeld liga</button>}
-            {onOngoing && <button onClick={() => { setOpen(false); onOngoing(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Zap size={15} className="text-lime-600" /> Igangværende</button>}
+            {onOngoing && <button onClick={() => { setOpen(false); onOngoing(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Zap size={15} className="text-lime-600" /> Turneringer</button>}
             {onInvite && <button onClick={() => { setOpen(false); onInvite(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><UserPlus size={15} className="text-indigo-700" /> Invitér bruger</button>}
             {onLeagueAdmin && <button onClick={() => { setOpen(false); onLeagueAdmin(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Shield size={15} className="text-indigo-700" /> Liga administrator</button>}
             {onApplyCaptain && <button onClick={() => { setOpen(false); onApplyCaptain(); }} className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100"><Crown size={15} className="text-amber-500" /> Søg kaptajn-rollen</button>}

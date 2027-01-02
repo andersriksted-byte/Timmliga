@@ -296,8 +296,13 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
     return out.sort((a, b) => a.name.localeCompare(b.name));
   })();
   const has = (id) => players.some((p) => p.id === id);
-  const toggleRoster = (r) => setPlayers((prev) => has(r.id) ? prev.filter((p) => p.id !== r.id) : [...prev, r]);
-  const addManual = () => { const nm = manual.trim(); if (!nm) return; setPlayers((prev) => [...prev, { id: uid("m"), name: nm }]); setManual(""); };
+  const sameName = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+  const toggleRoster = (r) => setPlayers((prev) => {
+    if (has(r.id)) return prev.filter((p) => p.id !== r.id);
+    if (prev.some((p) => sameName(p.name, r.name))) { if (typeof window !== "undefined") window.alert(`Der er allerede en spiller ved navn “${r.name}” i turneringen.`); return prev; }
+    return [...prev, r];
+  });
+  const addManual = () => { const nm = manual.trim(); if (!nm) return; if (players.some((p) => sameName(p.name, nm))) { if (typeof window !== "undefined") window.alert(`Der er allerede en spiller ved navn “${nm}” i turneringen.`); return; } setPlayers((prev) => [...prev, { id: uid("m"), name: nm }]); setManual(""); };
   const removePlayer = (id) => setPlayers((prev) => prev.filter((p) => p.id !== id));
 
   const canStart = players.length >= 4;
@@ -579,14 +584,14 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                     const nameCls = (win) => `text-[13px] truncate ${win ? "font-black text-slate-900" : done ? "font-medium text-slate-400" : "font-semibold text-slate-700"}`;
                     const scoreCol = (win) => (win ? "#65a30d" : done ? "#94a3b8" : "#101010");
                     return (
-                      <div key={mi} className="bg-white rounded-2xl p-3.5">
-                        <div className="flex items-center justify-between mb-3">
+                      <div key={mi} className="bg-white rounded-2xl p-2.5">
+                        <div className="flex items-center justify-between mb-1.5">
                           <span className="inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-tight text-slate-800"><span className="w-2 h-2 rounded-full" style={{ background: "#7bf03a" }} /> Bane {m.court + 1}</span>
                           <span className="text-[11px] font-semibold text-slate-400">Til {t.points}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <div className="flex-1 min-w-0 flex flex-col items-end justify-center gap-1 py-1">
-                            <div className="flex items-center gap-1 justify-end w-full min-w-0">{aWin && <Trophy size={12} className="shrink-0" style={{ color: "#f5c542" }} />}<span className={nameCls(aWin)}>{nameOf(m.a[0])}</span></div>
+                          <div className="flex-1 min-w-0 flex flex-col items-end justify-center gap-0.5 py-0.5">
+                            <div className="flex items-center gap-1 justify-end w-full min-w-0"><span className={nameCls(aWin)}>{nameOf(m.a[0])}</span></div>
                             <div className="flex items-center gap-1 justify-end w-full min-w-0"><span className={nameCls(aWin)}>{nameOf(m.a[1])}</span></div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0 self-center">
@@ -594,8 +599,8 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                             <span className="text-slate-300 text-lg font-black">:</span>
                             <button disabled={!canEdit} onClick={() => setPicker({ ri, mi, field: "sb" })} className="w-11 h-11 grid place-items-center text-xl font-black disabled:opacity-60" style={{ color: scoreCol(bWin), background: "#fff", border: "2px solid #cbd5e1", borderRadius: 8, boxShadow: "none" }}>{m.sb == null ? "–" : m.sb}</button>
                           </div>
-                          <div className="flex-1 min-w-0 flex flex-col items-start justify-center gap-1 py-1">
-                            <div className="flex items-center gap-1 w-full min-w-0"><span className={nameCls(bWin)}>{nameOf(m.b[0])}</span>{bWin && <Trophy size={12} className="shrink-0" style={{ color: "#f5c542" }} />}</div>
+                          <div className="flex-1 min-w-0 flex flex-col items-start justify-center gap-0.5 py-0.5">
+                            <div className="flex items-center gap-1 w-full min-w-0"><span className={nameCls(bWin)}>{nameOf(m.b[0])}</span></div>
                             <div className="flex items-center gap-1 w-full min-w-0"><span className={nameCls(bWin)}>{nameOf(m.b[1])}</span></div>
                           </div>
                         </div>

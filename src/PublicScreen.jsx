@@ -40,11 +40,14 @@ export default function PublicScreen({ pin }) {
 
   return (
     <div style={{ minHeight: "100vh", background: `radial-gradient(${INK}14 1.5px, transparent 1.5px) 0 0 / 22px 22px, ${PAPER}`, color: INK, fontFamily: "Archivo, system-ui, sans-serif" }}>
-      <div style={{ position: "sticky", top: 0, zIndex: 10, background: BLUE, color: "#fff", padding: "10px 24px", borderBottom: `3px solid ${INK}` }}>
-        <div style={{ ...title, fontWeight: 900, fontSize: 26, lineHeight: 1 }}>{data.name || "Turnering"}</div>
-        <div style={{ fontSize: 14, opacity: 0.9, marginTop: 4, fontWeight: 600 }}>
-          {(data.type === "mexicano" ? "Mexicano" : "Americano")}{data.points ? ` · ${data.points} point` : ""}{data.roundLabel ? ` · ${data.roundLabel}` : ""}{data.finished ? " · Afsluttet" : ""}
+      <div style={{ position: "sticky", top: 0, zIndex: 10, background: BLUE, color: "#fff", padding: "10px 24px", borderBottom: `3px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ ...title, fontWeight: 900, fontSize: 26, lineHeight: 1 }}>{data.name || "Turnering"}</div>
+          <div style={{ fontSize: 14, opacity: 0.9, marginTop: 4, fontWeight: 600 }}>
+            {(data.type === "mexicano" ? "Mexicano" : "Americano")}{data.points ? ` · ${data.points} point` : ""}{data.roundLabel ? ` · ${data.roundLabel}` : ""}{data.finished ? " · Afsluttet" : ""}
+          </div>
         </div>
+        <button onClick={() => { window.location.href = window.location.origin + window.location.pathname; }} style={{ ...title, flexShrink: 0, background: "rgba(255,255,255,0.18)", color: "#fff", border: "2px solid rgba(255,255,255,0.5)", borderRadius: 4, fontWeight: 900, fontSize: 14, padding: "8px 14px", cursor: "pointer" }}>Log ud</button>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 16, padding: 16 }}>
@@ -60,8 +63,8 @@ export default function PublicScreen({ pin }) {
               const nm = (win) => ({ fontSize: 16, lineHeight: 1.2, fontWeight: win ? 900 : done ? 500 : 700, color: win ? INK : done ? "#9aa3af" : "#334155", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" });
               const col = (win) => (win ? "#4d8000" : done ? "#9aa3af" : INK);
               return (
-                <div key={i} style={{ ...card, padding: 12 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <div key={i} style={{ ...card, padding: 10 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
                     <span style={{ ...title, display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 900, fontSize: 14, color: INK }}><span style={{ width: 10, height: 10, borderRadius: 99, background: LIME, border: `2px solid ${INK}` }} /> Bane {(m.court ?? 0) + 1}</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

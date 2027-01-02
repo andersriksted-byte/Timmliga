@@ -556,9 +556,9 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                             <div className="flex items-center gap-1 justify-end w-full min-w-0"><span className={nameCls(aWin)}>{nameOf(m.a[1])}</span></div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0 self-center">
-                            <button disabled={!canEdit} onClick={() => setPicker({ ri, mi, field: "sa" })} className={`w-11 h-11 grid place-items-center rounded-lg border-2 border-slate-200 bg-white disabled:opacity-60 ${aWin ? "text-2xl font-black" : done ? "text-lg font-medium" : "text-xl font-black"}`} style={{ color: scoreCol(aWin) }}>{m.sa == null ? "–" : m.sa}</button>
+                            <button disabled={!canEdit} onClick={() => setPicker({ ri, mi, field: "sa" })} className="w-11 h-11 grid place-items-center text-xl font-black rounded-lg border-2 border-slate-200 bg-white disabled:opacity-60" style={{ color: scoreCol(aWin) }}>{m.sa == null ? "–" : m.sa}</button>
                             <span className="text-slate-300 text-lg font-black">:</span>
-                            <button disabled={!canEdit} onClick={() => setPicker({ ri, mi, field: "sb" })} className={`w-11 h-11 grid place-items-center rounded-lg border-2 border-slate-200 bg-white disabled:opacity-60 ${bWin ? "text-2xl font-black" : done ? "text-lg font-medium" : "text-xl font-black"}`} style={{ color: scoreCol(bWin) }}>{m.sb == null ? "–" : m.sb}</button>
+                            <button disabled={!canEdit} onClick={() => setPicker({ ri, mi, field: "sb" })} className="w-11 h-11 grid place-items-center text-xl font-black rounded-lg border-2 border-slate-200 bg-white disabled:opacity-60" style={{ color: scoreCol(bWin) }}>{m.sb == null ? "–" : m.sb}</button>
                           </div>
                           <div className="flex-1 min-w-0 flex flex-col items-start justify-center gap-1 py-1">
                             <div className="flex items-center gap-1 w-full min-w-0"><span className={nameCls(bWin)}>{nameOf(m.b[0])}</span>{bWin && <Trophy size={12} className="shrink-0" style={{ color: "#f5c542" }} />}</div>
@@ -628,12 +628,13 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                 {standings.map((s, i) => {
                   const medal = i === 0 ? "#f5c542" : i === 1 ? "#c2cad6" : i === 2 ? "#cd8a54" : null;
                   const gap = standings[0] ? standings[0].pts - s.pts : 0;
+                  const isTop = standings[0] && s.pts === standings[0].pts;
                   return (
                     <li key={s.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1" style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.10),transparent)" } : {}}>
                       <span className="w-5 h-5 grid place-items-center rounded-full font-black text-[11px] shrink-0" style={medal ? { background: medal, color: "#1b1300" } : { background: "#eef2f7", color: "#64748b" }}>{i + 1}</span>
                       <span className="flex-1 min-w-0 font-semibold text-[13px] text-slate-800 truncate">{s.name}</span>
                       <span className="text-[10px] text-slate-400 shrink-0 text-right leading-tight">{s.wins} {s.wins === 1 ? "sejr" : "sejre"}<br />{i === 0 ? <span className="text-amber-500 font-semibold">fører</span> : `-${gap}`}</span>
-                      <span className="shrink-0 w-10 text-right"><b className="text-base font-black" style={{ color: "#65a30d" }}>{s.pts}</b><span className="block text-[8px] font-semibold text-slate-400 -mt-0.5">POINT</span></span>
+                      <span className="shrink-0 w-10 text-right"><b className={isTop ? "text-lg font-black" : "text-sm font-semibold"} style={{ color: "#65a30d" }}>{s.pts}</b><span className="block text-[8px] font-semibold text-slate-400 -mt-0.5">POINT</span></span>
                     </li>
                   );
                 })}

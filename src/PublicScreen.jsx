@@ -66,9 +66,9 @@ export default function PublicScreen({ pin }) {
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <div style={{ flex: 1, minWidth: 0, textAlign: "right" }}><div style={nm(aWin)}>{(m.a || [])[0]}</div><div style={nm(aWin)}>{(m.a || [])[1]}</div></div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-                      <span style={{ ...title, width: 40, textAlign: "center", fontSize: aWin ? 32 : done ? 24 : 28, fontWeight: aWin || !done ? 900 : 600, color: col(aWin) }}>{m.sa == null ? "–" : m.sa}</span>
+                      <span style={{ ...title, width: 40, textAlign: "center", fontSize: 28, fontWeight: 900, color: col(aWin) }}>{m.sa == null ? "–" : m.sa}</span>
                       <span style={{ fontSize: 20, fontWeight: 900, color: "#cbd5e1" }}>:</span>
-                      <span style={{ ...title, width: 40, textAlign: "center", fontSize: bWin ? 32 : done ? 24 : 28, fontWeight: bWin || !done ? 900 : 600, color: col(bWin) }}>{m.sb == null ? "–" : m.sb}</span>
+                      <span style={{ ...title, width: 40, textAlign: "center", fontSize: 28, fontWeight: 900, color: col(bWin) }}>{m.sb == null ? "–" : m.sb}</span>
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}><div style={nm(bWin)}>{(m.b || [])[0]}</div><div style={nm(bWin)}>{(m.b || [])[1]}</div></div>
                   </div>
@@ -113,14 +113,17 @@ export default function PublicScreen({ pin }) {
               )}
               <div style={{ ...card, padding: 14 }}>
                 {standings.length === 0 && <div style={{ color: "#6b7280", fontWeight: 700 }}>Ingen point endnu.</div>}
-                {standings.map((s, i) => (
+                {standings.map((s, i) => {
+                  const isTop = standings[0] && s.pts === standings[0].pts;
+                  return (
                   <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 8px", borderRadius: 2, background: i < 3 ? "rgba(123,240,58,0.18)" : "transparent" }}>
                     <span style={{ width: 32, height: 32, display: "grid", placeItems: "center", borderRadius: 99, fontWeight: 900, fontSize: 15, background: i < 3 ? medalCol[i] : "#eef2f7", color: i < 3 ? "#1b1300" : "#64748b", border: i < 3 ? `2px solid ${INK}` : "none", flexShrink: 0 }}>{i + 1}</span>
                     <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: 21, color: "#1e293b", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name}</span>
                     <span style={{ fontSize: 15, color: "#6b7280", flexShrink: 0, fontWeight: 600 }}>{s.wins} {s.wins === 1 ? "sejr" : "sejre"}</span>
-                    <span style={{ ...title, width: 56, textAlign: "right", fontSize: 30, fontWeight: 900, color: "#4d8000", flexShrink: 0 }}>{s.pts}</span>
+                    <span style={{ ...title, width: 56, textAlign: "right", fontSize: isTop ? 32 : 24, fontWeight: isTop ? 900 : 600, color: "#4d8000", flexShrink: 0 }}>{s.pts}</span>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </>
           )}
@@ -145,7 +148,7 @@ export default function PublicScreen({ pin }) {
                     <tr key={ri} style={{ background: ri % 2 ? "rgba(0,0,0,0.03)" : "transparent" }}>
                       <td style={{ fontWeight: 800, padding: "5px 8px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", position: "sticky", left: 0, background: ri % 2 ? "#f6f6f4" : "#fff" }}>{ri + 1}. {row.name}</td>
                       {row.perRound.map((v, i) => <td key={i} style={{ textAlign: "center", color: "#475569", padding: "5px 2px", fontVariantNumeric: "tabular-nums" }}>{v == null ? "·" : v}</td>)}
-                      <td style={{ ...title, textAlign: "center", fontWeight: 900, color: "#4d8000", padding: "5px 6px", fontVariantNumeric: "tabular-nums" }}>{row.total}</td>
+                      <td style={{ ...title, textAlign: "center", fontWeight: detail.rows[0] && row.total === detail.rows[0].total ? 900 : 600, fontSize: detail.rows[0] && row.total === detail.rows[0].total ? 18 : 15, color: "#4d8000", padding: "5px 6px", fontVariantNumeric: "tabular-nums" }}>{row.total}</td>
                     </tr>
                   ))}
                 </tbody>

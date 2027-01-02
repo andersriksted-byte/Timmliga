@@ -1,14 +1,22 @@
 // Login-fri storskærms-visning af en americano-turnering via pinkode.
 // Læser publicScreens/{pin} live (Firestore-reglen tillader læsning uden login).
+// Samme "sticker"-look som appen.
 import React, { useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "./firebase.js";
 
+const PAPER = "#ffdf3d";
+const INK = "#101010";
+const BLUE = "#2f6bff";
+const LIME = "#7bf03a";
 const medalCol = ["#f5c542", "#c2cad6", "#cd8a54"];
+const card = { background: "#fff", border: `3px solid ${INK}`, boxShadow: `7px 7px 0 ${INK}`, borderRadius: 2 };
+const title = { fontFamily: '"Archivo Black", Archivo, system-ui, sans-serif', textTransform: "uppercase", letterSpacing: "-0.01em" };
 
 export default function PublicScreen({ pin }) {
   const [data, setData] = useState(undefined); // undefined=indlæser, null=findes ikke
   const [err, setErr] = useState(false);
+  const [view, setView] = useState("sum"); // sum | detail
 
   useEffect(() => {
     if (!pin) { setData(null); return; }
@@ -27,12 +35,13 @@ export default function PublicScreen({ pin }) {
 
   const matches = data.matches || [];
   const standings = data.standings || [];
+  const detail = data.detail || null;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f1f5f9", color: "#101010", fontFamily: "Archivo, system-ui, sans-serif" }}>
-      <div style={{ position: "sticky", top: 0, zIndex: 10, background: "#2f6bff", color: "#fff", padding: "16px 24px" }}>
-        <div style={{ fontWeight: 900, fontSize: 30, lineHeight: 1, textTransform: "uppercase", letterSpacing: "-0.02em" }}>{data.name || "Turnering"}</div>
-        <div style={{ fontSize: 15, opacity: 0.85, marginTop: 6 }}>
+    <div style={{ minHeight: "100vh", background: `radial-gradient(${INK}14 1.5px, transparent 1.5px) 0 0 / 22px 22px, ${PAPER}`, color: INK, fontFamily: "Archivo, system-ui, sans-serif" }}>
+      <div style={{ position: "sticky", top: 0, zIndex: 10, background: BLUE, color: "#fff", padding: "16px 24px", borderBottom: `3px solid ${INK}` }}>
+        <div style={{ ...title, fontWeight: 900, fontSize: 32, lineHeight: 1 }}>{data.name || "Turnering"}</div>
+        <div style={{ fontSize: 15, opacity: 0.9, marginTop: 6, fontWeight: 600 }}>
           {(data.type === "mexicano" ? "Mexicano" : "Americano")}{data.points ? ` · ${data.points} point` : ""}{data.roundLabel ? ` · ${data.roundLabel}` : ""}{data.finished ? " · Afsluttet" : ""}
         </div>
       </div>
@@ -40,50 +49,104 @@ export default function PublicScreen({ pin }) {
       <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 24, padding: 24 }} className="ps-grid">
         {/* Kampe */}
         <div>
-          <h2 style={{ fontWeight: 900, fontSize: 22, textTransform: "uppercase", letterSpacing: "-0.02em", margin: "0 0 12px" }}>Kampe</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 16 }}>
-            {matches.length === 0 && <div style={{ color: "#94a3b8" }}>Venter på næste runde…</div>}
+          <h2 style={{ ...title, fontWeight: 900, fontSize: 24, margin: "0 0 14px" }}>Kampe</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))", gap: 18 }}>
+            {matches.length === 0 && <div style={{ color: "#6b7280", fontWeight: 700 }}>Venter på næste runde…</div>}
             {matches.map((m, i) => {
               const done = m.sa != null && m.sb != null;
               const aWin = done && Number(m.sa) > Number(m.sb);
               const bWin = done && Number(m.sb) > Number(m.sa);
-              const nm = (win) => ({ fontSize: 20, lineHeight: 1.15, fontWeight: win ? 900 : done ? 500 : 700, color: win ? "#101010" : done ? "#94a3b8" : "#334155", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" });
-              const col = (win) => (win ? "#65a30d" : done ? "#94a3b8" : "#101010");
+              const nm = (win) => ({ fontSize: 20, lineHeight: 1.2, fontWeight: win ? 900 : done ? 500 : 700, color: win ? INK : done ? "#9aa3af" : "#334155", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" });
+              const col = (win) => (win ? "#4d8000" : done ? "#9aa3af" : INK);
               return (
-                <div key={i} style={{ background: "#fff", borderRadius: 18, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,.08)" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 900, fontSize: 15, textTransform: "uppercase", color: "#334155" }}><span style={{ width: 10, height: 10, borderRadius: 99, background: "#7bf03a" }} /> Bane {(m.court ?? 0) + 1}</span>
+                <div key={i} style={{ ...card, padding: 20 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                    <span style={{ ...title, display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 900, fontSize: 16, color: INK }}><span style={{ width: 11, height: 11, borderRadius: 99, background: LIME, border: `2px solid ${INK}` }} /> Bane {(m.court ?? 0) + 1}</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <div style={{ flex: 1, minWidth: 0, textAlign: "right" }}><div style={nm(aWin)}>{(m.a || [])[0]}</div><div style={nm(aWin)}>{(m.a || [])[1]}</div></div>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                      <span style={{ width: 52, textAlign: "center", fontSize: 34, fontWeight: 900, color: col(aWin) }}>{m.sa == null ? "–" : m.sa}</span>
+                      <span style={{ ...title, width: 54, textAlign: "center", fontSize: 38, fontWeight: 900, color: col(aWin) }}>{m.sa == null ? "–" : m.sa}</span>
                       <span style={{ fontSize: 26, fontWeight: 900, color: "#cbd5e1" }}>:</span>
-                      <span style={{ width: 52, textAlign: "center", fontSize: 34, fontWeight: 900, color: col(bWin) }}>{m.sb == null ? "–" : m.sb}</span>
+                      <span style={{ ...title, width: 54, textAlign: "center", fontSize: 38, fontWeight: 900, color: col(bWin) }}>{m.sb == null ? "–" : m.sb}</span>
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}><div style={nm(bWin)}>{(m.b || [])[0]}</div><div style={nm(bWin)}>{(m.b || [])[1]}</div></div>
                   </div>
                 </div>
               );
             })}
+            {data.sitOut && data.sitOut.length > 0 && <div style={{ color: "#6b7280", fontWeight: 700, gridColumn: "1/-1" }}>Sidder over: {data.sitOut.join(", ")}</div>}
           </div>
-          {data.sitOut && data.sitOut.length > 0 && <div style={{ color: "#94a3b8", marginTop: 12, fontSize: 15 }}>Sidder over: {data.sitOut.join(", ")}</div>}
         </div>
 
         {/* Stilling */}
         <div>
-          <h2 style={{ fontWeight: 900, fontSize: 22, textTransform: "uppercase", letterSpacing: "-0.02em", margin: "0 0 12px" }}>Stilling</h2>
-          <div style={{ background: "#fff", borderRadius: 18, padding: 16 }}>
-            {standings.length === 0 && <div style={{ color: "#94a3b8" }}>Ingen point endnu.</div>}
-            {standings.map((s, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 8px", borderRadius: 10, background: i < 3 ? "linear-gradient(90deg,rgba(198,242,78,0.14),transparent)" : "transparent" }}>
-                <span style={{ width: 30, height: 30, display: "grid", placeItems: "center", borderRadius: 99, fontWeight: 900, fontSize: 15, background: i < 3 ? medalCol[i] : "#eef2f7", color: i < 3 ? "#1b1300" : "#64748b", flexShrink: 0 }}>{i + 1}</span>
-                <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 20, color: "#1e293b", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name}</span>
-                <span style={{ fontSize: 15, color: "#94a3b8", flexShrink: 0 }}>{s.wins} {s.wins === 1 ? "sejr" : "sejre"}</span>
-                <span style={{ width: 54, textAlign: "right", fontSize: 28, fontWeight: 900, color: "#65a30d", flexShrink: 0 }}>{s.pts}</span>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, gap: 12, flexWrap: "wrap" }}>
+            <h2 style={{ ...title, fontWeight: 900, fontSize: 24, margin: 0 }}>Stilling</h2>
+            {detail && detail.rounds && detail.rounds.length > 0 && (
+              <div style={{ display: "flex", gap: 0, border: `3px solid ${INK}`, borderRadius: 2, overflow: "hidden", background: "#fff" }}>
+                {[["sum", "Sammenfatning"], ["detail", "Detaljeret"]].map(([v, lbl]) => (
+                  <button key={v} onClick={() => setView(v)} style={{ ...title, fontWeight: 900, fontSize: 13, padding: "6px 12px", border: "none", cursor: "pointer", background: view === v ? BLUE : "#fff", color: view === v ? "#fff" : "#475569" }}>{lbl}</button>
+                ))}
               </div>
-            ))}
+            )}
           </div>
+
+          {view === "sum" && (
+            <>
+              {standings.length >= 3 && (
+                <div style={{ ...card, padding: 18, marginBottom: 18, display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 14 }}>
+                  {[1, 0, 2].map((idx) => {
+                    const s = standings[idx]; if (!s) return null;
+                    const place = idx + 1;
+                    const h = place === 1 ? 70 : place === 2 ? 52 : 38;
+                    return (
+                      <div key={idx} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
+                        <div style={{ width: place === 1 ? 54 : 44, height: place === 1 ? 54 : 44, borderRadius: 99, border: `3px solid ${INK}`, background: medalCol[place - 1], display: "grid", placeItems: "center", fontWeight: 900, fontSize: place === 1 ? 22 : 18, color: "#1b1300" }}>{place}</div>
+                        <div style={{ marginTop: 8, fontWeight: 800, fontSize: 15, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{s.name}</div>
+                        <div style={{ fontWeight: 900, fontSize: 14, color: "#4d8000" }}>{s.pts} point</div>
+                        <div style={{ width: "100%", height: h, marginTop: 6, background: BLUE, border: `3px solid ${INK}`, borderBottom: "none", borderTopLeftRadius: 4, borderTopRightRadius: 4 }} />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <div style={{ ...card, padding: 14 }}>
+                {standings.length === 0 && <div style={{ color: "#6b7280", fontWeight: 700 }}>Ingen point endnu.</div>}
+                {standings.map((s, i) => (
+                  <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 8px", borderRadius: 2, background: i < 3 ? "rgba(123,240,58,0.18)" : "transparent" }}>
+                    <span style={{ width: 32, height: 32, display: "grid", placeItems: "center", borderRadius: 99, fontWeight: 900, fontSize: 15, background: i < 3 ? medalCol[i] : "#eef2f7", color: i < 3 ? "#1b1300" : "#64748b", border: i < 3 ? `2px solid ${INK}` : "none", flexShrink: 0 }}>{i + 1}</span>
+                    <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: 21, color: "#1e293b", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name}</span>
+                    <span style={{ fontSize: 15, color: "#6b7280", flexShrink: 0, fontWeight: 600 }}>{s.wins} {s.wins === 1 ? "sejr" : "sejre"}</span>
+                    <span style={{ ...title, width: 56, textAlign: "right", fontSize: 30, fontWeight: 900, color: "#4d8000", flexShrink: 0 }}>{s.pts}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {view === "detail" && detail && (
+            <div style={{ ...card, padding: 14, overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 16 }}>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: "left", fontWeight: 900, padding: "6px 10px", whiteSpace: "nowrap", position: "sticky", left: 0, background: "#fff" }}>Spiller</th>
+                    {detail.rounds.map((r, i) => <th key={i} style={{ textAlign: "center", fontWeight: 800, color: "#64748b", padding: "6px 10px", whiteSpace: "nowrap" }}>{r}</th>)}
+                    <th style={{ textAlign: "center", fontWeight: 900, padding: "6px 10px" }}>I alt</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detail.rows.map((row, ri) => (
+                    <tr key={ri} style={{ background: ri % 2 ? "rgba(0,0,0,0.03)" : "transparent" }}>
+                      <td style={{ fontWeight: 800, padding: "8px 10px", whiteSpace: "nowrap", position: "sticky", left: 0, background: ri % 2 ? "#f6f6f4" : "#fff" }}>{ri + 1}. {row.name}</td>
+                      {row.perRound.map((v, i) => <td key={i} style={{ textAlign: "center", color: "#475569", padding: "8px 10px", fontVariantNumeric: "tabular-nums" }}>{v == null ? "–" : v}</td>)}
+                      <td style={{ ...title, textAlign: "center", fontWeight: 900, color: "#4d8000", padding: "8px 10px", fontVariantNumeric: "tabular-nums" }}>{row.total}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
       <style>{`@media (max-width: 820px){ .ps-grid{ grid-template-columns: 1fr !important; } }`}</style>
@@ -91,12 +154,12 @@ export default function PublicScreen({ pin }) {
   );
 }
 
-function Centered({ title, sub }) {
+function Centered({ title: t, sub }) {
   return (
-    <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#f1f5f9", fontFamily: "Archivo, system-ui, sans-serif", padding: 24, textAlign: "center" }}>
-      <div>
-        <div style={{ fontWeight: 900, fontSize: 26, color: "#101010" }}>{title}</div>
-        {sub && <div style={{ color: "#64748b", marginTop: 8, fontSize: 16 }}>{sub}</div>}
+    <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: `radial-gradient(${INK}14 1.5px, transparent 1.5px) 0 0 / 22px 22px, ${PAPER}`, fontFamily: "Archivo, system-ui, sans-serif", padding: 24, textAlign: "center" }}>
+      <div style={{ ...card, padding: "28px 32px", maxWidth: 480 }}>
+        <div style={{ ...title, fontWeight: 900, fontSize: 26, color: INK }}>{t}</div>
+        {sub && <div style={{ color: "#475569", marginTop: 10, fontSize: 16, fontWeight: 600 }}>{sub}</div>}
       </div>
     </div>
   );

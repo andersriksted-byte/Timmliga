@@ -17,6 +17,13 @@ function buildScreenSnapshot(t, nameOf, standings, currentRoundIdx) {
     matches: r ? (r.matches || []).map((m) => ({ court: m.court, a: [nameOf(m.a[0]), nameOf(m.a[1])], b: [nameOf(m.b[0]), nameOf(m.b[1])], sa: m.sa == null ? null : m.sa, sb: m.sb == null ? null : m.sb })) : [],
     sitOut: r && r.sitOut ? r.sitOut.map(nameOf) : [],
     standings: standings.map((s) => ({ name: s.name, pts: s.pts, wins: s.wins })),
+    detail: (() => {
+      const rp = runningPoints(t);
+      return {
+        rounds: rp.map((x) => x.label),
+        rows: standings.map((s) => ({ name: s.name, total: s.pts, perRound: rp.map((x) => (x.map[s.id] != null ? x.map[s.id] : null)) })),
+      };
+    })(),
     updatedAt: Date.now(),
   };
 }

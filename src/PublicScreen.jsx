@@ -100,18 +100,15 @@ export default function PublicScreen({ pin }) {
             <>
               <div style={{ ...card, padding: 14 }}>
                 {standings.length === 0 && <div style={{ color: "#6b7280", fontWeight: 700 }}>Ingen point endnu.</div>}
-                {standings.map((s, i) => {
-                  const isTop = standings[0] && s.pts === standings[0].pts;
-                  return (
+                {standings.map((s, i) => (
                   <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 8px", borderRadius: 2, background: i < 3 ? "rgba(123,240,58,0.18)" : "transparent" }}>
                     <span style={{ width: 32, height: 32, display: "grid", placeItems: "center", borderRadius: 99, fontWeight: 900, fontSize: 15, background: i < 3 ? medalCol[i] : "#eef2f7", color: i < 3 ? "#1b1300" : "#64748b", border: i < 3 ? `2px solid ${INK}` : "none", flexShrink: 0 }}>{i + 1}</span>
                     <span style={{ width: 16, textAlign: "center", fontSize: 14, flexShrink: 0 }}><Arrow dir={s.trend} /></span>
                     <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: 21, color: "#1e293b", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name}</span>
                     <span style={{ fontSize: 15, color: "#6b7280", flexShrink: 0, fontWeight: 600 }}>{s.wins} {s.wins === 1 ? "sejr" : "sejre"}</span>
-                    <span style={{ ...title, width: 56, textAlign: "right", fontSize: isTop ? 32 : 24, fontWeight: isTop ? 900 : 600, color: "#4d8000", flexShrink: 0 }}>{s.pts}</span>
+                    <span style={{ ...title, width: 56, textAlign: "right", fontSize: 26, fontWeight: 900, color: "#4d8000", flexShrink: 0 }}>{s.pts}</span>
                   </div>
-                  );
-                })}
+                ))}
               </div>
             </>
           )}
@@ -141,7 +138,7 @@ export default function PublicScreen({ pin }) {
                         const won = obj && c.won;
                         return <td key={i} style={{ textAlign: "center", color: won ? INK : "#94a3b8", fontWeight: won ? 900 : 500, padding: "5px 2px", fontVariantNumeric: "tabular-nums" }}>{val == null ? "·" : val}</td>;
                       })}
-                      <td style={{ ...title, textAlign: "center", fontWeight: detail.rows[0] && row.total === detail.rows[0].total ? 900 : 600, fontSize: detail.rows[0] && row.total === detail.rows[0].total ? 18 : 15, color: "#4d8000", padding: "5px 6px", fontVariantNumeric: "tabular-nums" }}>{row.total}</td>
+                      <td style={{ ...title, textAlign: "center", fontWeight: 900, fontSize: 15, color: "#4d8000", padding: "5px 6px", fontVariantNumeric: "tabular-nums" }}>{row.total}</td>
                     </tr>
                   ))}
                 </tbody>

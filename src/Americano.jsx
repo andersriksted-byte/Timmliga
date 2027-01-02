@@ -665,7 +665,7 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                       <span className="text-[10px] shrink-0 w-3 text-center"><TrendArrow dir={trend[s.id]} /></span>
                       <span className="flex-1 min-w-0 font-semibold text-[13px] text-slate-800 truncate">{s.name}</span>
                       <span className="text-[10px] text-slate-400 shrink-0 text-right leading-tight">{s.wins} {s.wins === 1 ? "sejr" : "sejre"}<br />{i === 0 ? <span className="text-amber-500 font-semibold">fører</span> : `-${gap}`}</span>
-                      <span className="shrink-0 w-10 text-right"><b className={isTop ? "text-lg font-black" : "text-sm font-semibold"} style={{ color: "#65a30d" }}>{s.pts}</b><span className="block text-[8px] font-semibold text-slate-400 -mt-0.5">POINT</span></span>
+                      <span className="shrink-0 w-10 text-right"><b className="text-base font-black" style={{ color: "#65a30d" }}>{s.pts}</b><span className="block text-[8px] font-semibold text-slate-400 -mt-0.5">POINT</span></span>
                     </li>
                   );
                 })}
@@ -691,7 +691,7 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                         <tr key={i} className={i % 2 ? "bg-slate-50/60" : ""}>
                           <td className="font-semibold text-slate-800 px-2 py-1.5 whitespace-nowrap sticky left-0 z-10" style={{ background: i % 2 ? "#f8fafc" : "#fff" }}>{i + 1}. <span className="text-[10px]"><TrendArrow dir={trend[standings[i] && standings[i].id]} /></span> {row.name}</td>
                           {row.perRound.map((c, ri) => <td key={ri} className={`text-center tabular-nums px-2 py-1.5 ${c && c.won ? "font-black text-slate-900" : "text-slate-500"}`}>{c == null ? "–" : c.pts}</td>)}
-                          <td className={`text-center tabular-nums px-2 py-1.5 ${row.total === topTotal ? "font-black" : "font-semibold"}`} style={{ color: "#65a30d" }}>{row.total}</td>
+                          <td className="text-center tabular-nums px-2 py-1.5 font-black" style={{ color: "#65a30d" }}>{row.total}</td>
                         </tr>
                       ))}
                     </tbody>

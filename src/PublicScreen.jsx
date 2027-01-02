@@ -36,6 +36,7 @@ export default function PublicScreen({ pin }) {
   const matches = data.matches || [];
   const standings = data.standings || [];
   const detail = data.detail || null;
+  const Arrow = ({ dir }) => dir === "up" ? <span style={{ color: "#16a34a", fontWeight: 900 }}>▲</span> : dir === "down" ? <span style={{ color: "#e11d48", fontWeight: 900 }}>▼</span> : <span style={{ color: "#cbd5e1" }}>–</span>;
 
   return (
     <div style={{ minHeight: "100vh", background: `radial-gradient(${INK}14 1.5px, transparent 1.5px) 0 0 / 22px 22px, ${PAPER}`, color: INK, fontFamily: "Archivo, system-ui, sans-serif" }}>
@@ -101,6 +102,7 @@ export default function PublicScreen({ pin }) {
                   return (
                   <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "9px 8px", borderRadius: 2, background: i < 3 ? "rgba(123,240,58,0.18)" : "transparent" }}>
                     <span style={{ width: 32, height: 32, display: "grid", placeItems: "center", borderRadius: 99, fontWeight: 900, fontSize: 15, background: i < 3 ? medalCol[i] : "#eef2f7", color: i < 3 ? "#1b1300" : "#64748b", border: i < 3 ? `2px solid ${INK}` : "none", flexShrink: 0 }}>{i + 1}</span>
+                    <span style={{ width: 16, textAlign: "center", fontSize: 14, flexShrink: 0 }}><Arrow dir={s.trend} /></span>
                     <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: 21, color: "#1e293b", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name}</span>
                     <span style={{ fontSize: 15, color: "#6b7280", flexShrink: 0, fontWeight: 600 }}>{s.wins} {s.wins === 1 ? "sejr" : "sejre"}</span>
                     <span style={{ ...title, width: 56, textAlign: "right", fontSize: isTop ? 32 : 24, fontWeight: isTop ? 900 : 600, color: "#4d8000", flexShrink: 0 }}>{s.pts}</span>
@@ -129,7 +131,7 @@ export default function PublicScreen({ pin }) {
                 <tbody>
                   {detail.rows.map((row, ri) => (
                     <tr key={ri} style={{ background: ri % 2 ? "rgba(0,0,0,0.03)" : "transparent" }}>
-                      <td style={{ fontWeight: 800, padding: "5px 8px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", position: "sticky", left: 0, background: ri % 2 ? "#f6f6f4" : "#fff" }}>{ri + 1}. {row.name}</td>
+                      <td style={{ fontWeight: 800, padding: "5px 8px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", position: "sticky", left: 0, background: ri % 2 ? "#f6f6f4" : "#fff" }}>{ri + 1}. <span style={{ fontSize: 12 }}><Arrow dir={row.trend} /></span> {row.name}</td>
                       {row.perRound.map((c, i) => {
                         const obj = c && typeof c === "object";
                         const val = c == null ? null : (obj ? c.pts : c);

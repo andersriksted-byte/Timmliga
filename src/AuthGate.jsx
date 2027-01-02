@@ -41,6 +41,8 @@ function LoginScreen() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [info, setInfo] = useState("");
+  const [pin, setPin] = useState("");
+  const openScreen = () => { const p = pin.trim(); if (p) window.location.search = "?skaerm=" + encodeURIComponent(p); };
 
   const niceErr = (code) => {
     const m = {
@@ -118,6 +120,15 @@ function LoginScreen() {
           {mode === "login" && <button type="button" onClick={reset} style={{ color: "#9FB29C" }}>Glemt kode?</button>}
         </div>
       </form>
+      <div className="w-full max-w-sm mt-5 rounded-2xl p-4" style={{ background: "#10140f", border: "1px solid rgba(198,242,78,0.16)" }}>
+        <div className="text-sm font-black mb-1" style={{ color: "#EAF2EA" }}>Følg en turnering på storskærm</div>
+        <p className="text-xs mb-3" style={{ color: "#9FB29C" }}>Ingen login — indtast bare pinkoden fra arrangøren.</p>
+        <div className="flex gap-2">
+          <input value={pin} onChange={(e) => setPin(e.target.value.replace(/[^0-9]/g, ""))} onKeyDown={(e) => { if (e.key === "Enter") openScreen(); }} inputMode="numeric" placeholder="Pinkode" maxLength={8}
+            className="flex-1 rounded-lg px-3 py-2.5 text-sm tracking-widest text-center" style={{ background: "rgba(0,0,0,0.35)", color: "#F2F7F0", border: "1px solid rgba(255,255,255,0.12)" }} />
+          <button type="button" onClick={openScreen} disabled={!pin.trim()} className="px-4 py-2.5 rounded-lg font-black text-sm disabled:opacity-40" style={{ background: goldGrad, color: "#0a1200" }}>Vis</button>
+        </div>
+      </div>
       <p className="text-xs mt-6 max-w-sm text-center" style={{ color: "#6E8069" }}>
         Dit login er personligt. Du ser og tilmelder dig som dig selv — det påvirker ikke andre indloggede.
       </p>

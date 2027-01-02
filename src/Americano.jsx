@@ -626,15 +626,6 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
 
         {tab === "stilling" && (
           <div className="p-4">
-            {standings.length >= 1 && (
-              <div className="bg-white rounded-2xl p-4 mb-3">
-                <div className="flex items-end justify-center gap-2">
-                  {standings[1] && <PodCol s={standings[1]} place={2} />}
-                  {standings[0] && <PodCol s={standings[0]} place={1} />}
-                  {standings[2] && <PodCol s={standings[2]} place={3} />}
-                </div>
-              </div>
-            )}
             <div className="flex gap-1 mb-3 bg-slate-100 rounded-xl p-1">
               <button onClick={() => setStView("sum")} className={`flex-1 py-1.5 text-xs font-bold rounded-lg ${stView === "sum" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}>Sammenfatning</button>
               <button onClick={() => setStView("detail")} className={`flex-1 py-1.5 text-xs font-bold rounded-lg ${stView === "detail" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}>Detaljeret</button>

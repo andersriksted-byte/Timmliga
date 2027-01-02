@@ -94,23 +94,6 @@ export default function PublicScreen({ pin }) {
 
           {(view === "sum" || !detail) && (
             <>
-              {standings.length >= 3 && (
-                <div style={{ ...card, padding: 18, marginBottom: 18, display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 14 }}>
-                  {[1, 0, 2].map((idx) => {
-                    const s = standings[idx]; if (!s) return null;
-                    const place = idx + 1;
-                    const h = place === 1 ? 70 : place === 2 ? 52 : 38;
-                    return (
-                      <div key={idx} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
-                        <div style={{ width: place === 1 ? 54 : 44, height: place === 1 ? 54 : 44, borderRadius: 99, border: `3px solid ${INK}`, background: medalCol[place - 1], display: "grid", placeItems: "center", fontWeight: 900, fontSize: place === 1 ? 22 : 18, color: "#1b1300" }}>{place}</div>
-                        <div style={{ marginTop: 8, fontWeight: 800, fontSize: 15, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{s.name}</div>
-                        <div style={{ fontWeight: 900, fontSize: 14, color: "#4d8000" }}>{s.pts} point</div>
-                        <div style={{ width: "100%", height: h, marginTop: 6, background: BLUE, border: `3px solid ${INK}`, borderBottom: "none", borderTopLeftRadius: 4, borderTopRightRadius: 4 }} />
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
               <div style={{ ...card, padding: 14 }}>
                 {standings.length === 0 && <div style={{ color: "#6b7280", fontWeight: 700 }}>Ingen point endnu.</div>}
                 {standings.map((s, i) => {

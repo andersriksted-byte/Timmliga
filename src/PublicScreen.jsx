@@ -16,7 +16,7 @@ const title = { fontFamily: '"Archivo Black", Archivo, system-ui, sans-serif', t
 export default function PublicScreen({ pin }) {
   const [data, setData] = useState(undefined); // undefined=indlæser, null=findes ikke
   const [err, setErr] = useState(false);
-  const [view, setView] = useState("sum"); // sum | detail
+  const [view, setView] = useState("detail"); // sum | detail
 
   useEffect(() => {
     if (!pin) { setData(null); return; }
@@ -39,36 +39,36 @@ export default function PublicScreen({ pin }) {
 
   return (
     <div style={{ minHeight: "100vh", background: `radial-gradient(${INK}14 1.5px, transparent 1.5px) 0 0 / 22px 22px, ${PAPER}`, color: INK, fontFamily: "Archivo, system-ui, sans-serif" }}>
-      <div style={{ position: "sticky", top: 0, zIndex: 10, background: BLUE, color: "#fff", padding: "16px 24px", borderBottom: `3px solid ${INK}` }}>
-        <div style={{ ...title, fontWeight: 900, fontSize: 32, lineHeight: 1 }}>{data.name || "Turnering"}</div>
-        <div style={{ fontSize: 15, opacity: 0.9, marginTop: 6, fontWeight: 600 }}>
+      <div style={{ position: "sticky", top: 0, zIndex: 10, background: BLUE, color: "#fff", padding: "10px 24px", borderBottom: `3px solid ${INK}` }}>
+        <div style={{ ...title, fontWeight: 900, fontSize: 26, lineHeight: 1 }}>{data.name || "Turnering"}</div>
+        <div style={{ fontSize: 14, opacity: 0.9, marginTop: 4, fontWeight: 600 }}>
           {(data.type === "mexicano" ? "Mexicano" : "Americano")}{data.points ? ` · ${data.points} point` : ""}{data.roundLabel ? ` · ${data.roundLabel}` : ""}{data.finished ? " · Afsluttet" : ""}
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 24, padding: 24 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 16, padding: 16 }}>
         {/* Kampe / baner øverst */}
         <div>
-          <h2 style={{ ...title, fontWeight: 900, fontSize: 24, margin: "0 0 14px" }}>Kampe</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 18 }}>
+          <h2 style={{ ...title, fontWeight: 900, fontSize: 20, margin: "0 0 10px" }}>Kampe</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 14 }}>
             {matches.length === 0 && <div style={{ color: "#6b7280", fontWeight: 700 }}>Venter på næste runde…</div>}
             {matches.map((m, i) => {
               const done = m.sa != null && m.sb != null;
               const aWin = done && Number(m.sa) > Number(m.sb);
               const bWin = done && Number(m.sb) > Number(m.sa);
-              const nm = (win) => ({ fontSize: 20, lineHeight: 1.2, fontWeight: win ? 900 : done ? 500 : 700, color: win ? INK : done ? "#9aa3af" : "#334155", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" });
+              const nm = (win) => ({ fontSize: 16, lineHeight: 1.2, fontWeight: win ? 900 : done ? 500 : 700, color: win ? INK : done ? "#9aa3af" : "#334155", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" });
               const col = (win) => (win ? "#4d8000" : done ? "#9aa3af" : INK);
               return (
-                <div key={i} style={{ ...card, padding: 20 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                    <span style={{ ...title, display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 900, fontSize: 16, color: INK }}><span style={{ width: 11, height: 11, borderRadius: 99, background: LIME, border: `2px solid ${INK}` }} /> Bane {(m.court ?? 0) + 1}</span>
+                <div key={i} style={{ ...card, padding: 12 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                    <span style={{ ...title, display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 900, fontSize: 14, color: INK }}><span style={{ width: 10, height: 10, borderRadius: 99, background: LIME, border: `2px solid ${INK}` }} /> Bane {(m.court ?? 0) + 1}</span>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <div style={{ flex: 1, minWidth: 0, textAlign: "right" }}><div style={nm(aWin)}>{(m.a || [])[0]}</div><div style={nm(aWin)}>{(m.a || [])[1]}</div></div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                      <span style={{ ...title, width: 54, textAlign: "center", fontSize: 38, fontWeight: 900, color: col(aWin) }}>{m.sa == null ? "–" : m.sa}</span>
-                      <span style={{ fontSize: 26, fontWeight: 900, color: "#cbd5e1" }}>:</span>
-                      <span style={{ ...title, width: 54, textAlign: "center", fontSize: 38, fontWeight: 900, color: col(bWin) }}>{m.sb == null ? "–" : m.sb}</span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                      <span style={{ ...title, width: 38, textAlign: "center", fontSize: 28, fontWeight: 900, color: col(aWin) }}>{m.sa == null ? "–" : m.sa}</span>
+                      <span style={{ fontSize: 20, fontWeight: 900, color: "#cbd5e1" }}>:</span>
+                      <span style={{ ...title, width: 38, textAlign: "center", fontSize: 28, fontWeight: 900, color: col(bWin) }}>{m.sb == null ? "–" : m.sb}</span>
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}><div style={nm(bWin)}>{(m.b || [])[0]}</div><div style={nm(bWin)}>{(m.b || [])[1]}</div></div>
                   </div>
@@ -92,7 +92,7 @@ export default function PublicScreen({ pin }) {
             )}
           </div>
 
-          {view === "sum" && (
+          {(view === "sum" || !detail) && (
             <>
               {standings.length >= 3 && (
                 <div style={{ ...card, padding: 18, marginBottom: 18, display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 14 }}>
@@ -126,21 +126,26 @@ export default function PublicScreen({ pin }) {
           )}
 
           {view === "detail" && detail && (
-            <div style={{ ...card, padding: 14, overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 16 }}>
+            <div style={{ ...card, padding: 10, overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 15, tableLayout: "fixed" }}>
+                <colgroup>
+                  <col style={{ width: 180 }} />
+                  {detail.rounds.map((_, i) => <col key={i} />)}
+                  <col style={{ width: 56 }} />
+                </colgroup>
                 <thead>
                   <tr>
-                    <th style={{ textAlign: "left", fontWeight: 900, padding: "6px 10px", whiteSpace: "nowrap", position: "sticky", left: 0, background: "#fff" }}>Spiller</th>
-                    {detail.rounds.map((r, i) => <th key={i} style={{ textAlign: "center", fontWeight: 800, color: "#64748b", padding: "6px 10px", whiteSpace: "nowrap" }}>{r}</th>)}
-                    <th style={{ textAlign: "center", fontWeight: 900, padding: "6px 10px" }}>I alt</th>
+                    <th style={{ textAlign: "left", fontWeight: 900, padding: "4px 8px", whiteSpace: "nowrap", position: "sticky", left: 0, background: "#fff" }}>Spiller</th>
+                    {detail.rounds.map((r, i) => <th key={i} style={{ textAlign: "center", fontWeight: 800, color: "#64748b", padding: "4px 2px", whiteSpace: "nowrap", fontSize: 13 }}>{r}</th>)}
+                    <th style={{ textAlign: "center", fontWeight: 900, padding: "4px 6px" }}>I alt</th>
                   </tr>
                 </thead>
                 <tbody>
                   {detail.rows.map((row, ri) => (
                     <tr key={ri} style={{ background: ri % 2 ? "rgba(0,0,0,0.03)" : "transparent" }}>
-                      <td style={{ fontWeight: 800, padding: "8px 10px", whiteSpace: "nowrap", position: "sticky", left: 0, background: ri % 2 ? "#f6f6f4" : "#fff" }}>{ri + 1}. {row.name}</td>
-                      {row.perRound.map((v, i) => <td key={i} style={{ textAlign: "center", color: "#475569", padding: "8px 10px", fontVariantNumeric: "tabular-nums" }}>{v == null ? "–" : v}</td>)}
-                      <td style={{ ...title, textAlign: "center", fontWeight: 900, color: "#4d8000", padding: "8px 10px", fontVariantNumeric: "tabular-nums" }}>{row.total}</td>
+                      <td style={{ fontWeight: 800, padding: "5px 8px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", position: "sticky", left: 0, background: ri % 2 ? "#f6f6f4" : "#fff" }}>{ri + 1}. {row.name}</td>
+                      {row.perRound.map((v, i) => <td key={i} style={{ textAlign: "center", color: "#475569", padding: "5px 2px", fontVariantNumeric: "tabular-nums" }}>{v == null ? "·" : v}</td>)}
+                      <td style={{ ...title, textAlign: "center", fontWeight: 900, color: "#4d8000", padding: "5px 6px", fontVariantNumeric: "tabular-nums" }}>{row.total}</td>
                     </tr>
                   ))}
                 </tbody>

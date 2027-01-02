@@ -589,7 +589,7 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
 
         <div className={publicMode && stView === "sum" ? "grid lg:grid-cols-[1.4fr_1fr] gap-2 items-start" : ""}>
 
-        {(tab === "spil" || (publicMode && stView === "sum")) && (
+        {(publicMode ? stView === "sum" : tab === "spil") && (
           <div className={publicMode ? "p-4 space-y-5 order-1" : "p-4 space-y-5"}>
             {t.rounds.map((r, ri) => (
               <div key={ri}>

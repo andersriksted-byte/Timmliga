@@ -573,9 +573,9 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                             <div className="flex items-center gap-1 justify-end w-full min-w-0"><span className={nameCls(aWin)}>{nameOf(m.a[1])}</span></div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0 self-center">
-                            <button disabled={!canEdit} onClick={() => setPicker({ ri, mi, field: "sa" })} className="w-11 h-11 grid place-items-center text-xl font-black rounded-lg border-2 border-slate-200 bg-white disabled:opacity-60" style={{ color: scoreCol(aWin) }}>{m.sa == null ? "–" : m.sa}</button>
+                            <button disabled={!canEdit} onClick={() => setPicker({ ri, mi, field: "sa" })} className="w-11 h-11 grid place-items-center text-xl font-black disabled:opacity-60" style={{ color: scoreCol(aWin), background: "#fff", border: "2px solid #cbd5e1", borderRadius: 8, boxShadow: "none" }}>{m.sa == null ? "–" : m.sa}</button>
                             <span className="text-slate-300 text-lg font-black">:</span>
-                            <button disabled={!canEdit} onClick={() => setPicker({ ri, mi, field: "sb" })} className="w-11 h-11 grid place-items-center text-xl font-black rounded-lg border-2 border-slate-200 bg-white disabled:opacity-60" style={{ color: scoreCol(bWin) }}>{m.sb == null ? "–" : m.sb}</button>
+                            <button disabled={!canEdit} onClick={() => setPicker({ ri, mi, field: "sb" })} className="w-11 h-11 grid place-items-center text-xl font-black disabled:opacity-60" style={{ color: scoreCol(bWin), background: "#fff", border: "2px solid #cbd5e1", borderRadius: 8, boxShadow: "none" }}>{m.sb == null ? "–" : m.sb}</button>
                           </div>
                           <div className="flex-1 min-w-0 flex flex-col items-start justify-center gap-1 py-1">
                             <div className="flex items-center gap-1 w-full min-w-0"><span className={nameCls(bWin)}>{nameOf(m.b[0])}</span>{bWin && <Trophy size={12} className="shrink-0" style={{ color: "#f5c542" }} />}</div>

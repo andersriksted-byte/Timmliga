@@ -195,15 +195,15 @@ export default function AmericanoTool({ container, onSave, onUpdate, onDelete, c
         const row = (t) => {
           const fin = isAmericanoFinished(t);
           return (
-            <li key={t.id} className="flex items-center gap-3 border border-slate-100 rounded-xl p-3">
+            <li key={t.id} onClick={() => { setOpenId(t.id); setView("play"); }} className="flex items-center gap-3 border border-slate-100 rounded-xl p-3 cursor-pointer">
               <span className={`w-8 h-8 grid place-items-center rounded-lg shrink-0 ${fin ? "bg-slate-100 text-slate-400" : "bg-lime-100 text-lime-700"}`}><Trophy size={16} /></span>
-              <button onClick={() => { setOpenId(t.id); setView("play"); }} className="flex-1 min-w-0 text-left">
+              <div className="flex-1 min-w-0 text-left">
                 <div className="font-semibold text-slate-800 truncate flex items-center gap-2">{t.name || "Turnering"}
                   <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${fin ? "bg-slate-100 text-slate-500" : "bg-lime-100 text-lime-700"}`}>{fin ? "Afsluttet" : "Igangværende"}</span>
                 </div>
                 <div className="text-xs text-slate-500">{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {(t.rounds || []).length} {(t.rounds || []).length === 1 ? "runde" : "runder"} · {t.points} point</div>
-              </button>
-              {(!t.createdByPersonId || t.createdByPersonId === myPersonId) && <button onClick={() => { if (typeof window !== "undefined" && window.confirm("Slet denne turnering?")) onDelete(t.id); }} className="shrink-0 text-slate-300 hover:text-rose-500 p-1"><Trash2 size={16} /></button>}
+              </div>
+              {(!t.createdByPersonId || t.createdByPersonId === myPersonId) && <button onClick={(e) => { e.stopPropagation(); if (typeof window !== "undefined" && window.confirm("Slet denne turnering?")) onDelete(t.id); }} className="shrink-0 text-slate-300 hover:text-rose-500 p-1"><Trash2 size={16} /></button>}
             </li>
           );
         };

@@ -407,6 +407,7 @@ function Initials({ name }) {
 function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
   const [tab, setTab] = useState("spil");
   const [big, setBig] = useState(false); // storskærms-visning
+  const [picker, setPicker] = useState(null); // { ri, mi, field } – point-tastatur
   const [stView, setStView] = useState("sum"); // sum | detail
   const [openRounds, setOpenRounds] = useState({}); // ri -> true/false override; ellers er kun seneste runde åben
   const currentRoundIdx = (() => {
@@ -555,9 +556,9 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                             <div className="flex items-center gap-1 justify-end w-full min-w-0"><span className={nameCls(aWin)}>{nameOf(m.a[1])}</span></div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0 self-center">
-                            <input inputMode="numeric" readOnly={!canEdit} value={m.sa == null ? "" : m.sa} onChange={(e) => setScore(ri, mi, "sa", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: scoreCol(aWin) }} />
+                            <button disabled={!canEdit} onClick={() => setPicker({ ri, mi, field: "sa" })} className={`w-11 h-11 grid place-items-center rounded-lg border-2 border-slate-200 bg-white disabled:opacity-60 ${aWin ? "text-2xl font-black" : done ? "text-lg font-medium" : "text-xl font-black"}`} style={{ color: scoreCol(aWin) }}>{m.sa == null ? "–" : m.sa}</button>
                             <span className="text-slate-300 text-lg font-black">:</span>
-                            <input inputMode="numeric" readOnly={!canEdit} value={m.sb == null ? "" : m.sb} onChange={(e) => setScore(ri, mi, "sb", e.target.value)} className="w-11 h-11 text-center text-xl font-black" style={{ color: scoreCol(bWin) }} />
+                            <button disabled={!canEdit} onClick={() => setPicker({ ri, mi, field: "sb" })} className={`w-11 h-11 grid place-items-center rounded-lg border-2 border-slate-200 bg-white disabled:opacity-60 ${bWin ? "text-2xl font-black" : done ? "text-lg font-medium" : "text-xl font-black"}`} style={{ color: scoreCol(bWin) }}>{m.sb == null ? "–" : m.sb}</button>
                           </div>
                           <div className="flex-1 min-w-0 flex flex-col items-start justify-center gap-1 py-1">
                             <div className="flex items-center gap-1 w-full min-w-0"><span className={nameCls(bWin)}>{nameOf(m.b[0])}</span>{bWin && <Trophy size={12} className="shrink-0" style={{ color: "#f5c542" }} />}</div>
@@ -668,6 +669,32 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
           </div>
         )}
       </div>
+
+      {picker && (() => {
+        const pm = t.rounds[picker.ri] && t.rounds[picker.ri].matches[picker.mi];
+        if (!pm) return null;
+        const side = picker.field === "sa" ? pm.a : pm.b;
+        const cur = picker.field === "sa" ? pm.sa : pm.sb;
+        return (
+          <div className="fixed inset-0 z-[210] bg-black/50 flex items-end sm:items-center justify-center p-4" onClick={() => setPicker(null)}>
+            <div className="bg-white rounded-2xl w-full max-w-sm overflow-hidden" onClick={(e) => e.stopPropagation()}>
+              <div className="px-5 py-3 bg-indigo-700 text-white flex items-center justify-between">
+                <div className="font-black uppercase tracking-tight truncate">Point til {nameOf(side[0])} / {nameOf(side[1])}</div>
+                <button onClick={() => setPicker(null)} className="p-1 shrink-0"><X size={20} /></button>
+              </div>
+              <div className="p-4">
+                <div className="grid grid-cols-5 gap-2">
+                  {Array.from({ length: (t.points || 0) + 1 }, (_, n) => (
+                    <button key={n} onClick={() => { setScore(picker.ri, picker.mi, picker.field, String(n)); setPicker(null); }}
+                      className={`h-12 rounded-lg text-lg font-black border-2 ${cur === n ? "bg-indigo-700 text-white border-indigo-700" : "bg-white text-slate-800 border-slate-200"}`}>{n}</button>
+                  ))}
+                </div>
+                <button onClick={() => { setScore(picker.ri, picker.mi, picker.field, ""); setPicker(null); }} className="w-full mt-3 py-2 text-sm font-semibold text-rose-600">Ryd</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {big && (
         <div className="fixed inset-0 z-[200] bg-black/50 flex items-center justify-center p-4" onClick={() => setBig(false)}>

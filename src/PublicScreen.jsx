@@ -66,9 +66,9 @@ export default function PublicScreen({ pin }) {
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <div style={{ flex: 1, minWidth: 0, textAlign: "right" }}><div style={nm(aWin)}>{(m.a || [])[0]}</div><div style={nm(aWin)}>{(m.a || [])[1]}</div></div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-                      <span style={{ ...title, width: 38, textAlign: "center", fontSize: 28, fontWeight: 900, color: col(aWin) }}>{m.sa == null ? "–" : m.sa}</span>
+                      <span style={{ ...title, width: 40, textAlign: "center", fontSize: aWin ? 32 : done ? 24 : 28, fontWeight: aWin || !done ? 900 : 600, color: col(aWin) }}>{m.sa == null ? "–" : m.sa}</span>
                       <span style={{ fontSize: 20, fontWeight: 900, color: "#cbd5e1" }}>:</span>
-                      <span style={{ ...title, width: 38, textAlign: "center", fontSize: 28, fontWeight: 900, color: col(bWin) }}>{m.sb == null ? "–" : m.sb}</span>
+                      <span style={{ ...title, width: 40, textAlign: "center", fontSize: bWin ? 32 : done ? 24 : 28, fontWeight: bWin || !done ? 900 : 600, color: col(bWin) }}>{m.sb == null ? "–" : m.sb}</span>
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}><div style={nm(bWin)}>{(m.b || [])[0]}</div><div style={nm(bWin)}>{(m.b || [])[1]}</div></div>
                   </div>

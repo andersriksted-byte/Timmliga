@@ -582,7 +582,7 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
           </div>
         )}
 
-        <div className={publicMode && stView === "sum" ? "grid lg:grid-cols-[1.4fr_1fr] gap-2 items-start" : ""}>
+        <div className={publicMode && stView === "sum" ? "grid lg:grid-cols-2 gap-2 items-start" : ""}>
 
         {(tab === "spil" || (publicMode && stView === "sum")) && (
           <div className={publicMode ? "p-4 space-y-5 order-1" : "p-4 space-y-5"}>
@@ -675,7 +675,7 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
             </div>
 
             {stView === "sum" && (
-              <ul className="space-y-0.5">
+              <ul className={publicMode ? "grid grid-cols-2 gap-x-3 gap-y-0.5" : "space-y-0.5"}>
                 {standings.map((s, i) => {
                   const medal = i === 0 ? "#f5c542" : i === 1 ? "#c2cad6" : i === 2 ? "#cd8a54" : null;
                   const gap = standings[0] ? standings[0].pts - s.pts : 0;

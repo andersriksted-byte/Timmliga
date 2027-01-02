@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Trophy, Plus, X, ChevronLeft, ChevronDown, ChevronUp, Shuffle, Users, Zap, Trash2, Check, Info } from "lucide-react";
+import { Trophy, Plus, X, ChevronLeft, ChevronDown, ChevronUp, Shuffle, Users, Zap, Trash2, Check, Info, Monitor } from "lucide-react";
 
 // ── Skemalægning ───────────────────────────────────────────────────────────
 // Del spillere i grupper af 4 pr. bane pr. runde, og variér makkere pr. runde.
@@ -379,6 +379,7 @@ function Initials({ name }) {
 
 function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
   const [tab, setTab] = useState("spil");
+  const [big, setBig] = useState(false); // storskærms-visning
   const [stView, setStView] = useState("sum"); // sum | detail
   const [openRounds, setOpenRounds] = useState({}); // ri -> true/false override; ellers er kun seneste runde åben
   const currentRoundIdx = (() => {
@@ -461,7 +462,10 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
 
   return (
     <div className="space-y-4">
-      <button onClick={onBack} className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ChevronLeft size={16} /> Alle turneringer</button>
+      <div className="flex items-center justify-between">
+        <button onClick={onBack} className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ChevronLeft size={16} /> Alle turneringer</button>
+        <button onClick={() => setBig(true)} className="flex items-center gap-1.5 text-sm font-bold bg-indigo-700 text-white px-3 py-1.5 rounded-lg"><Monitor size={15} /> Storskærm</button>
+      </div>
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div className="px-4 py-3 bg-indigo-700 text-white">
           <div className="font-black text-lg leading-none uppercase tracking-tight">{t.name}</div>
@@ -617,6 +621,71 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
           </div>
         )}
       </div>
+
+      {big && (
+        <div className="fixed inset-0 z-[200] bg-slate-100 overflow-auto">
+          <div className="sticky top-0 z-10 bg-indigo-700 text-white px-6 py-3 flex items-center justify-between">
+            <div>
+              <div className="font-black text-2xl uppercase tracking-tight leading-none">{t.name}</div>
+              <div className="text-sm text-white/80 mt-1">{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {t.points} point{t.rounds[currentRoundIdx] ? ` · ${t.rounds[currentRoundIdx].isFinal ? "Slutrunde" : `Runde ${currentRoundIdx + 1}`}` : ""}</div>
+            </div>
+            <button onClick={() => setBig(false)} className="flex items-center gap-1.5 text-sm font-bold bg-white/15 hover:bg-white/25 px-3 py-2 rounded-lg"><X size={18} /> Luk</button>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-6 p-6">
+            {/* Kampe */}
+            <div>
+              <h2 className="font-black text-xl uppercase tracking-tight text-slate-800 mb-3">Kampe</h2>
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                {(t.rounds[currentRoundIdx]?.matches || []).map((m, mi) => {
+                  const done = m.sa != null && m.sb != null;
+                  const aWin = done && Number(m.sa) > Number(m.sb);
+                  const bWin = done && Number(m.sb) > Number(m.sa);
+                  const nm = (win) => `text-lg leading-tight truncate ${win ? "font-black text-slate-900" : done ? "font-medium text-slate-400" : "font-semibold text-slate-700"}`;
+                  const col = (win) => (win ? "#65a30d" : done ? "#94a3b8" : "#101010");
+                  return (
+                    <div key={mi} className="bg-white rounded-2xl p-5 shadow-sm">
+                      <div className="flex items-center justify-between mb-3"><span className="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-tight text-slate-700"><span className="w-2.5 h-2.5 rounded-full" style={{ background: "#7bf03a" }} /> Bane {m.court + 1}</span><span className="text-sm font-semibold text-slate-400">Til {t.points}</span></div>
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 min-w-0 text-right space-y-1"><div className={nm(aWin)}>{nameOf(m.a[0])}</div><div className={nm(aWin)}>{nameOf(m.a[1])}</div></div>
+                        <input inputMode="numeric" readOnly={!canEdit} value={m.sa == null ? "" : m.sa} onChange={(e) => setScore(currentRoundIdx, mi, "sa", e.target.value)} className="w-16 h-16 text-center text-3xl font-black rounded-xl border-2 border-slate-200 shrink-0" style={{ color: col(aWin) }} />
+                        <span className="text-2xl font-black text-slate-300 shrink-0">:</span>
+                        <input inputMode="numeric" readOnly={!canEdit} value={m.sb == null ? "" : m.sb} onChange={(e) => setScore(currentRoundIdx, mi, "sb", e.target.value)} className="w-16 h-16 text-center text-3xl font-black rounded-xl border-2 border-slate-200 shrink-0" style={{ color: col(bWin) }} />
+                        <div className="flex-1 min-w-0 space-y-1"><div className={nm(bWin)}>{nameOf(m.b[0])}</div><div className={nm(bWin)}>{nameOf(m.b[1])}</div></div>
+                      </div>
+                    </div>
+                  );
+                })}
+                {t.rounds[currentRoundIdx]?.sitOut?.length > 0 && <div className="text-sm text-slate-400 col-span-full">Sidder over: {t.rounds[currentRoundIdx].sitOut.map(nameOf).join(", ")}</div>}
+              </div>
+            </div>
+            {/* Stilling */}
+            <div>
+              <h2 className="font-black text-xl uppercase tracking-tight text-slate-800 mb-3">Stilling</h2>
+              {standings.length >= 1 && (
+                <div className="bg-white rounded-2xl p-5 mb-4">
+                  <div className="flex items-end justify-center gap-3">
+                    {standings[1] && <PodCol s={standings[1]} place={2} />}
+                    {standings[0] && <PodCol s={standings[0]} place={1} />}
+                    {standings[2] && <PodCol s={standings[2]} place={3} />}
+                  </div>
+                </div>
+              )}
+              <div className="bg-white rounded-2xl p-4">
+                <ul className="space-y-1">
+                  {standings.map((s, i) => (
+                    <li key={s.id} className="flex items-center gap-3 rounded-lg px-2 py-1.5" style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.12),transparent)" } : {}}>
+                      <span className="w-7 h-7 grid place-items-center rounded-full font-black text-sm shrink-0" style={i < 3 ? { background: medalCol[i], color: "#1b1300" } : { background: "#eef2f7", color: "#64748b" }}>{i + 1}</span>
+                      <span className="flex-1 min-w-0 font-bold text-lg text-slate-800 truncate">{s.name}</span>
+                      <span className="text-sm text-slate-400 shrink-0">{s.wins} {s.wins === 1 ? "sejr" : "sejre"}</span>
+                      <span className="shrink-0 w-12 text-right"><b className="text-2xl font-black" style={{ color: "#65a30d" }}>{s.pts}</b></span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

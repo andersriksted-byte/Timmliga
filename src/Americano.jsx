@@ -15,7 +15,7 @@ function buildScreenSnapshot(t, nameOf, standings, currentRoundIdx) {
     status: t.status || "active",
     finished: isAmericanoFinished(t),
     roundLabel: r ? (r.isFinal ? "Slutrunde" : `Runde ${currentRoundIdx + 1}`) : "",
-    matches: r ? (r.matches || []).map((m) => ({ court: m.court, a: [nameOf(m.a[0]), nameOf(m.a[1])], b: [nameOf(m.b[0]), nameOf(m.b[1])], sa: m.sa == null ? null : m.sa, sb: m.sb == null ? null : m.sb })) : [],
+    matches: r ? (r.matches || []).map((m) => ({ court: m.court, courtName: courtLabel(t, m.court), a: [nameOf(m.a[0]), nameOf(m.a[1])], b: [nameOf(m.b[0]), nameOf(m.b[1])], sa: m.sa == null ? null : m.sa, sb: m.sb == null ? null : m.sb })) : [],
     sitOut: r && r.sitOut ? r.sitOut.map(nameOf) : [],
     standings: standings.map((s) => ({ name: s.name, pts: s.pts, wins: s.wins, trend: tr[s.id] || 0 })),
     detail: (() => { const d = buildRoundDetail(t, standings); return { rounds: d.rounds, rows: d.rows.map((row, i) => ({ ...row, trend: tr[standings[i] && standings[i].id] || 0 })) }; })(),
@@ -143,6 +143,8 @@ function standingsTrend(t, standings) {
   return trend;
 }
 
+const courtLabel = (t, idx) => (t && t.courtNames && t.courtNames[idx]) ? t.courtNames[idx] : `Bane ${idx + 1}`;
+
 const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 const shortName = (full) => {
   const s = String(full || "").trim();
@@ -267,6 +269,8 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
   const [type, setType] = useState("americano");
   const [points, setPoints] = useState(24);
   const [courts, setCourts] = useState(1);
+  const [courtNames, setCourtNames] = useState([]);
+  const setCourtName = (i, v) => setCourtNames((prev) => { const a = prev.slice(); a[i] = v; return a; });
   const [finalPairing, setFinalPairing] = useState("1-2");
   const [showFinalInfo, setShowFinalInfo] = useState(false);
   const [endMode, setEndMode] = useState("open"); // open | rounds
@@ -311,7 +315,7 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
     const order = ids.slice().sort(() => Math.random() - 0.5);
     const first = type === "mexicano" ? genMexicanoRound(order, courts) : genAmericanoRound(order, courts, 0);
     const participantPersonIds = players.filter((p) => String(p.id).startsWith("r-")).map((p) => String(p.id).slice(2));
-    onCreate({ id: uid("t"), name: name.trim() || (type === "mexicano" ? "Mexicano" : "Americano"), type, points, courts, finalPairing, endMode, roundsPlanned: endMode === "rounds" ? Math.max(1, plannedRounds) : null, order, sortBy: "points", players, rounds: [first], createdAt: new Date().toISOString(), createdBy: currentUserName || "", createdByPersonId: myPersonId || null, participantPersonIds, visibility, editableByOthers: othersCanEdit, status: "active" });
+    onCreate({ id: uid("t"), name: name.trim() || (type === "mexicano" ? "Mexicano" : "Americano"), type, points, courts, courtNames: Array.from({ length: courts }, (_, i) => (courtNames[i] || "").trim()), finalPairing, endMode, roundsPlanned: endMode === "rounds" ? Math.max(1, plannedRounds) : null, order, sortBy: "points", players, rounds: [first], createdAt: new Date().toISOString(), createdBy: currentUserName || "", createdByPersonId: myPersonId || null, participantPersonIds, visibility, editableByOthers: othersCanEdit, status: "active" });
   };
 
   const Radio = ({ on }) => <span className={`w-4 h-4 rounded-full border-2 grid place-items-center shrink-0 ${on ? "border-indigo-600" : "border-slate-300"}`}>{on && <span className="w-2 h-2 rounded-full bg-indigo-600" />}</span>;
@@ -344,6 +348,11 @@ function Setup({ container, currentUserName, myPersonId, onCancel, onCreate }) {
         <div>
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-1">Baner</span>
           <input type="number" min="1" max="10" value={courts} onChange={(e) => setCourts(Math.max(1, parseInt(e.target.value) || 1))} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-20" />
+          <div className="mt-2 space-y-1.5">
+            {Array.from({ length: courts }, (_, i) => (
+              <input key={i} value={courtNames[i] || ""} onChange={(e) => setCourtName(i, e.target.value)} placeholder={`Bane ${i + 1} (navn, valgfrit)`} className="border border-slate-300 rounded-lg px-3 py-2 text-sm w-full" />
+            ))}
+          </div>
         </div>
 
         <div>
@@ -558,13 +567,17 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
           <div className="font-black text-lg leading-none uppercase tracking-tight">{t.name}</div>
           <div className="text-xs mt-1 text-white/80">{t.type === "mexicano" ? "Mexicano" : "Americano"} · {t.players.length} spillere · {t.points} point · {t.courts} {t.courts === 1 ? "bane" : "baner"}</div>
         </div>
-        <div className="flex border-b border-slate-100">
-          <button onClick={() => setTab("spil")} className={`flex-1 py-2.5 text-sm font-bold ${tab === "spil" ? "text-lime-700 border-b-2 border-lime-500" : "text-slate-400"}`}>Kampe</button>
-          <button onClick={() => setTab("stilling")} className={`flex-1 py-2.5 text-sm font-bold ${tab === "stilling" ? "text-lime-700 border-b-2 border-lime-500" : "text-slate-400"}`}>Stilling</button>
-        </div>
+        {!publicMode && (
+          <div className="flex border-b border-slate-100">
+            <button onClick={() => setTab("spil")} className={`flex-1 py-2.5 text-sm font-bold ${tab === "spil" ? "text-lime-700 border-b-2 border-lime-500" : "text-slate-400"}`}>Kampe</button>
+            <button onClick={() => setTab("stilling")} className={`flex-1 py-2.5 text-sm font-bold ${tab === "stilling" ? "text-lime-700 border-b-2 border-lime-500" : "text-slate-400"}`}>Stilling</button>
+          </div>
+        )}
 
-        {tab === "spil" && (
-          <div className="p-4 space-y-5">
+        <div className={publicMode ? "grid lg:grid-cols-[1fr_1.4fr] gap-2 items-start" : ""}>
+
+        {(tab === "spil" || publicMode) && (
+          <div className={publicMode ? "p-4 space-y-5 order-2" : "p-4 space-y-5"}>
             {t.rounds.map((r, ri) => (
               <div key={ri}>
                 {(() => { const open = isRoundOpen(ri); const doneCount = r.matches.filter((m) => m.sa != null && m.sb != null).length; return (
@@ -576,7 +589,7 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
                 </button>
                 ); })()}
                 {isRoundOpen(ri) && (
-                <div className="space-y-3">
+                <div className={publicMode ? "grid grid-cols-2 gap-3" : "space-y-3"}>
                   {r.matches.map((m, mi) => {
                     const done = m.sa != null && m.sb != null;
                     const aWin = done && Number(m.sa) > Number(m.sb);
@@ -586,7 +599,7 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
                     return (
                       <div key={mi} className="bg-white rounded-2xl p-2.5">
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-tight text-slate-800"><span className="w-2 h-2 rounded-full" style={{ background: "#7bf03a" }} /> Bane {m.court + 1}</span>
+                          <span className="inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-tight text-slate-800"><span className="w-2 h-2 rounded-full" style={{ background: "#7bf03a" }} /> {courtLabel(t, m.court)}</span>
                           <span className="text-[11px] font-semibold text-slate-400">Til {t.points}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -607,7 +620,7 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
                       </div>
                     );
                   })}
-                  {r.sitOut && r.sitOut.length > 0 && <div className="text-xs text-slate-400 flex items-center gap-1.5 pl-1"><span className="w-1.5 h-1.5 rounded-full bg-slate-300" /> Sidder over: {r.sitOut.map(nameOf).join(", ")}</div>}
+                  {r.sitOut && r.sitOut.length > 0 && <div className={`text-xs text-slate-400 flex items-center gap-1.5 pl-1 ${publicMode ? "col-span-2" : ""}`}><span className="w-1.5 h-1.5 rounded-full bg-slate-300" /> Sidder over: {r.sitOut.map(nameOf).join(", ")}</div>}
                 </div>
                 )}
               </div>
@@ -646,8 +659,8 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
           </div>
         )}
 
-        {tab === "stilling" && (
-          <div className="p-4">
+        {(tab === "stilling" || publicMode) && (
+          <div className={publicMode ? "p-4 order-1" : "p-4"}>
             <div className="flex gap-1 mb-3 bg-slate-100 rounded-xl p-1">
               <button onClick={() => setStView("sum")} className={`flex-1 py-1.5 text-xs font-bold rounded-lg ${stView === "sum" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}>Sammenfatning</button>
               <button onClick={() => setStView("detail")} className={`flex-1 py-1.5 text-xs font-bold rounded-lg ${stView === "detail" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}>Detaljeret</button>
@@ -701,6 +714,7 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
             })()}
           </div>
         )}
+        </div>
       </div>
 
       {picker && (() => {

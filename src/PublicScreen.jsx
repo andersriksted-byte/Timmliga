@@ -65,7 +65,7 @@ export default function PublicScreen({ pin }) {
     return (
       <div className="skin" style={{ minHeight: "100vh" }}>
         <style>{STICKER_CSS}</style>
-        <div style={{ maxWidth: 1100, margin: "0 auto", padding: 16 }}>
+        <div style={{ maxWidth: 1600, margin: "0 auto", padding: 16 }}>
           <Play t={t} canEdit={true} onUpdate={onUpdate} photoOf={avatarByPid} onBack={leave} publicMode />
         </div>
       </div>
@@ -110,7 +110,7 @@ function ReadOnlyView({ pin, data }) {
               return (
                 <div key={i} style={{ ...card, padding: 10 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-                    <span style={{ ...title, display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 900, fontSize: 14, color: INK }}><span style={{ width: 10, height: 10, borderRadius: 99, background: "#7bf03a", border: `2px solid ${INK}` }} /> Bane {(m.court ?? 0) + 1}</span>
+                    <span style={{ ...title, display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 900, fontSize: 14, color: INK }}><span style={{ width: 10, height: 10, borderRadius: 99, background: "#7bf03a", border: `2px solid ${INK}` }} /> {m.courtName || `Bane ${(m.court ?? 0) + 1}`}</span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <div style={{ flex: 1, minWidth: 0, textAlign: "right" }}><div style={nm(aWin)}>{(m.a || [])[0]}</div><div style={nm(aWin)}>{(m.a || [])[1]}</div></div>

@@ -46,11 +46,11 @@ export default function PublicScreen({ pin }) {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 24, padding: 24 }} className="ps-grid">
-        {/* Kampe */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 24, padding: 24 }}>
+        {/* Kampe / baner øverst */}
         <div>
           <h2 style={{ ...title, fontWeight: 900, fontSize: 24, margin: "0 0 14px" }}>Kampe</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))", gap: 18 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 18 }}>
             {matches.length === 0 && <div style={{ color: "#6b7280", fontWeight: 700 }}>Venter på næste runde…</div>}
             {matches.map((m, i) => {
               const done = m.sa != null && m.sb != null;

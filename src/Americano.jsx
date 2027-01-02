@@ -78,9 +78,13 @@ function genFinalRound(rankedIds, courts, pairing) {
   return { matches, sitOut, isFinal: true };
 }
 
+// Oversidder-point: halvdelen af pointene, rundet op ved ulige (fx 21 -> 11, 24 -> 12)
+function sitOutPoints(points) { return Math.ceil((Number(points) || 0) / 2); }
+
 function computeStandings(t) {
   const stats = {};
   t.players.forEach((p) => { stats[p.id] = { id: p.id, name: shortName(p.name), pts: 0, diff: 0, wins: 0, played: 0 }; });
+  const so = sitOutPoints(t.points);
   (t.rounds || []).forEach((rnd) => {
     (rnd.matches || []).forEach((m) => {
       if (m.sa == null || m.sb == null) return;
@@ -88,6 +92,8 @@ function computeStandings(t) {
       m.a.forEach((pid) => { if (stats[pid]) { stats[pid].pts += sa; stats[pid].diff += sa - sb; stats[pid].played++; if (sa > sb) stats[pid].wins++; } });
       m.b.forEach((pid) => { if (stats[pid]) { stats[pid].pts += sb; stats[pid].diff += sb - sa; stats[pid].played++; if (sb > sa) stats[pid].wins++; } });
     });
+    const roundDone = (rnd.matches || []).length > 0 && (rnd.matches || []).every((m) => m.sa != null && m.sb != null);
+    if (roundDone) (rnd.sitOut || []).forEach((pid) => { if (stats[pid]) { stats[pid].pts += so; stats[pid].played++; } });
   });
   const arr = Object.values(stats);
   arr.sort((x, y) => (t.sortBy === "wins" ? (y.wins - x.wins || y.pts - x.pts) : (y.pts - x.pts || y.wins - x.wins)) || y.diff - x.diff);
@@ -124,6 +130,8 @@ function buildRoundDetail(t, standings) {
       (m.a || []).forEach((pid) => { cell[pid] = { pts: sa, won: sa > sb }; });
       (m.b || []).forEach((pid) => { cell[pid] = { pts: sb, won: sb > sa }; });
     });
+    const roundDone = (rnd.matches || []).length > 0 && (rnd.matches || []).every((m) => m.sa != null && m.sb != null);
+    if (roundDone) (rnd.sitOut || []).forEach((pid) => { if (!cell[pid]) cell[pid] = { pts: sitOutPoints(t.points), won: false, sat: true }; });
     (t.players || []).forEach((p) => { perPlayer[p.id].push(cell[p.id] || null); });
   });
   return { rounds, rows: (standings || []).map((s) => ({ name: s.name, total: s.pts, perRound: perPlayer[s.id] || [] })) };
@@ -574,10 +582,10 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
           </div>
         )}
 
-        <div className={publicMode ? "grid lg:grid-cols-[1fr_1.4fr] gap-2 items-start" : ""}>
+        <div className={publicMode ? "grid lg:grid-cols-[1.4fr_1fr] gap-2 items-start" : ""}>
 
         {(tab === "spil" || publicMode) && (
-          <div className={publicMode ? "p-4 space-y-5 order-2" : "p-4 space-y-5"}>
+          <div className={publicMode ? "p-4 space-y-5 order-1" : "p-4 space-y-5"}>
             {t.rounds.map((r, ri) => (
               <div key={ri}>
                 {(() => { const open = isRoundOpen(ri); const doneCount = r.matches.filter((m) => m.sa != null && m.sb != null).length; return (
@@ -660,7 +668,7 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
         )}
 
         {(tab === "stilling" || publicMode) && (
-          <div className={publicMode ? "p-4 order-1" : "p-4"}>
+          <div className={publicMode ? "p-4 order-2" : "p-4"}>
             <div className="flex gap-1 mb-3 bg-slate-100 rounded-xl p-1">
               <button onClick={() => setStView("sum")} className={`flex-1 py-1.5 text-xs font-bold rounded-lg ${stView === "sum" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}>Sammenfatning</button>
               <button onClick={() => setStView("detail")} className={`flex-1 py-1.5 text-xs font-bold rounded-lg ${stView === "detail" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}>Detaljeret</button>

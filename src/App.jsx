@@ -42,7 +42,7 @@ const DARK_CSS = `
 `;
 
 // Sticker Collage-skin (lyst tema). Re-skinner de fælles Tailwind-klasser.
-const STICKER_CSS = `
+export const STICKER_CSS = `
 .skin{font-family:'Archivo',-apple-system,BlinkMacSystemFont,sans-serif;}
 .skin, .skin .bg-slate-200{background-color:#ffdf3d !important;}
 .skin{background-image:radial-gradient(rgba(0,0,0,.06) 1.5px,transparent 1.6px) !important;background-size:15px 15px !important;background-attachment:fixed !important;}

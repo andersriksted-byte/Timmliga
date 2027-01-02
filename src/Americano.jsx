@@ -17,8 +17,8 @@ function buildScreenSnapshot(t, nameOf, standings, currentRoundIdx) {
     roundLabel: r ? (r.isFinal ? "Slutrunde" : `Runde ${currentRoundIdx + 1}`) : "",
     matches: r ? (r.matches || []).map((m) => ({ court: m.court, a: [nameOf(m.a[0]), nameOf(m.a[1])], b: [nameOf(m.b[0]), nameOf(m.b[1])], sa: m.sa == null ? null : m.sa, sb: m.sb == null ? null : m.sb })) : [],
     sitOut: r && r.sitOut ? r.sitOut.map(nameOf) : [],
-    standings: standings.map((s) => ({ name: s.name, pts: s.pts, wins: s.wins, trend: tr[s.id] || "same" })),
-    detail: (() => { const d = buildRoundDetail(t, standings); return { rounds: d.rounds, rows: d.rows.map((row, i) => ({ ...row, trend: tr[standings[i] && standings[i].id] || "same" })) }; })(),
+    standings: standings.map((s) => ({ name: s.name, pts: s.pts, wins: s.wins, trend: tr[s.id] || 0 })),
+    detail: (() => { const d = buildRoundDetail(t, standings); return { rounds: d.rounds, rows: d.rows.map((row, i) => ({ ...row, trend: tr[standings[i] && standings[i].id] || 0 })) }; })(),
     updatedAt: Date.now(),
   };
 }
@@ -129,16 +129,16 @@ function buildRoundDetail(t, standings) {
   return { rounds, rows: (standings || []).map((s) => ({ name: s.name, total: s.pts, perRound: perPlayer[s.id] || [] })) };
 }
 
-// Udvikling i placering siden forrige runde: id -> "up" | "down" | "same"
+// Udvikling i placering siden forrige runde: id -> antal pladser (positiv = op, negativ = ned, 0 = uændret)
 function standingsTrend(t, standings) {
   const rounds = t.rounds || [];
   const trend = {};
-  if (rounds.length < 2) { (standings || []).forEach((s) => { trend[s.id] = "same"; }); return trend; }
+  if (rounds.length < 2) { (standings || []).forEach((s) => { trend[s.id] = 0; }); return trend; }
   const prev = computeStandings({ ...t, rounds: rounds.slice(0, -1) });
   const prevPos = {}; prev.forEach((s, i) => { prevPos[s.id] = i; });
   (standings || []).forEach((s, i) => {
     const pi = prevPos[s.id];
-    trend[s.id] = pi == null ? "same" : pi > i ? "up" : pi < i ? "down" : "same";
+    trend[s.id] = pi == null ? 0 : pi - i; // op hvis man er rykket til et lavere indeks
   });
   return trend;
 }
@@ -441,7 +441,7 @@ function Initials({ name }) {
   return <span className="w-7 h-7 rounded-full grid place-items-center text-[11px] font-black shrink-0" style={{ background: "linear-gradient(135deg,#e4ff8f,#84cc16)", color: "#14240a" }}>{ini}</span>;
 }
 
-function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
+export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode = false }) {
   const [tab, setTab] = useState("spil");
   const [big, setBig] = useState(false); // storskærms-visning
   const [picker, setPicker] = useState(null); // { ri, mi, field } – point-tastatur
@@ -457,7 +457,7 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
   const nameOf = (id) => shortName((t.players.find((p) => p.id === id) || {}).name) || "?";
   const standings = computeStandings(t);
   const trend = standingsTrend(t, standings);
-  const TrendArrow = ({ dir }) => dir === "up" ? <span style={{ color: "#16a34a" }} className="font-black">▲</span> : dir === "down" ? <span style={{ color: "#e11d48" }} className="font-black">▼</span> : <span className="text-slate-300">–</span>;
+  const TrendArrow = ({ d }) => { const n = d || 0; return n > 0 ? <span style={{ color: "#16a34a" }} className="font-black">▲{n}</span> : n < 0 ? <span style={{ color: "#e11d48" }} className="font-black">▼{-n}</span> : <span className="text-slate-300">–</span>; };
   const medalCol = ["#f5c542", "#c2cad6", "#cd8a54"];
   const PodAv = ({ s, size }) => {
     const a = photoOf ? photoOf(s.id) : null;
@@ -550,8 +550,8 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <button onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-tight px-3 py-1.5" style={{ background: "#fff", color: "#101010", border: "3px solid #101010", boxShadow: "3px 3px 0 #101010", borderRadius: 2, transform: "rotate(-2deg)" }}><ChevronLeft size={18} strokeWidth={3} /> Alle turneringer</button>
-        <button onClick={() => setBig(true)} className="flex items-center gap-1.5 text-sm font-bold bg-indigo-700 text-white px-3 py-1.5 rounded-lg"><Monitor size={15} /> Storskærm</button>
+        <button onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-tight px-3 py-1.5" style={{ background: "#fff", color: "#101010", border: "3px solid #101010", boxShadow: "3px 3px 0 #101010", borderRadius: 2, transform: "rotate(-2deg)" }}><ChevronLeft size={18} strokeWidth={3} /> {publicMode ? "Log ud" : "Alle turneringer"}</button>
+        {!publicMode && <button onClick={() => setBig(true)} className="flex items-center gap-1.5 text-sm font-bold bg-indigo-700 text-white px-3 py-1.5 rounded-lg"><Monitor size={15} /> Storskærm</button>}
       </div>
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div className="px-4 py-3 bg-indigo-700 text-white">
@@ -662,7 +662,7 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                   return (
                     <li key={s.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1" style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.10),transparent)" } : {}}>
                       <span className="w-5 h-5 grid place-items-center rounded-full font-black text-[11px] shrink-0" style={medal ? { background: medal, color: "#1b1300" } : { background: "#eef2f7", color: "#64748b" }}>{i + 1}</span>
-                      <span className="text-[10px] shrink-0 w-3 text-center"><TrendArrow dir={trend[s.id]} /></span>
+                      <span className="text-[10px] shrink-0 text-center"><TrendArrow d={trend[s.id]} /></span>
                       <span className="flex-1 min-w-0 font-semibold text-[13px] text-slate-800 truncate">{s.name}</span>
                       <span className="text-[10px] text-slate-400 shrink-0 text-right leading-tight">{s.wins} {s.wins === 1 ? "sejr" : "sejre"}<br />{i === 0 ? <span className="text-amber-500 font-semibold">fører</span> : `-${gap}`}</span>
                       <span className="shrink-0 w-10 text-right"><b className="text-base font-black" style={{ color: "#65a30d" }}>{s.pts}</b><span className="block text-[8px] font-semibold text-slate-400 -mt-0.5">POINT</span></span>
@@ -689,7 +689,7 @@ function Play({ t, onBack, onUpdate, canEdit = true, photoOf }) {
                     <tbody>
                       {det.rows.map((row, i) => (
                         <tr key={i} className={i % 2 ? "bg-slate-50/60" : ""}>
-                          <td className="font-semibold text-slate-800 px-2 py-1.5 whitespace-nowrap sticky left-0 z-10" style={{ background: i % 2 ? "#f8fafc" : "#fff" }}>{i + 1}. <span className="text-[10px]"><TrendArrow dir={trend[standings[i] && standings[i].id]} /></span> {row.name}</td>
+                          <td className="font-semibold text-slate-800 px-2 py-1.5 whitespace-nowrap sticky left-0 z-10" style={{ background: i % 2 ? "#f8fafc" : "#fff" }}>{i + 1}. <span className="text-[10px]"><TrendArrow d={trend[standings[i] && standings[i].id]} /></span> {row.name}</td>
                           {row.perRound.map((c, ri) => <td key={ri} className={`text-center tabular-nums px-2 py-1.5 ${c && c.won ? "font-black text-slate-900" : "text-slate-500"}`}>{c == null ? "–" : c.pts}</td>)}
                           <td className="text-center tabular-nums px-2 py-1.5 font-black" style={{ color: "#65a30d" }}>{row.total}</td>
                         </tr>

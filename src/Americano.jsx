@@ -701,23 +701,28 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
             {stView === "detail" && (() => {
               const det = buildRoundDetail(t, standings);
               if (!det.rounds.length) return <p className="text-xs text-slate-400 text-center py-4">Ingen runder spillet endnu.</p>;
-              const topTotal = det.rows[0] ? det.rows[0].total : 0;
+              const hCell = publicMode ? "px-4 py-2.5 text-base" : "px-2 py-1.5 text-[11px]";
+              const cCell = publicMode ? "px-3 py-2.5 text-xl" : "px-2 py-1.5 text-sm";
+              const nCell = publicMode ? "px-4 py-2.5 text-lg" : "px-2 py-1.5 text-sm";
+              const bB = "1px solid #e2e8f0", bL = "1px solid #eef2f7";
               return (
-                <div className="overflow-x-auto -mx-1">
-                  <table className="w-full border-collapse text-sm">
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse" style={{ border: bB, borderRadius: 2 }}>
                     <thead>
-                      <tr>
-                        <th className="text-left font-bold text-slate-500 text-xs px-2 py-1.5 sticky left-0 z-10" style={{ background: "#fff" }}>Spiller</th>
-                        {det.rounds.map((r, ri) => <th key={ri} className="text-center font-bold text-slate-400 text-[11px] px-2 py-1.5 whitespace-nowrap">{r}</th>)}
-                        <th className="text-center font-black text-slate-700 text-[11px] px-2 py-1.5">I alt</th>
+                      <tr className="bg-slate-50 text-slate-500">
+                        <th className={`text-left font-bold ${hCell}`} style={{ borderBottom: bB }}>Pos</th>
+                        <th className={`text-left font-bold ${hCell}`} style={{ borderBottom: bB, borderLeft: bL }}>Spiller</th>
+                        {det.rounds.map((r, ri) => <th key={ri} className={`text-center font-bold whitespace-nowrap ${hCell}`} style={{ borderBottom: bB, borderLeft: bL }}>{r}</th>)}
+                        <th className={`text-center font-black text-slate-700 ${hCell}`} style={{ borderBottom: bB, borderLeft: bL }}>Total</th>
                       </tr>
                     </thead>
                     <tbody>
                       {det.rows.map((row, i) => (
-                        <tr key={i} className={i % 2 ? "bg-slate-50/60" : ""}>
-                          <td className="font-semibold text-slate-800 px-2 py-1.5 whitespace-nowrap sticky left-0 z-10" style={{ background: i % 2 ? "#f8fafc" : "#fff" }}>{i + 1}. <span className="text-[10px]"><TrendArrow d={trend[standings[i] && standings[i].id]} /></span> {row.name}</td>
-                          {row.perRound.map((c, ri) => <td key={ri} className={`text-center tabular-nums px-2 py-1.5 ${c && c.won ? "font-black text-slate-900" : "text-slate-500"}`}>{c == null ? "–" : c.pts}</td>)}
-                          <td className="text-center tabular-nums px-2 py-1.5 font-black" style={{ color: "#65a30d" }}>{row.total}</td>
+                        <tr key={i} style={{ background: i % 2 ? "#f8fafc" : "#fff" }}>
+                          <td className={`font-black text-slate-800 whitespace-nowrap ${nCell}`} style={{ borderBottom: bL }}><span className="inline-flex items-center gap-2">{i + 1} <TrendArrow d={trend[standings[i] && standings[i].id]} /></span></td>
+                          <td className={`font-semibold text-slate-800 ${nCell}`} style={{ borderBottom: bL, borderLeft: bL }}>{row.name}</td>
+                          {row.perRound.map((c, ri) => <td key={ri} className={`text-center tabular-nums ${cCell} ${c && c.won ? "font-black text-slate-900" : "font-medium text-slate-400"}`} style={{ borderBottom: bL, borderLeft: bL }}>{c == null ? "–" : c.pts}</td>)}
+                          <td className={`text-center tabular-nums font-black ${cCell}`} style={{ color: "#65a30d", borderBottom: bL, borderLeft: bL }}>{row.total}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -680,13 +680,13 @@ export function Play({ t, onBack, onUpdate, canEdit = true, photoOf, publicMode 
             </div>
 
             {stView === "sum" && (
-              <ul className="space-y-0.5">
+              <ul className={publicMode ? "space-y-0" : "space-y-0.5"}>
                 {standings.map((s, i) => {
                   const medal = i === 0 ? "#f5c542" : i === 1 ? "#c2cad6" : i === 2 ? "#cd8a54" : null;
                   const gap = standings[0] ? standings[0].pts - s.pts : 0;
                   const isTop = standings[0] && s.pts === standings[0].pts;
                   return (
-                    <li key={s.id} className={`flex items-center gap-2.5 rounded-lg px-2 ${publicMode ? "py-0.5" : "py-1"}`} style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.10),transparent)" } : {}}>
+                    <li key={s.id} className={`flex items-center gap-2.5 rounded-lg px-2 ${publicMode ? "py-0 leading-tight" : "py-1"}`} style={i < 3 ? { background: "linear-gradient(90deg,rgba(198,242,78,0.10),transparent)" } : {}}>
                       <span className="w-5 h-5 grid place-items-center rounded-full font-black text-[11px] shrink-0" style={medal ? { background: medal, color: "#1b1300" } : { background: "#eef2f7", color: "#64748b" }}>{i + 1}</span>
                       <span className="text-[10px] shrink-0 text-center"><TrendArrow d={trend[s.id]} /></span>
                       <span className="flex-1 min-w-0 font-semibold text-[13px] text-slate-800 truncate">{s.name}</span>
